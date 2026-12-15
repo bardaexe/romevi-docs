@@ -22,7 +22,7 @@ function show(path: string, node: React.ReactNode) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route
-          path="/docs/catalog/:kind/:name"
+          path="/catalog/:kind/:name"
           element={
             <>
               {node}
@@ -63,7 +63,7 @@ describe('finding outfits', () => {
 
 describe('a ped’s wardrobe', () => {
   it('lists a page of outfits with their counts, and opens one onto its pieces', () => {
-    show('/docs/catalog/peds/g_m_y_guard_00', <Wardrobe wardrobe={wardrobe} />);
+    show('/catalog/peds/g_m_y_guard_00', <Wardrobe wardrobe={wardrobe} />);
     expect(screen.getByText(/25 outfits, 12 of them picked by the game/)).toBeTruthy();
     expect(screen.getByText(/use 3 of the 177 items/)).toBeTruthy();
     expect(screen.getByText('Page 1 of 2 · 25 outfits')).toBeTruthy();
@@ -73,20 +73,20 @@ describe('a ped’s wardrobe', () => {
     expect(screen.getByTestId('where').textContent).toBe('?outfit=outfit_03');
     const table = screen.getByRole('table');
     // A piece in the clothing list links to its page; one with no label says so.
-    expect(within(table).getByRole('link', { name: '0x00000010' }).getAttribute('href')).toBe('/docs/catalog/clothing/garment_s01_tshirtpolo_mr1_000_001');
+    expect(within(table).getByRole('link', { name: '0x00000010' }).getAttribute('href')).toBe('/catalog/clothing/garment_s01_tshirtpolo_mr1_000_001');
     expect(within(table).getByText('no label')).toBeTruthy();
     expect(within(table).getAllByText('base')).toHaveLength(2);
   });
 
   it('opens the outfit its address names on that outfit’s page', () => {
-    show('/docs/catalog/peds/g_m_y_guard_00?outfit=outfit_22', <Wardrobe wardrobe={wardrobe} />);
+    show('/catalog/peds/g_m_y_guard_00?outfit=outfit_22', <Wardrobe wardrobe={wardrobe} />);
     expect(screen.getByText('Page 2 of 2 · 25 outfits')).toBeTruthy();
     expect(screen.getByRole('button', { expanded: true }).textContent).toContain('outfit_22');
     expect(screen.getByText('0x00000077')).toBeTruthy();
   });
 
   it('narrows the outfits to those holding a key, and marks the piece', () => {
-    show('/docs/catalog/peds/g_m_y_guard_00?q=0x0ee1c578&outfit=outfit_22', <Wardrobe wardrobe={wardrobe} />);
+    show('/catalog/peds/g_m_y_guard_00?q=0x0ee1c578&outfit=outfit_22', <Wardrobe wardrobe={wardrobe} />);
     expect(screen.getByText('1 of 25 outfits')).toBeTruthy();
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('0x0ee1c578');
     const marked = screen.getAllByRole('row').filter((r) => r.getAttribute('aria-current'));
@@ -100,15 +100,15 @@ describe('a garment’s peds', () => {
   const entry: CatalogEntry = { name: null, hash: '0x0EE1C578', peds: ['player_story000_01', '0x000000000000000D'], peds_count: 50 };
 
   it('links each to its wardrobe narrowed to the garment, and counts the rest', () => {
-    show('/docs/catalog/clothing/0x0EE1C578', <WornBy entry={entry} />);
+    show('/catalog/clothing/0x0EE1C578', <WornBy entry={entry} />);
     expect(screen.getByText(/50 peds’ wardrobe kits hold this item; the first 2/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'player_story000_01' }).getAttribute('href')).toBe('/docs/catalog/peds/player_story000_01?q=0x0EE1C578');
+    expect(screen.getByRole('link', { name: 'player_story000_01' }).getAttribute('href')).toBe('/catalog/peds/player_story000_01?q=0x0EE1C578');
     expect(screen.getByRole('link', { name: '0x000000000000000D' })).toBeTruthy();
     expect(screen.getByText('and 48 more')).toBeTruthy();
   });
 
   it('shows nothing for a garment no ped holds', () => {
-    const { container } = show('/docs/catalog/clothing/x', <WornBy entry={{ name: 'x', hash: '0x1' }} />);
+    const { container } = show('/catalog/clothing/x', <WornBy entry={{ name: 'x', hash: '0x1' }} />);
     expect(container.querySelector('h2')).toBeNull();
   });
 });

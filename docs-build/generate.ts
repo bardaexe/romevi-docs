@@ -192,7 +192,7 @@ export function generate(contentDir: string, pagesDir: string): Generated {
   const warnings: string[] = [];
   const warn = (m: string) => warnings.push(m);
   const files = new Map<string, string>();
-  const urls: string[] = ['/docs'];
+  const urls: string[] = ['/'];
   const put = (name: string, value: unknown) => files.set(name, JSON.stringify(value));
 
   const api: Json = readJson(join(contentDir, 'romevi-api.json'));
@@ -214,7 +214,7 @@ export function generate(contentDir: string, pagesDir: string): Generated {
     const key = own ? `own/${file}` : file;
     const ref: GuideRef = {
       path,
-      url: path ? `/docs/${path}` : '/docs',
+      url: path ? `/${path}` : '/',
       title: meta.title,
       description: meta.description,
       audience: meta.audience,
@@ -243,8 +243,8 @@ export function generate(contentDir: string, pagesDir: string): Generated {
     put(ref.file, data);
     shown(file, rendered.html);
     anchors.set(ref.url, rendered.ids);
-    for (const m of rendered.html.matchAll(/href="(\/docs[^"#]*)#([^"]+)"/g)) links.push({ from: file, url: `${m[1]}#${m[2]}` });
-    if (ref.url !== '/docs') urls.push(ref.url);
+    for (const m of rendered.html.matchAll(/href="(\/[^"#]*)#([^"]+)"/g)) links.push({ from: file, url: `${m[1]}#${m[2]}` });
+    if (ref.url !== '/') urls.push(ref.url);
     const [intro, ...parts] = rendered.parts[0]?.heading ? [{ text: '' }, ...rendered.parts] : rendered.parts;
     searchDocs.push({ t: ref.title, u: ref.url, k: 'guide', s: ref.description, x: (intro?.text ?? '').slice(0, 600), a: ref.audience });
     for (const part of parts as { id: string; heading: string; text: string }[]) {
@@ -291,9 +291,9 @@ export function generate(contentDir: string, pagesDir: string): Generated {
       .split(/([A-Za-z_][A-Za-z0-9_]*)/)
       .map((part, i) => {
         if (i % 2 === 0) return escapeHtml(part);
-        if (classNames.has(part)) return `<a href="/docs/reference/class/${part}">${part}</a>`;
-        if (shapeNames.has(part)) return `<a href="/docs/reference/shape/${part}">${part}</a>`;
-        if (part === 'reason') return `<a href="/docs/reference/reason">${part}</a>`;
+        if (classNames.has(part)) return `<a href="/reference/class/${part}">${part}</a>`;
+        if (shapeNames.has(part)) return `<a href="/reference/shape/${part}">${part}</a>`;
+        if (part === 'reason') return `<a href="/reference/reason">${part}</a>`;
         return part;
       })
       .join('');
@@ -589,8 +589,8 @@ export function generate(contentDir: string, pagesDir: string): Generated {
     description: md(k.description, true),
     count: api[k.key].length,
   }));
-  for (const k of KINDS) urls.push(`/docs/reference/${k.kind}`);
-  urls.push('/docs/reference');
+  for (const k of KINDS) urls.push(`/reference/${k.kind}`);
+  urls.push('/reference');
 
   searchDocs.push(...classSearch);
   for (const r of reference) {
@@ -632,16 +632,16 @@ export function generate(contentDir: string, pagesDir: string): Generated {
     };
     if (!byDomain.has(n.domain)) byDomain.set(n.domain, []);
     byDomain.get(n.domain)!.push(native);
-    urls.push(`/docs/natives/${n.name}`);
+    urls.push(`/natives/${n.name}`);
   }
   const index: NativesIndex = { domains, confidences, rows };
   put('natives-index.json', index);
   for (const [domain, list] of byDomain) put(`natives/${domain}.json`, list);
-  urls.push('/docs/natives');
+  urls.push('/natives');
 
   // The game catalog, when scripts/sync-docs.py has copied one in.
   const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), urls, searchDocs);
-  urls.push('/docs/catalog');
+  urls.push('/catalog');
   put('search.json', searchDocs);
 
   return {
@@ -808,14 +808,14 @@ export function generateCatalog(dir: string, urls: string[], searchDocs: SearchD
       };
       const wardrobes = wardrobeCounts(full);
       if (wardrobes) info.wardrobes = wardrobes;
-      urls.push(`/docs/catalog/${kind}`);
+      urls.push(`/catalog/${kind}`);
       if (spec.search) {
         for (const e of entries) {
           const slug = catalogSlug(e);
-          urls.push(`/docs/catalog/${kind}/${slug}`);
+          urls.push(`/catalog/${kind}/${slug}`);
           searchDocs.push({
             t: e.display_name || e.name || e.hash,
-            u: `/docs/catalog/${kind}/${slug}`,
+            u: `/catalog/${kind}/${slug}`,
             k: spec.singular,
             s: [e.display_name ? e.name : null, e.class].filter(Boolean).join(' · '),
             x: [e.hash, e.joaat].filter(Boolean).join(' '),
@@ -824,7 +824,7 @@ export function generateCatalog(dir: string, urls: string[], searchDocs: SearchD
       }
     }
     if (!items.length) continue;
-    if (fromNames) urls.push(`/docs/catalog/${kind}`);
+    if (fromNames) urls.push(`/catalog/${kind}`);
     const pages = Math.ceil(items.length / spec.pageSize);
     for (let n = 1; n <= pages; n++) {
       const page: CatalogPageFile = { items: items.slice((n - 1) * spec.pageSize, n * spec.pageSize) };

@@ -17,17 +17,17 @@ const pages = fileURLToPath(new URL('../pages', import.meta.url));
 
 describe('addresses', () => {
   it('maps ids and files to the site', () => {
-    expect(refUrl('ref:class/Player')).toBe('/docs/reference/class/Player');
-    expect(refUrl('ref:method/Player:GetHealth')).toBe('/docs/reference/class/Player#method-GetHealth');
-    expect(refUrl('ref:function/Vehicle.Create')).toBe('/docs/reference/class/Vehicle#function-Create');
-    expect(refUrl('ref:hook/Player.OnDied')).toBe('/docs/reference/class/Player#hook-OnDied');
-    expect(refUrl('ref:property/Player.Name')).toBe('/docs/reference/class/Player#property-Name');
-    expect(refUrl('ref:function/Nui.Send@ingame')).toBe('/docs/reference/class/Nui#function-Send-ingame');
-    expect(refUrl('ref:page/call')).toBe('/docs/reference/class/Nui#page-call');
-    expect(refUrl('ref:shape/PlayerHit')).toBe('/docs/reference/shape/PlayerHit');
-    expect(refUrl('ref:event/romevi:playerDied')).toBe('/docs/reference/event/romevi:playerDied');
-    expect(refUrl('ref:native/SET_ENTITY_HEALTH')).toBe('/docs/natives/SET_ENTITY_HEALTH');
-    expect(refUrl('ref:principal/group.<name>')).toBe('/docs/reference/principal/group.%3Cname%3E');
+    expect(refUrl('ref:class/Player')).toBe('/reference/class/Player');
+    expect(refUrl('ref:method/Player:GetHealth')).toBe('/reference/class/Player#method-GetHealth');
+    expect(refUrl('ref:function/Vehicle.Create')).toBe('/reference/class/Vehicle#function-Create');
+    expect(refUrl('ref:hook/Player.OnDied')).toBe('/reference/class/Player#hook-OnDied');
+    expect(refUrl('ref:property/Player.Name')).toBe('/reference/class/Player#property-Name');
+    expect(refUrl('ref:function/Nui.Send@ingame')).toBe('/reference/class/Nui#function-Send-ingame');
+    expect(refUrl('ref:page/call')).toBe('/reference/class/Nui#page-call');
+    expect(refUrl('ref:shape/PlayerHit')).toBe('/reference/shape/PlayerHit');
+    expect(refUrl('ref:event/romevi:playerDied')).toBe('/reference/event/romevi:playerDied');
+    expect(refUrl('ref:native/SET_ENTITY_HEALTH')).toBe('/natives/SET_ENTITY_HEALTH');
+    expect(refUrl('ref:principal/group.<name>')).toBe('/reference/principal/group.%3Cname%3E');
     expect(encodeName('identifier.<kind>')).toBe('identifier.%3Ckind%3E');
     expect(memberOf('ref:method/Player:GetHealth')).toEqual({ kind: 'method', className: 'Player', name: 'GetHealth', side: null });
     expect(memberOf('ref:class/Player')).toBeUndefined();
@@ -66,7 +66,7 @@ describe('guides', () => {
   const ctx = {
     file: 'developers/natives.md',
     resolveRef: (id: string) => (id === 'ref:method/Player:GetHealth' || id === 'ref:principal/group.<name>' ? refUrl(id) : undefined),
-    guideUrl: (f: string) => (f === 'owners/server-cfg.md' ? '/docs/owners/server-cfg' : undefined),
+    guideUrl: (f: string) => (f === 'owners/server-cfg.md' ? '/owners/server-cfg' : undefined),
     warn: () => {},
   };
 
@@ -77,10 +77,10 @@ describe('guides', () => {
     );
     expect(page.title).toBe('Title');
     expect(page.html).not.toContain('<h1');
-    expect(page.html).toContain('href="/docs/reference/class/Player#method-GetHealth"');
-    expect(page.html).toContain('href="/docs/reference/principal/group.%3Cname%3E"');
+    expect(page.html).toContain('href="/reference/class/Player#method-GetHealth"');
+    expect(page.html).toContain('href="/reference/principal/group.%3Cname%3E"');
     expect(page.html).toContain('<span class="doc-dead-link" title="Not in the reference yet">gone</span>');
-    expect(page.html).toContain('href="/docs/owners/server-cfg#population"');
+    expect(page.html).toContain('href="/owners/server-cfg#population"');
     expect(page.html).toContain('<h2 id="two-words">');
     expect(page.html).toContain('class="doc-copy"');
     expect(page.html).toContain('hljs language-lua');
@@ -99,7 +99,7 @@ describe('the synced content', () => {
   });
 
   it('has every guide of the sidebar, in its order', () => {
-    expect(out.manifest.home.url).toBe('/docs');
+    expect(out.manifest.home.url).toBe('/');
     expect(out.manifest.audiences.map((a) => a.id)).toEqual(['owners', 'developers', 'players']);
     for (const a of out.manifest.audiences) {
       for (const s of a.sections) for (const p of s.pages) expect(out.files.has(p.file), p.file).toBe(true);
@@ -113,8 +113,8 @@ describe('the synced content', () => {
     // A warning is a link the source has wrong; the site would render it as plain text.
     expect(out.warnings).toEqual([]);
     const natives = json<GuideData>('guide/developers/natives.json');
-    expect(natives.html).toContain('href="/docs/natives/');
-    expect(natives.html).toContain('href="/docs/reference/class/');
+    expect(natives.html).toContain('href="/natives/');
+    expect(natives.html).toContain('href="/reference/class/');
   });
 
   it('makes a page per class with every member, its tables and what it inherits', () => {
@@ -132,7 +132,7 @@ describe('the synced content', () => {
     expect(player.properties.find((m) => m.name === 'Name')!.signature).toBe('player.Name: string');
     expect(player.shapes.map((s) => s.name)).toContain('PlayerHit');
     // Types link to their classes and tables.
-    expect(died.args[1]!.type).toContain('href="/docs/reference/shape/');
+    expect(died.args[1]!.type).toContain('href="/reference/shape/');
     // Every member's examples come through, as many as the reference has.
     const api = JSON.parse(readFileSync(`${content}/romevi-api.json`, 'utf8'));
     for (const c of api.classes) {
@@ -168,7 +168,7 @@ describe('the synced content', () => {
     expect(hit.fields.length).toBeGreaterThan(0);
     expect(hit.facts.find(([k]) => k === 'Used by')![1]).toContain('#hook-OnDamaged');
     const dead = reference.find((r) => r.id === 'ref:reason/dead')!;
-    expect(dead.facts.find(([k]) => k === 'Given by')![1]).toContain('/docs/reference/class/');
+    expect(dead.facts.find(([k]) => k === 'Given by')![1]).toContain('/reference/class/');
     expect(out.manifest.referenceKinds.filter((k) => k.kind !== 'class').reduce((n, k) => n + k.count, 0)).toBe(reference.length);
   });
 
@@ -179,7 +179,7 @@ describe('the synced content', () => {
     expect(REPOSITORY_PATH.test('a player.Name and a Vector3')).toBe(false);
     const platforms = /\b(?:fivem|redm|cfx\.re|citizenfx|alt:v|rage ?mp)\b/i;
     // The porting page is the one that names another platform, and search finds it by its words.
-    const porting = (d: SearchDoc) => d.u.startsWith('/docs/developers/porting');
+    const porting = (d: SearchDoc) => d.u.startsWith('/developers/porting');
     for (const d of json<SearchDoc[]>('search.json').filter((x) => !porting(x))) expect(platforms.exec(JSON.stringify(d))?.[0], d.u).toBeUndefined();
     for (const [name, data] of out.files) {
       if (name === 'guide/developers/porting.json' || name === 'search.json') continue;
@@ -299,8 +299,8 @@ describe('the synced content', () => {
   it('builds a search index of guides, classes and members, without natives', () => {
     const search = json<SearchDoc[]>('search.json');
     expect(search.some((d) => d.k === 'section' && d.u.includes('#'))).toBe(true);
-    expect(search.find((d) => d.t === 'Player:GetHealth')).toMatchObject({ k: 'method', n: 'GetHealth', u: '/docs/reference/class/Player#method-GetHealth' });
-    expect(search.find((d) => d.t === 'Player')).toMatchObject({ k: 'class', u: '/docs/reference/class/Player' });
+    expect(search.find((d) => d.t === 'Player:GetHealth')).toMatchObject({ k: 'method', n: 'GetHealth', u: '/reference/class/Player#method-GetHealth' });
+    expect(search.find((d) => d.t === 'Player')).toMatchObject({ k: 'class', u: '/reference/class/Player' });
     expect(search.find((d) => d.t === 'Nui.call')).toMatchObject({ k: 'page' });
     expect(search.some((d) => d.k === 'native')).toBe(false);
   });
@@ -415,8 +415,8 @@ describe('a catalog of any kind', () => {
     ]);
     expect((JSON.parse(groups.get('catalog-clothing')!.get('p/1.json')!) as CatalogPageFile).items[0]).toMatchObject({ character: 'Lucia' });
     expect(search).toEqual([]);
-    expect(urls).toContain('/docs/catalog/clothing');
-    expect(urls.some((u) => u.startsWith('/docs/catalog/clothing/'))).toBe(false);
+    expect(urls).toContain('/catalog/clothing');
+    expect(urls.some((u) => u.startsWith('/catalog/clothing/'))).toBe(false);
   });
 
   it('changes a group’s hash when one entry changes, and only that group’s', () => {

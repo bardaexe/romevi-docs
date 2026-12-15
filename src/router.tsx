@@ -3,16 +3,22 @@ import { createBrowserRouter, Navigate, useLocation, type RouteObject } from 're
 // Each page is its own chunk, loaded when first visited: the first load only carries the frame.
 const page = (path: string, load: () => Promise<{ Component: React.ComponentType }>): RouteObject => ({ path, lazy: load });
 
-/** An address outside /docs: the same page under /docs (`/owners/install` → `/docs/owners/install`). */
-function IntoDocs() {
+/**
+ * An old address under /docs: the same page at the root (`/docs/owners/install` →
+ * `/owners/install`). Vercel answers these with a 308 first (vercel.json); this covers
+ * development and links followed inside the site.
+ */
+function OutOfDocs() {
   const { pathname, search, hash } = useLocation();
-  const path = pathname.replace(/\/+$/, '');
-  return <Navigate replace to={`/docs${path}${search}${hash}`} />;
+  const path = pathname.replace(/^\/docs(?=\/|$)/, '') || '/';
+  return <Navigate replace to={`${path}${search}${hash}`} />;
 }
 
 export const router = createBrowserRouter([
+  { path: '/docs/*', element: <OutOfDocs /> },
+  { path: '/docs', element: <OutOfDocs /> },
   {
-    path: '/docs',
+    path: '/',
     lazy: () => import('./docs/layout').then((m) => ({ Component: m.DocsLayout })),
     children: [
       { index: true, lazy: () => import('./docs/pages/guide').then((m) => ({ Component: m.GuidePage })) },
@@ -28,5 +34,4 @@ export const router = createBrowserRouter([
       page('*', () => import('./docs/pages/guide').then((m) => ({ Component: m.GuidePage }))),
     ],
   },
-  { path: '*', element: <IntoDocs /> },
 ]);

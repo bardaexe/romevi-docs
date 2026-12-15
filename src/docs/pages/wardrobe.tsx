@@ -162,7 +162,7 @@ function OutfitPieces({ wardrobe, outfit, query }: { wardrobe: CatalogWardrobe; 
               <tr key={`${p[0]}-${p[3] ?? ''}-${i}`} className={cn(marked(p) && 'bg-accent-soft')} aria-current={marked(p) || undefined}>
                 <td className="font-mono text-[13px] whitespace-nowrap">
                   {p[4] ? (
-                    <Link to={`/docs/catalog/clothing/${encodeName(p[4])}`} className="text-accent-fg hover:underline">
+                    <Link to={`/catalog/clothing/${encodeName(p[4])}`} className="text-accent-fg hover:underline">
                       {p[0]}
                     </Link>
                   ) : (
@@ -197,7 +197,7 @@ export function WornBy({ entry }: { entry: CatalogEntry }) {
       <ul className="flex flex-wrap gap-1.5">
         {peds.map((slug) => (
           <li key={slug}>
-            <Link to={`/docs/catalog/peds/${encodeName(slug)}?q=${encodeURIComponent(entry.hash)}`} className="inline-flex h-7 items-center rounded-md border border-line px-2 font-mono text-[13px] text-fg-2 hover:border-line-2 hover:text-accent-fg">
+            <Link to={`/catalog/peds/${encodeName(slug)}?q=${encodeURIComponent(entry.hash)}`} className="inline-flex h-7 items-center rounded-md border border-line px-2 font-mono text-[13px] text-fg-2 hover:border-line-2 hover:text-accent-fg">
               {slug}
             </Link>
           </li>

@@ -37,7 +37,7 @@ export const CATALOG_SECTIONS = [
 export type CatalogSection = (typeof CATALOG_SECTIONS)[number]['id'];
 
 export interface CatalogKindSpec {
-  /** Its list's key in catalog.json, and its address: `/docs/catalog/<kind>`. */
+  /** Its list's key in catalog.json, and its address: `/catalog/<kind>`. */
   kind: string;
   /** Plural, as a heading: Weapon specs. */
   title: string;

@@ -44,7 +44,7 @@ export function NativesPage() {
   useDocMeta(
     'Game natives',
     `All ${manifest.natives.count.toLocaleString('en')} GTA VI natives ROME VI knows (game build ${manifest.natives.gameBuild}): search by name or hash, filter by domain, with how sure each name is and how to call each one.`,
-    '/docs/natives',
+    '/natives',
   );
 
   const set = (key: string, value: string) => {
@@ -64,7 +64,7 @@ export function NativesPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/reference', label: 'Reference' }, { label: 'Game natives' }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/reference', label: 'Reference' }, { label: 'Game natives' }]} />
       <PageTitle
         title="Game natives"
         lead={
@@ -72,7 +72,7 @@ export function NativesPage() {
             GTA VI’s own script functions (game build {manifest.natives.gameBuild}), in {manifest.natives.domains} domains. In an in-game function, call one as{' '}
             <code className="font-mono text-[0.9em] text-fg">Native.&lt;Domain&gt;.&lt;NAME&gt;(…)</code>; from the server it runs in one player’s game, as{' '}
             <code className="font-mono text-[0.9em] text-fg">player.Native.&lt;Domain&gt;.&lt;NAME&gt;(…)</code>, or with <code className="font-mono text-[0.9em] text-fg">player.Native.Await…</code> to wait for its result.{' '}
-            <Link to="/docs/developers/natives" className="text-accent-fg hover:underline">
+            <Link to="/developers/natives" className="text-accent-fg hover:underline">
               The guide
             </Link>{' '}
             explains how.
@@ -143,7 +143,7 @@ export function NativesPage() {
               computeItemKey={(_, r) => r.name}
               itemContent={(_, r) => (
                 <Link
-                  to={`/docs/natives/${r.name}`}
+                  to={`/natives/${r.name}`}
                   className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line px-1 py-2.5 transition-colors hover:bg-fill-1 sm:grid-cols-[minmax(0,1fr)_120px_170px_96px]"
                 >
                   <span className="min-w-0">
@@ -194,7 +194,7 @@ function Legend() {
   );
 }
 
-/* /docs/natives/:name */
+/* /natives/:name */
 
 /** What `Native.Out` is given for a pointer parameter, by the pointer's type. */
 const OUT: Record<string, string> = {
@@ -264,7 +264,7 @@ export function NativePage() {
   useDocMeta(
     row?.name ?? name,
     row ? `${row.name} (${row.hash}), a GTA VI native of the ${row.domain} domain: its parameters, result, and how to call it in a player’s game and from a ROME VI server script.` : '',
-    `/docs/natives/${row?.name ?? name}`,
+    `/natives/${row?.name ?? name}`,
   );
 
   if (natives.isPending || (row && file.isPending)) return <PageSkeleton />;
@@ -274,7 +274,7 @@ export function NativePage() {
   const declaration = `${native.returns} ${native.name}(${native.params.map((p) => `${p.type} ${p.name}`).join(', ')});`;
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/natives', label: 'Game natives' }, { to: `/docs/natives?domain=${native.domain}`, label: native.domain }, { label: native.name }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/natives', label: 'Game natives' }, { to: `/natives?domain=${native.domain}`, label: native.domain }, { label: native.name }]} />
       <PageTitle title={native.name} mono>
         <ConfidenceBadge confidence={native.confidence} />
         {native.documented && <Badge tone="ok">Fully documented</Badge>}
@@ -306,12 +306,12 @@ export function NativePage() {
           </div>
           <p className="mt-4 text-secondary text-fg-3">
             From the server, <code className="font-mono text-fg-2">player</code> is a{' '}
-            <Link to="/docs/reference/class/Player" className="font-mono text-accent-fg hover:underline">
+            <Link to="/reference/class/Player" className="font-mono text-accent-fg hover:underline">
               Player
             </Link>
             , and the native runs in that player’s game. A <code className="font-mono text-fg-2">Player</code>, <code className="font-mono text-fg-2">Vehicle</code>, <code className="font-mono text-fg-2">Ped</code> or{' '}
             <code className="font-mono text-fg-2">Object</code> may be given where the native takes an entity. To do something to every player, loop over{' '}
-            <Link to="/docs/reference/class/Player#function-All" className="font-mono text-accent-fg hover:underline">
+            <Link to="/reference/class/Player#function-All" className="font-mono text-accent-fg hover:underline">
               Player.All()
             </Link>
             .
@@ -358,7 +358,7 @@ export function NativePage() {
       <dl className="mt-8 grid grid-cols-[minmax(110px,max-content)_1fr] gap-x-6 gap-y-2 rounded-lg border border-line p-4 text-body">
         <dt className="text-fg-3">Domain</dt>
         <dd>
-          <Link to={`/docs/natives?domain=${native.domain}`} className="font-mono text-accent-fg hover:underline">
+          <Link to={`/natives?domain=${native.domain}`} className="font-mono text-accent-fg hover:underline">
             Native.{native.domain}
           </Link>
         </dd>

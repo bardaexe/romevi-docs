@@ -97,9 +97,9 @@ export function PageTitle({ title, lead, mono = false, children }: { title: Reac
 }
 
 export function DocsNotFound({ what = 'page' }: { what?: string }) {
-  useDocMeta('Not found', '', '/docs');
+  useDocMeta('Not found', '', '/');
   return (
-    <Empty icon={Compass} title="Nothing here" action={<Link to="/docs" className={buttonClass()}>The docs’ home</Link>}>
+    <Empty icon={Compass} title="Nothing here" action={<Link to="/" className={buttonClass()}>The docs’ home</Link>}>
       There is no such {what} in the docs. Search with Ctrl K.
     </Empty>
   );

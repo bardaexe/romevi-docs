@@ -39,20 +39,20 @@ export function memberAnchor(kind: string, name: string, side?: string | null) {
 
 /**
  * An id's address:
- * - a class: `/docs/reference/class/Player`;
- * - a member: its class's page and its anchor, `/docs/reference/class/Player#method-GetHealth`;
- * - a member of the page's object: `/docs/reference/class/Nui#page-call`;
- * - a native: `/docs/natives/<NAME>`;
- * - anything else: `/docs/reference/<kind>/<name>`.
+ * - a class: `/reference/class/Player`;
+ * - a member: its class's page and its anchor, `/reference/class/Player#method-GetHealth`;
+ * - a member of the page's object: `/reference/class/Nui#page-call`;
+ * - a native: `/natives/<NAME>`;
+ * - anything else: `/reference/<kind>/<name>`.
  */
 export function refUrl(id: string): string {
   const [kind, ...rest] = id.slice(4).split('/');
   const name = rest.join('/');
-  if (kind === 'native') return `/docs/natives/${encodeName(name)}`;
-  if (kind === 'page') return `/docs/reference/class/${PAGE_OBJECT_CLASS}#${memberAnchor('page', name)}`;
+  if (kind === 'native') return `/natives/${encodeName(name)}`;
+  if (kind === 'page') return `/reference/class/${PAGE_OBJECT_CLASS}#${memberAnchor('page', name)}`;
   const member = memberOf(id);
-  if (member) return `/docs/reference/class/${encodeName(member.className)}#${memberAnchor(member.kind, member.name, member.side)}`;
-  return `/docs/reference/${kind}/${encodeName(name)}`;
+  if (member) return `/reference/class/${encodeName(member.className)}#${memberAnchor(member.kind, member.name, member.side)}`;
+  return `/reference/${kind}/${encodeName(name)}`;
 }
 
 /** How an id is written in text: `Player:GetHealth`, `Nui.Send` (in a game), `GET_ENTITY_HEALTH`. */

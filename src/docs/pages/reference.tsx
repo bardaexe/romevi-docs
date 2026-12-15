@@ -51,14 +51,14 @@ function kindInfo(kind: string) {
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, '');
 
-/* /docs/reference */
+/* /reference */
 
 export function ReferenceHome() {
-  useDocMeta('Reference', 'Every class and group of ROME VI’s scripting API with its functions, methods, properties and hooks, every console command, setting and manifest key, and the game natives.', '/docs/reference');
+  useDocMeta('Reference', 'Every class and group of ROME VI’s scripting API with its functions, methods, properties and hooks, every console command, setting and manifest key, and the game natives.', '/reference');
   const groups = classGroups(manifest.classes);
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { label: 'Reference' }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { label: 'Reference' }]} />
       <PageTitle
         title="Reference"
         lead="Every class, function, method, property and hook, every command, setting and manifest key, generated from ROME VI’s code. The guides explain how things fit together; these pages list every parameter, with an example of each."
@@ -66,7 +66,7 @@ export function ReferenceHome() {
       <section className="mb-10">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="font-display text-lead font-semibold text-fg">
-            <Link to="/docs/reference/class" className="hover:text-accent-fg">
+            <Link to="/reference/class" className="hover:text-accent-fg">
               Classes and groups
             </Link>
           </h2>
@@ -79,7 +79,7 @@ export function ReferenceHome() {
               {list.map((c) => (
                 <Link
                   key={c.name}
-                  to={`/docs/reference/class/${c.name}`}
+                  to={`/reference/class/${c.name}`}
                   title={strip(c.summary)}
                   className="rounded-md border border-line px-2.5 py-1 font-mono text-[13px] text-fg transition-colors hover:border-line-2 hover:bg-fill-1 hover:text-accent-fg"
                 >
@@ -94,7 +94,7 @@ export function ReferenceHome() {
         {manifest.referenceKinds
           .filter((k) => k.kind !== 'class')
           .map((k) => (
-            <Link key={k.kind} to={`/docs/reference/${k.kind}`} className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+            <Link key={k.kind} to={`/reference/${k.kind}`} className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{k.title}</span>
                 <span className="text-caption text-fg-4 tabular-nums">{k.count}</span>
@@ -102,7 +102,7 @@ export function ReferenceHome() {
               <Prose inline html={k.description} className="mt-1 block text-secondary text-fg-3" />
             </Link>
           ))}
-        <Link to="/docs/natives" className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+        <Link to="/natives" className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
           <div className="flex items-baseline justify-between gap-3">
             <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">Game natives</span>
             <span className="text-caption text-fg-4 tabular-nums">{manifest.natives.count.toLocaleString('en')}</span>
@@ -127,7 +127,7 @@ function classGroups(list: ClassInfo[]): [string, ClassInfo[]][] {
   return [...map].sort(([a], [b]) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
 }
 
-/* /docs/reference/:kind */
+/* /reference/:kind */
 
 function FilterBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
@@ -155,12 +155,12 @@ function memberCount(c: ClassInfo) {
 function ClassList() {
   const info = kindInfo('class')!;
   const [filter, setFilter] = useState('');
-  useDocMeta(info.title, `ROME VI’s scripting API: ${strip(info.description)}`, '/docs/reference/class');
+  useDocMeta(info.title, `ROME VI’s scripting API: ${strip(info.description)}`, '/reference/class');
   const f = filter.trim().toLowerCase();
   const groups = classGroups(manifest.classes.filter((c) => !f || c.name.toLowerCase().includes(f) || strip(c.summary).toLowerCase().includes(f)));
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/reference', label: 'Reference' }, { label: info.title }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/reference', label: 'Reference' }, { label: info.title }]} />
       <PageTitle title={info.title} lead={<Prose inline html={info.description} />} />
       <FilterBox value={filter} onChange={setFilter} placeholder={`Filter ${manifest.classes.length} classes and groups`} />
       {groups.length === 0 ? (
@@ -172,7 +172,7 @@ function ClassList() {
             <ul className="divide-y divide-line rounded-lg border border-line">
               {list.map((c) => (
                 <li key={c.name}>
-                  <Link to={`/docs/reference/class/${c.name}`} className="group flex flex-col gap-0.5 px-4 py-2.5 transition-colors hover:bg-fill-1 sm:flex-row sm:items-baseline sm:gap-4">
+                  <Link to={`/reference/class/${c.name}`} className="group flex flex-col gap-0.5 px-4 py-2.5 transition-colors hover:bg-fill-1 sm:flex-row sm:items-baseline sm:gap-4">
                     <span className="flex shrink-0 items-center gap-2 sm:w-[200px]">
                       <code className="truncate font-mono text-[13px] text-fg group-hover:text-accent-fg">{c.name}</code>
                     </span>
@@ -201,7 +201,7 @@ function EntryList({ kind }: { kind: string }) {
   const info = kindInfo(kind);
   const { data, error, isPending } = useReference();
   const [filter, setFilter] = useState('');
-  useDocMeta(info?.title ?? 'Reference', info ? `ROME VI ${info.title.toLowerCase()}: ${strip(info.description)}` : '', `/docs/reference/${kind}`);
+  useDocMeta(info?.title ?? 'Reference', info ? `ROME VI ${info.title.toLowerCase()}: ${strip(info.description)}` : '', `/reference/${kind}`);
   const groups = useMemo(() => {
     if (!data || !info) return [];
     const f = filter.trim().toLowerCase();
@@ -218,7 +218,7 @@ function EntryList({ kind }: { kind: string }) {
   if (!info) return <DocsNotFound what="part of the reference" />;
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/reference', label: 'Reference' }, { label: info.title }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/reference', label: 'Reference' }, { label: info.title }]} />
       <PageTitle title={info.title} lead={<Prose inline html={info.description} />} />
       <FilterBox value={filter} onChange={setFilter} placeholder={`Filter ${info.count} ${info.title.toLowerCase()}`} />
       {isPending ? (
@@ -363,7 +363,7 @@ function SubTitle({ children }: { children: ReactNode }) {
   return <h4 className="mt-6 mb-2 text-[11px] leading-[16px] font-semibold tracking-[0.12em] text-fg-4 uppercase">{children}</h4>;
 }
 
-/* /docs/reference/class/:name */
+/* /reference/class/:name */
 
 const SECTIONS: { key: 'properties' | 'functions' | 'methods' | 'hooks' | 'page'; id: string; title: string; lead: (c: ClassPage) => string }[] = [
   { key: 'properties', id: 'properties', title: 'Properties', lead: (c) => `Read without a call, as ${holder(c)}.Name; they never change, and cannot be assigned.` },
@@ -396,7 +396,7 @@ export function ClassPageRoute() {
   const { name = '' } = useParams();
   const info = classByName(name);
   const { data, error, isPending } = useDocFile<ClassPage>(info?.file ?? null);
-  useDocMeta(info?.name ?? name, info ? `${info.name}, ${CLASS_KIND[info.kind]?.one.toLowerCase() ?? 'class'} of ROME VI’s scripting API: ${strip(info.summary)}` : '', `/docs/reference/class/${info?.name ?? name}`);
+  useDocMeta(info?.name ?? name, info ? `${info.name}, ${CLASS_KIND[info.kind]?.one.toLowerCase() ?? 'class'} of ROME VI’s scripting API: ${strip(info.summary)}` : '', `/reference/class/${info?.name ?? name}`);
   useHashScroll(!!data);
   if (!info) return <DocsNotFound what="class" />;
   if (isPending) return <PageSkeleton />;
@@ -424,7 +424,7 @@ export function ClassView({ cls }: { cls: ClassPage }) {
   return (
     <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)] gap-12 xl:grid-cols-[minmax(0,780px)_220px]">
       <article className={cn(DOC_COLUMN, 'xl:mx-0')}>
-        <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/reference', label: 'Reference' }, { to: '/docs/reference/class', label: 'Classes and groups' }, { label: cls.name }]} />
+        <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/reference', label: 'Reference' }, { to: '/reference/class', label: 'Classes and groups' }, { label: cls.name }]} />
         <PageTitle title={cls.name} mono lead={<Prose inline html={cls.summary} />}>
           {kind && <Badge tone={kind.tone}>{kind.one}</Badge>}
           {sideBadges(cls.sides)}
@@ -434,7 +434,7 @@ export function ClassView({ cls }: { cls: ClassPage }) {
               {cls.extends.map((e, i) => (
                 <span key={e}>
                   {i > 0 && ', '}
-                  <Link to={`/docs/reference/class/${e}`} className="font-mono text-accent-fg hover:underline">
+                  <Link to={`/reference/class/${e}`} className="font-mono text-accent-fg hover:underline">
                     {e}
                   </Link>
                 </span>
@@ -496,7 +496,7 @@ export function ClassView({ cls }: { cls: ClassPage }) {
               <div key={group.from} className="mb-5">
                 <p className="mb-2 text-secondary text-fg-3">
                   {article(cls.name)} {cls.name} is {article(group.from).toLowerCase()}{' '}
-                  <Link to={`/docs/reference/class/${group.from}`} className="font-mono text-accent-fg hover:underline">
+                  <Link to={`/reference/class/${group.from}`} className="font-mono text-accent-fg hover:underline">
                     {group.from}
                   </Link>
                   : these work on it too.
@@ -541,7 +541,7 @@ export function ClassView({ cls }: { cls: ClassPage }) {
 
         <SeeAlso ids={cls.see} />
         <div className="mt-12 flex justify-end border-t border-line pt-4 text-caption text-fg-4">
-          <Link to="/docs/reference/class" className="flex items-center gap-1 hover:text-fg-2">
+          <Link to="/reference/class" className="flex items-center gap-1 hover:text-fg-2">
             All classes and groups <ArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -649,7 +649,7 @@ function ClassToc({ toc }: { toc: { id: string; title: string; members: Member[]
   );
 }
 
-/* /docs/reference/:kind/:name */
+/* /reference/:kind/:name */
 
 export function ReferenceEntry() {
   const { kind = '', name = '' } = useParams();
@@ -665,15 +665,15 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
   // that name; a class's name to its page; a native's name to its page.
   const elsewhere = useMemo(() => {
     if (!data || entry) return null;
-    if (classByName(name)) return `/docs/reference/class/${name}`;
+    if (classByName(name)) return `/reference/class/${name}`;
     const lower = name.toLowerCase();
     const same = [...data.byId.values()].filter((e) => e.name.toLowerCase() === lower);
     if (same.length === 1 && same[0]) return refUrl(same[0].id);
-    if (same.length === 0 && (kind === 'native' || /^_?[A-Z0-9_]+$/.test(name))) return `/docs/natives/${encodeURIComponent(name)}`;
+    if (same.length === 0 && (kind === 'native' || /^_?[A-Z0-9_]+$/.test(name))) return `/natives/${encodeURIComponent(name)}`;
     return null;
   }, [data, entry, kind, name]);
   const info = kindInfo(kind);
-  useDocMeta(entry?.name ?? name, entry ? strip(entry.summary) : '', `/docs/reference/${kind}/${name}`);
+  useDocMeta(entry?.name ?? name, entry ? strip(entry.summary) : '', `/reference/${kind}/${name}`);
 
   if (isPending) return <PageSkeleton />;
   if (error) return <LoadFailed error={error} />;
@@ -682,7 +682,7 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
 
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/reference', label: 'Reference' }, { to: `/docs/reference/${info.kind}`, label: info.title }, { label: entry.name }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/reference', label: 'Reference' }, { to: `/reference/${info.kind}`, label: info.title }, { label: entry.name }]} />
       <PageTitle title={entry.name} mono lead={<Prose inline html={entry.summary} />}>
         {statusBadge(entry.status)}
         {sideBadges(entry.sides)}
@@ -724,7 +724,7 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
       <Examples list={entry.examples} />
       <SeeAlso ids={entry.see} />
       <div className="mt-12 flex justify-end border-t border-line pt-4 text-caption text-fg-4">
-        <Link to={`/docs/reference/${info.kind}`} className="flex items-center gap-1 hover:text-fg-2">
+        <Link to={`/reference/${info.kind}`} className="flex items-center gap-1 hover:text-fg-2">
           All {info.title.toLowerCase()} <ArrowRight className="size-3.5" />
         </Link>
       </div>

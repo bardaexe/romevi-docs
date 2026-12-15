@@ -111,7 +111,7 @@ export function search(query: string, docs: SearchDoc[], natives: NativeRow[] | 
       if (score > 0) {
         results.push({
           title: n.name,
-          url: `/docs/natives/${n.name}`,
+          url: `/natives/${n.name}`,
           kind: 'native',
           detail: `Native.${n.domain} · ${n.hash}`,
           score: score + KIND_WEIGHT.native! + (n.documented ? 6 : 0) - (n.refused ? 20 : 0),

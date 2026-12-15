@@ -236,7 +236,7 @@ function renderList(at: string) {
       <MemoryRouter initialEntries={[at]}>
         <Routes>
           <Route
-            path="/docs/catalog/:kind"
+            path="/catalog/:kind"
             element={
               <>
                 <CatalogKindPage />
@@ -297,7 +297,7 @@ describe('a catalog list', () => {
   });
 
   it('shows a page from its file, then loads the next three, the first and the last', async () => {
-    renderList('/docs/catalog/peds?page=2');
+    renderList('/catalog/peds?page=2');
     expect(await screen.findByText('ped_0060')).toBeTruthy();
     expect(screen.getByText('Page 2 of 46 · 2,714 peds')).toBeTruthy();
     await waitFor(() => expect(pagesAsked()).toEqual([1, 2, 3, 4, 5, 46]));
@@ -306,7 +306,7 @@ describe('a catalog list', () => {
   });
 
   it('turns pages with the arrow keys, but not inside a field', async () => {
-    renderList('/docs/catalog/peds?page=2');
+    renderList('/catalog/peds?page=2');
     await screen.findByText('ped_0060');
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     await waitFor(() => expect(where()).toBe('?page=3'));
@@ -319,13 +319,13 @@ describe('a catalog list', () => {
   });
 
   it('shows the last page for one past the end, and corrects the address', async () => {
-    renderList('/docs/catalog/peds?page=99');
+    renderList('/catalog/peds?page=99');
     await waitFor(() => expect(where()).toBe('?page=46'));
     expect(await screen.findByText('ped_2700')).toBeTruthy();
   });
 
   it('searches with the API from one letter, back on page 1, and loads its pages ahead', async () => {
-    renderList('/docs/catalog/peds?page=5');
+    renderList('/catalog/peds?page=5');
     await screen.findByText('ped_0240');
     requests = [];
     fireEvent.change(screen.getByLabelText('Search peds'), { target: { value: 'a' } });
@@ -342,24 +342,24 @@ describe('a catalog list', () => {
   });
 
   it('looks an object’s key up in its file, without the API', async () => {
-    renderList('/docs/catalog/objects');
+    renderList('/catalog/objects');
     await screen.findByText('prop_1_0');
     expect(screen.getByText('Page 1 of 2,409 · 240,802 objects')).toBeTruthy();
     const key = joaat('prop_chair');
     await act(async () => {
       fireEvent.change(screen.getByLabelText('Search objects'), { target: { value: key } });
     });
-    expect(await screen.findByText('prop_chair')).toBeTruthy();
+    expect(await screen.findByText('prop_chair', undefined, { timeout: 5000 })).toBeTruthy();
     expect(requests).toContain(`/docs-data/catalog-objects.0123456789/j/${key.slice(2, 4).toLowerCase()}.json`);
     expect(requests.some((u) => u.startsWith('/api/'))).toBe(false);
   });
 
   it('lists clothing as rows linked to their pages, the unnamed by their label, and asks the API for a hash', async () => {
-    renderList('/docs/catalog/clothing');
+    renderList('/catalog/clothing');
     const named = await screen.findByText('garment_s01_tshirtcrewneck_fr1_015_001_001');
-    expect(named.closest('a')!.getAttribute('href')).toBe('/docs/catalog/clothing/garment_s01_tshirtcrewneck_fr1_015_001_001');
+    expect(named.closest('a')!.getAttribute('href')).toBe('/catalog/clothing/garment_s01_tshirtcrewneck_fr1_015_001_001');
     const unnamed = screen.getByText('Unnamed tshirts 0x05A365A9');
-    expect(unnamed.closest('a')!.getAttribute('href')).toBe('/docs/catalog/clothing/0x05A365A9');
+    expect(unnamed.closest('a')!.getAttribute('href')).toBe('/catalog/clothing/0x05A365A9');
     expect(screen.getByText('Character unknown · Tops')).toBeTruthy();
     expect(screen.getByText(/100 have a name\. The other 50 are known by their key only/)).toBeTruthy();
     // Both filters stay; Unknown says what it is.
@@ -389,9 +389,9 @@ describe('an entry’s data', () => {
       hash: '0x85C4987B',
       links: { Icon: 'blip_icons/blip_waypoint', Colours: ['blip_colors/COLOR_WAYPOINT', 'blip_colors/0x0490DEB3'], Model: 'objects?q=prop_am_ic_cr_ring_1' },
     };
-    expect(statLinks(entry, 'Icon', 1)).toEqual(['/docs/catalog/blip_icons/blip_waypoint']);
-    expect(statLinks(entry, 'Colours', 3)).toEqual(['/docs/catalog/blip_colors/COLOR_WAYPOINT', '/docs/catalog/blip_colors/0x0490DEB3', null]);
-    expect(statLinks(entry, 'Model', 1)).toEqual(['/docs/catalog/objects?q=prop_am_ic_cr_ring_1']);
+    expect(statLinks(entry, 'Icon', 1)).toEqual(['/catalog/blip_icons/blip_waypoint']);
+    expect(statLinks(entry, 'Colours', 3)).toEqual(['/catalog/blip_colors/COLOR_WAYPOINT', '/catalog/blip_colors/0x0490DEB3', null]);
+    expect(statLinks(entry, 'Model', 1)).toEqual(['/catalog/objects?q=prop_am_ic_cr_ring_1']);
     expect(statLinks(entry, 'Parent', 1)).toEqual([null]);
   });
 

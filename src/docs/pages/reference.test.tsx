@@ -48,7 +48,7 @@ describe('a class page', () => {
       </MemoryRouter>,
     );
     expect(vehicle.container.querySelector('[id="inherited"]')!.textContent).toContain('Entity');
-    expect(vehicle.container.querySelector('a[href="/docs/reference/class/Entity#method-GetPosition"]')).not.toBeNull();
+    expect(vehicle.container.querySelector('a[href="/reference/class/Entity#method-GetPosition"]')).not.toBeNull();
   });
 });
 

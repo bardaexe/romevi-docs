@@ -94,7 +94,7 @@ function DocsNav({ audience, setAudience, onNavigate }: { audience: AudienceId; 
   const current = manifest.audiences.find((a) => a.id === audience) ?? manifest.audiences[0]!;
   return (
     <nav aria-label="Documentation" className="pb-8">
-      <NavRow to="/docs" end onNavigate={onNavigate}>
+      <NavRow to="/" end onNavigate={onNavigate}>
         Home
       </NavRow>
       <div className="mt-4">
@@ -113,18 +113,18 @@ function DocsNav({ audience, setAudience, onNavigate }: { audience: AudienceId; 
       ))}
       <div className="mt-6 border-t border-line pt-5">
         <GroupLabel className="pb-1 pl-[22px]">Reference</GroupLabel>
-        <NavRow to="/docs/reference" end onNavigate={onNavigate} icon={BookOpen}>
+        <NavRow to="/reference" end onNavigate={onNavigate} icon={BookOpen}>
           Overview
         </NavRow>
         {manifest.referenceKinds.slice(0, 6).map((k) => (
-          <NavRow key={k.kind} to={`/docs/reference/${k.kind}`} onNavigate={onNavigate}>
+          <NavRow key={k.kind} to={`/reference/${k.kind}`} onNavigate={onNavigate}>
             <span className="pl-6">{k.title}</span>
           </NavRow>
         ))}
-        <NavRow to="/docs/natives" onNavigate={onNavigate} icon={Cpu}>
+        <NavRow to="/natives" onNavigate={onNavigate} icon={Cpu}>
           Game natives
         </NavRow>
-        <NavRow to="/docs/catalog" onNavigate={onNavigate} icon={Boxes}>
+        <NavRow to="/catalog" onNavigate={onNavigate} icon={Boxes}>
           Game catalog
         </NavRow>
         {manifest.extra.map((p) => (
@@ -152,7 +152,7 @@ function SearchButton({ onClick, className }: { onClick: () => void; className?:
 }
 
 function audienceFor(pathname: string): AudienceId | undefined {
-  const guide = guideByPath(pathname.replace(/^\/docs\/?/, ''));
+  const guide = guideByPath(pathname.replace(/^\//, ''));
   const a = guide?.audience;
   return a === 'owners' || a === 'developers' || a === 'players' ? a : undefined;
 }
@@ -198,15 +198,15 @@ export function DocsLayout() {
     <div className={cn('min-h-dvh bg-page lg:pt-16', SIDEBAR_PAD)}>
       {/* Wide screens: the bar over everything. */}
       <header className="fixed inset-x-0 top-0 z-30 hidden h-16 items-center gap-6 border-b border-line bg-page/85 pr-8 pl-4 backdrop-blur-md lg:flex">
-        <Link to="/docs" aria-label="ROME VI Docs" className={cn('shrink-0 rounded-md', SIDEBAR)}>
+        <Link to="/" aria-label="ROME VI Docs" className={cn('shrink-0 rounded-md', SIDEBAR)}>
           <DocsMark />
         </Link>
         <SearchButton onClick={() => setSearching(true)} />
         <nav aria-label="Elsewhere" className="ml-auto flex items-center gap-[34px]">
-          <NavLink to="/docs/natives" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
+          <NavLink to="/natives" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
             Natives
           </NavLink>
-          <NavLink to="/docs/reference" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
+          <NavLink to="/reference" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
             Reference
           </NavLink>
           <a href={PORTAL} className="font-display text-[14px] font-bold tracking-[0.1em] text-fg-3 uppercase transition-colors hover:text-fg-2">
@@ -221,7 +221,7 @@ export function DocsLayout() {
 
       {/* Phones and tablets: a bar with the mark, the search and the menu. */}
       <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-line bg-page/85 pt-[env(safe-area-inset-top)] pr-[max(8px,env(safe-area-inset-right))] pl-[max(16px,env(safe-area-inset-left))] backdrop-blur-md lg:hidden">
-        <Link to="/docs" aria-label="ROME VI Docs" className="rounded-md">
+        <Link to="/" aria-label="ROME VI Docs" className="rounded-md">
           <DocsMark />
         </Link>
         <div className="flex items-center gap-1">

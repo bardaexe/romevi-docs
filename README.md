@@ -2,8 +2,10 @@
 
 The documentation of ROME VI at **https://docs.romevi.net**: the guides for server owners, script
 developers and players, the scripting reference, the game's natives and the game catalog. A
-React + Vite site, hosted on Vercel. The old addresses, `https://portal.romevi.net/docs/...`,
-redirect to the same paths here.
+React + Vite site, hosted on Vercel. Every page is at the root (`/owners/install`,
+`/reference/class/Player`, `/natives/<NAME>`, `/catalog/<kind>`). The old addresses redirect for
+good (308): `https://docs.romevi.net/docs/...` to the same path without `/docs`, and
+`https://portal.romevi.net/docs/...` likewise.
 
 ## How the docs are published
 
@@ -93,4 +95,5 @@ npm run build       # dist/
 Vercel project `romevi-docs` (framework Vite, build `npm run build`, output `dist`), connected to
 this repository: a push to `main` deploys production, other branches get previews. The domain
 `docs.romevi.net` is a CNAME in Cloudflare DNS (DNS only, not proxied). `vercel.json` sends every
-page address to `index.html`, `/` to `/docs`, and sets the security and cache headers.
+page address to `index.html`, `/docs/*` to the root paths (308), and sets the security and
+cache headers.

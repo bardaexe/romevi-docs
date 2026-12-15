@@ -95,11 +95,11 @@ function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes?: stri
     return (
       <p className="text-secondary text-fg-3">
         <b className="font-semibold text-fg-2">Model key</b> is the 64-bit key models go by: scripts give the name, or{' '}
-        <Link to="/docs/reference/class/Hash#function-Model" className={hashLink}>
+        <Link to="/reference/class/Hash#function-Model" className={hashLink}>
           Hash.Model(name)
         </Link>
         .{' '}
-        <Link to="/docs/reference/class/Hash#function-Of" className={hashLink}>
+        <Link to="/reference/class/Hash#function-Of" className={hashLink}>
           Hash.Of(name)
         </Link>{' '}
         gives the 32-bit name hash (<b className="font-semibold text-fg-2">JOAAT</b>), which model natives don’t take.
@@ -109,7 +109,7 @@ function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes?: stri
   return (
     <p className="text-secondary text-fg-3">
       <b className="font-semibold text-fg-2">Hash</b> is the 32-bit JOAAT of the name (
-      <Link to="/docs/reference/class/Hash#function-Of" className={hashLink}>
+      <Link to="/reference/class/Hash#function-Of" className={hashLink}>
         Hash.Of(name)
       </Link>
       )
@@ -120,7 +120,7 @@ function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes?: stri
           , the value{' '}
           {joinWords(
             takes.map((n) => (
-              <Link key={n} to={`/docs/natives/${n}`} className="font-mono text-fg-2 hover:text-fg hover:underline">
+              <Link key={n} to={`/natives/${n}`} className="font-mono text-fg-2 hover:text-fg hover:underline">
                 {n}
               </Link>
             )),
@@ -158,15 +158,15 @@ function ComingSoon() {
   );
 }
 
-/* /docs/catalog */
+/* /catalog */
 
 export function CatalogHome() {
-  useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, objects, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/docs/catalog');
+  useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, objects, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/catalog');
   const catalog = manifest.catalog;
   const notes = new Set(catalog?.kinds.map((k) => k.note));
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { label: 'Game catalog' }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { label: 'Game catalog' }]} />
       <PageTitle title="Game catalog" lead="The game’s vehicles, weapons, peds, clothing and objects, its blips and its markers: their names, and the keys scripts pass to natives, ready to copy." />
       {!catalog ? (
         <ComingSoon />
@@ -208,7 +208,7 @@ export function CatalogHome() {
 function KindCard({ info: k }: { info: CatalogKindInfo }) {
   const Icon = ICONS[k.kind] ?? Boxes;
   return (
-    <Link to={`/docs/catalog/${k.kind}`} className="group flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+    <Link to={`/catalog/${k.kind}`} className="group flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
       <Icon className="mt-0.5 size-5 shrink-0 text-fg-3" strokeWidth={1.75} />
       <span className="min-w-0">
         <span className="flex items-baseline gap-2">
@@ -231,16 +231,16 @@ function KindCard({ info: k }: { info: CatalogKindInfo }) {
   );
 }
 
-/* /docs/catalog/:kind */
+/* /catalog/:kind */
 
 export function CatalogKindPage() {
   const { kind = '' } = useParams();
   const info = catalogKind(kind);
-  useDocMeta(info?.title ?? 'Game catalog', info ? `All ${info.count.toLocaleString('en')} GTA VI ${info.title.toLowerCase()}: names, ${info.classes.length > 0 ? 'classes and ' : ''}keys for ROME VI scripts.` : '', `/docs/catalog/${kind}`);
+  useDocMeta(info?.title ?? 'Game catalog', info ? `All ${info.count.toLocaleString('en')} GTA VI ${info.title.toLowerCase()}: names, ${info.classes.length > 0 ? 'classes and ' : ''}keys for ROME VI scripts.` : '', `/catalog/${kind}`);
   if (!manifest.catalog) {
     return (
       <div className={DOC_COLUMN}>
-        <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/catalog', label: 'Game catalog' }]} />
+        <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/catalog', label: 'Game catalog' }]} />
         <ComingSoon />
       </div>
     );
@@ -378,7 +378,7 @@ function CatalogList({ info }: { info: CatalogKindInfo }) {
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/catalog', label: 'Game catalog' }, { label: info.title }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/catalog', label: 'Game catalog' }, { label: info.title }]} />
       <PageTitle
         title={info.title}
         lead={
@@ -502,7 +502,7 @@ function Cards({ info, items }: { info: CatalogKindInfo; items: CatalogRow[] }) 
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((e) => (
         <li key={e.name ?? e.hash}>
-          <Link to={`/docs/catalog/${info.kind}/${catalogSlug(e)}`} className="group flex h-full flex-col gap-2 rounded-lg border border-line p-2.5 transition-colors hover:border-line-2 hover:bg-fill-1">
+          <Link to={`/catalog/${info.kind}/${catalogSlug(e)}`} className="group flex h-full flex-col gap-2 rounded-lg border border-line p-2.5 transition-colors hover:border-line-2 hover:bg-fill-1">
             <Thumb entry={e} info={info} className="aspect-[2/1] w-full" />
             <span className="min-w-0 px-0.5">
               <span className={cn('block truncate text-body text-fg group-hover:text-accent-fg', !e.display_name && 'font-mono text-[13px]')}>{title(e)}</span>
@@ -537,7 +537,7 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
   const about = [entry.character && characterLabel(entry.character), prettyClass(entry.class)].filter(Boolean).join(' · ');
   return (
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-      <Link to={`/docs/catalog/${info.kind}/${catalogSlug(entry)}`} className="group min-w-0 flex-1">
+      <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group min-w-0 flex-1">
         <span className={cn('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{title(entry)}</span>
         {about && <span className="block truncate text-caption text-fg-3">{about}</span>}
       </Link>
@@ -564,7 +564,7 @@ function NameRow({ name, hash, joaat: given }: { name: string; hash?: string; jo
   );
 }
 
-/* /docs/catalog/:kind/:name */
+/* /catalog/:kind/:name */
 
 /** Stats as rows: nested ones as `Outer › Inner`; a list as its values. */
 export function flatten(value: unknown, prefix = ''): [string, string[]][] {
@@ -582,8 +582,8 @@ export function statLinks(entry: CatalogEntry, key: string, count: number): (str
     const to = list[i];
     if (!to) return null;
     const [kind, rest = ''] = to.split(/\/(.*)/s);
-    if (!rest && to.includes('?')) return `/docs/catalog/${to}`;
-    return `/docs/catalog/${kind}/${encodeName(rest)}`;
+    if (!rest && to.includes('?')) return `/catalog/${to}`;
+    return `/catalog/${kind}/${encodeName(rest)}`;
   });
 }
 
@@ -625,7 +625,7 @@ function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: Re
       note: (
         <>
           A shared one, every game shows it:{' '}
-          <Link to={`/docs/reference/class/${use.class}#function-Create`} className="font-mono text-accent-fg hover:underline">
+          <Link to={`/reference/class/${use.class}#function-Create`} className="font-mono text-accent-fg hover:underline">
             {use.class}.Create
           </Link>
           . Natives that take a model take the name too.
@@ -639,7 +639,7 @@ function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: Re
       note: (
         <>
           The server keeps the weapon it gives:{' '}
-          <Link to="/docs/reference/class/Player#method-GiveWeapon" className="font-mono text-accent-fg hover:underline">
+          <Link to="/reference/class/Player#method-GiveWeapon" className="font-mono text-accent-fg hover:underline">
             player:GiveWeapon
           </Link>
           .
@@ -655,7 +655,7 @@ export function CatalogEntryPage() {
   const info = catalogKind(kind);
   const cards = !!info && info.entries !== 'none';
   const { data: entry, error, isPending } = useQuery({ queryKey: ['catalog-entry', kind, name], queryFn: () => fetchCatalogEntry(info!, name), enabled: cards, staleTime: Infinity });
-  useDocMeta(entry ? title(entry) : name, entry && info ? `${title(entry)} (${entry.name ?? entry.hash}), a GTA VI ${info.singular}: its ${info.note === 'model' ? 'model key and ' : ''}hashes for ROME VI scripts.` : '', `/docs/catalog/${kind}/${name}`);
+  useDocMeta(entry ? title(entry) : name, entry && info ? `${title(entry)} (${entry.name ?? entry.hash}), a GTA VI ${info.singular}: its ${info.note === 'model' ? 'model key and ' : ''}hashes for ROME VI scripts.` : '', `/catalog/${kind}/${name}`);
   if (!info || !cards) return <DocsNotFound what="part of the catalog" />;
   if (isPending) return <PageSkeleton />;
   if (error) return <LoadFailed error={error} />;
@@ -666,7 +666,7 @@ export function CatalogEntryPage() {
   const colour = swatchColour(entry.swatch);
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/docs', label: 'Docs' }, { to: '/docs/catalog', label: 'Game catalog' }, { to: `/docs/catalog/${kind}`, label: info.title }, { label: title(entry) }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/catalog', label: 'Game catalog' }, { to: `/catalog/${kind}`, label: info.title }, { label: title(entry) }]} />
       <PageTitle title={title(entry)} mono={!entry.display_name}>
         {entry.class && <Badge>{prettyClass(entry.class)}</Badge>}
         {entry.character && <Badge>{characterLabel(entry.character)}</Badge>}

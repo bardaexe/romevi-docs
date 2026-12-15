@@ -87,8 +87,8 @@ export function GuidePage() {
 function Guide({ guide }: { guide: GuideRef }) {
   const { data, error, isPending } = useDocFile<GuideData>(guide.file);
   useDocMeta(guide.path ? guide.title : '', guide.description, guide.url);
-  const crumbs: { to?: string; label: string }[] = [{ to: '/docs', label: 'Docs' }];
-  if (AUDIENCE[guide.audience]) crumbs.push({ to: `/docs/${guide.audience}`, label: AUDIENCE[guide.audience]! });
+  const crumbs: { to?: string; label: string }[] = [{ to: '/', label: 'Docs' }];
+  if (AUDIENCE[guide.audience]) crumbs.push({ to: `/${guide.audience}`, label: AUDIENCE[guide.audience]! });
   if (guide.section && guide.path) crumbs.push({ label: guide.section });
 
   return (
