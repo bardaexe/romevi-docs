@@ -1,0 +1,40 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+import { docsData } from './docs-build/plugin.ts';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), docsData()],
+  define: {
+    // Vercel sets VERCEL=1 while building: the page then loads Vercel's analytics.
+    'import.meta.env.VITE_ON_VERCEL': JSON.stringify(process.env.VERCEL === '1' ? '1' : ''),
+  },
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: { port: 5174, strictPort: true },
+  preview: { port: 5174, strictPort: true },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    // Hashed file names: /assets/* is cached for good.
+    assetsDir: 'assets',
+    // Libraries change less often than the site: separate chunks stay cached across releases.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'router', test: /node_modules[\\/]react-router[\\/]/ },
+            { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    // Generating the whole site from the synced content takes several seconds.
+    testTimeout: 60_000,
+  },
+});
