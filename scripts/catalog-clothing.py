@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 ROME VI and the ROME VI contributors.
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 """Put the game's clothing (garments and costumes) into the local catalog.json as `clothing`.
 
     python -I scripts/catalog-clothing.py <names.tsv> <catalog.json> [--items <items.tsv>]

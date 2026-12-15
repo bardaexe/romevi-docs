@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';

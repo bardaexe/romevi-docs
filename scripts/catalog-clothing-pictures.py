@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 ROME VI and the ROME VI contributors.
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 """Look for pictures of the catalog's clothing among the game's textures, by key.
 
     python -I scripts/catalog-clothing-pictures.py <catalog.json> <texture_entries.tsv.gz> [--record]

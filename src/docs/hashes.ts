@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * The game's two name hashes, of the lowercase name:
  * - the 64-bit model key model natives take (MurmurHash3_x64_128, seed 0, the first half);

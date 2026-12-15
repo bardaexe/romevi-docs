@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * The documentation data, as docs-build/ makes it from content/ (scripts/sync-docs.py copies that
  * from romevi-server). The small part (the sidebar, the data files' addresses) is

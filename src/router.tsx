@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 import { createBrowserRouter, Navigate, useLocation, type RouteObject } from 'react-router';
 
 // Each page is its own chunk, loaded when first visited: the first load only carries the frame.

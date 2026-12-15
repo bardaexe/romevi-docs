@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * The docs' data as part of the Vite build. `virtual:docs` is the manifest (sidebar, the data
  * files' and groups' addresses); the data files are written to /docs-data/<name>.<hash>.json

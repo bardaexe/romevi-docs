@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * Makes the docs site's data from content/ (copied from romevi-server by
  * scripts/sync-docs.py) and pages/ (the site's own pages):

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /* Addresses of the docs, shared by the build (docs-build/) and the pages. */
 
 /** Keeps the characters names are made of readable in the address. */

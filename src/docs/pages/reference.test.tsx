@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 import { cleanup, render } from '@testing-library/react';
 import { resolve } from 'node:path';
 import { MemoryRouter } from 'react-router';

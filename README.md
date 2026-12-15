@@ -97,3 +97,14 @@ this repository: a push to `main` deploys production, other branches get preview
 `docs.romevi.net` is a CNAME in Cloudflare DNS (DNS only, not proxied). `vercel.json` sends every
 page address to `index.html`, `/docs/*` to the root paths (308), and sets the security and
 cache headers.
+
+## License
+
+The site's code and the documentation text are source-available, not open source: they are
+under the ROME VI Source-Available License 1.0 (`LICENSES/ROMEVI-1.0.md`). The code examples in
+the documentation are under the MIT License, so they can be copied into any script; the native
+reference data is under CC BY 4.0, with the credit each native page shows. The game catalog's
+names and pictures come from the game and are not licensed by ROME VI. `LICENSE` is the exact
+list, `NOTICE.md` the credits, and `CONTRIBUTING.md` says how to contribute.
+
+"ROME VI" and its logos are not licensed. Game names, pictures and marks belong to their owners.

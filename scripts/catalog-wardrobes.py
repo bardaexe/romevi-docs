@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 ROME VI and the ROME VI contributors.
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 """Give every ped in the local catalog.json its wardrobe: its outfits and the pieces they hold.
 
     python -I scripts/catalog-wardrobes.py <ped-kits.jsonl> <ped-outfits.tsv> <catalog.json> [--dry-run]

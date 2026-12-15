@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * A catalog list's state lives in its address: `?page=N` (left out for page 1), `q`, `class`,
  * `character`, `pictures=1`. Changing the query or a filter drops the page; the page changes

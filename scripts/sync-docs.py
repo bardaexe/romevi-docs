@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 ROME VI and the ROME VI contributors.
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 """Copy ROME VI's documentation from a romevi-server checkout into this site (romevi-docs).
 
     python scripts/sync-docs.py [<romevi-server checkout>] [--catalog <catalog.json>]

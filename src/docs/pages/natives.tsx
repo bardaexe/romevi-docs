@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 import { Check, Search } from 'lucide-react';
 import { useDeferredValue, useMemo, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -165,7 +168,24 @@ export function NativesPage() {
         </>
       )}
       <Legend />
+      <NativeDataCredit />
     </div>
+  );
+}
+
+/**
+ * The credit the native data's license asks for (CC BY 4.0), on every page that shows it. The
+ * Licenses and credits page says the same.
+ */
+export function NativeDataCredit() {
+  return (
+    <p className="mt-6 text-caption text-fg-4">
+      Native data: “NativeDB for Xbox build 1.0.2.1, ScriptHook VI contributors”, under{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="hover:text-fg-3 hover:underline">
+        CC BY 4.0
+      </a>
+      ; changed by ROME VI: reduced to these columns, with names added from VISE and gta6-hash-database (MIT License). This data is under CC BY 4.0 too.
+    </p>
   );
 }
 
@@ -394,6 +414,7 @@ export function NativePage() {
         Arguments are checked against this signature before anything runs or is sent: a wrong count or type raises at once. Where a class does the same thing (health, armour, weapons,
         positions, seats), use the class: a native changes one game, the class changes what the server keeps and every game agrees.
       </p>
+      <NativeDataCredit />
     </div>
   );
 }

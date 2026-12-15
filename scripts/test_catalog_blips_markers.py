@@ -1,3 +1,6 @@
+# Copyright (c) 2026 ROME VI and the ROME VI contributors.
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 """Tests for catalog-blips-markers.py.
 
     python -I -m unittest discover -s scripts -p "test_*.py"

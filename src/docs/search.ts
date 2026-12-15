@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 /*
  * Search across the guides, the reference, the natives and the catalog, in the browser: the
  * build makes search.json (guides by part, classes and their members, the other reference

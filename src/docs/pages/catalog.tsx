@@ -1,3 +1,6 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Boxes, Car, Crosshair, Cylinder, Layers, MapPin, PackageSearch, Palette, Search, Shapes, Shirt, Sparkles, User } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';

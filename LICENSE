@@ -1,0 +1,41 @@
+ROME VI documentation
+
+Copyright (c) 2026 ROME VI and the ROME VI contributors. All rights reserved.
+
+1. Main license
+
+   Except as stated below, the files in this repository (the site's code, its build, the
+   scripts, and the documentation text) are licensed under the ROME VI Source-Available
+   License, version 1.0 (LICENSES/ROMEVI-1.0.md). They are source-available, not open source.
+
+2. Files under the GNU General Public License
+
+   None.
+
+3. Other licenses
+
+   Code examples in the documentation (the code blocks of the pages in content/site/ and
+   pages/, and the examples in content/romevi-api.json) are under the MIT License
+   (LICENSES/MIT.txt): copy them into your own scripts freely.
+
+   The native reference data (the natives in content/romevi-api.json, and the native pages
+   and files the site builds from them) is under the Creative Commons Attribution 4.0
+   International License (LICENSES/CC-BY-4.0.txt). Credit: "NativeDB for Xbox build 1.0.2.1,
+   ScriptHook VI contributors", changed by ROME VI as NOTICE.md says.
+
+   Fonts, installed from npm and served with the site: Inter and Schibsted Grotesk (SIL Open
+   Font License 1.1, LICENSES/OFL-1.1.txt); Yellowtail (Apache License 2.0,
+   LICENSES/Apache-2.0.txt).
+
+4. Game content: not licensed
+
+   The game catalog (content/catalog/ and the pictures in public/catalog/) holds names and
+   pictures that come from the game. They belong to their owners; no license of ROME VI
+   covers them.
+
+5. Third-party software: NOTICE.md.
+
+6. Names and pictures
+
+   "ROME VI" and its logos are not licensed by the above. Game names, pictures and marks
+   belong to their owners.
