@@ -1,9 +1,9 @@
 {
-  "apiVersion": "2b8510b294872d1d",
-  "manifest": "74ab496f5fe8d40acb4f96580a5531fb08ff364f898f19ae376abca1d1f3bbdc",
+  "apiVersion": "808befe7d9d79cf5",
+  "manifest": "3ae66e0d159d320e8a7b80bdf6182e5181cefddda9d57fa0f9d4af055bef4ecd",
   "urls": {
-    "count": 10482,
-    "sha256": "5d73c1473d9eafe2a26685562476d6acbe8b5e0668855b689c8dfddedf204a90"
+    "count": 10483,
+    "sha256": "1e47a4c5b3cae8b39ff10ab1f9e02d236ed434fea97258c9e177c144684fc65b"
   },
   "warnings": [],
   "files": {
@@ -78,26 +78,27 @@
     "guide/developers/telemetry.json": "6ba296abe3839f2bd4a9deaf1d6d1f3ed4039e56a5e3931e0f802989ddc04f88",
     "guide/developers/threads-and-timers.json": "9d35ab6b1ca32c5a5883611e32e6298bcf7cfbae6d71a4af695e14c726f28ec2",
     "guide/developers/vehicles.json": "a67dc1e5a8b5db55bae2d21bd17c6e2f6ca2c3b1a0947fe85268439492dd94e1",
-    "guide/index.json": "1dae612d5d30301c96821ee4a3edcbef792d778911890bd998f53c17f1a4ea1e",
+    "guide/index.json": "c28d3a441b07ae9b770739f571aed93e5d3e0b73db1e98021310697d02ddfc31",
     "guide/owners.json": "fd15b14124aceed85887aa476b49c73ac2cc5077bf617ae0f4811569d5524e28",
     "guide/owners/console.json": "e0f48a59a1e14e9416c359de82e304d4ecf9d5767b4787243d0a6a00d4b33c10",
     "guide/owners/install.json": "d899c40b7c20e4a20d4729fc901dc4be636f5913e5e65ae8280e8993864bbc26",
     "guide/owners/moderation.json": "efa34a700973a84040ee43c6dfea46a2aec18860306afac2fe3f6c1ded27eed4",
     "guide/owners/permissions.json": "e3af36ffb5cb78e44384e36f76df3d6adcddb022844a8ee2cb131d43b66692c5",
     "guide/owners/resources.json": "cd369d7dbf2f6f2f71b9d588cd2ce84daf8a66958f22f13d1298e72b1a47b81f",
-    "guide/owners/server-cfg.json": "82c2fd14253f4211f641100e45c2532c74f7686d7159566df3a3358d41e2f499",
+    "guide/owners/server-cfg.json": "19f43065711cd9d474d51b7fa1b1123c783e7a586ca189d8e302dd927ae997cb",
     "guide/owners/troubleshooting.json": "ca2ca631fa700f84e850c2c2b69c4410c660c18a6aa8eb7ce6c7e07713314aca",
     "guide/owners/updating.json": "5dbdd656ae348349626f62813d7a59b3254c67551b61bf15277e335732593e6f",
     "guide/players.json": "0df470cf25a0d91c3aedff0494238c6f8c2c026e6931852c145ac780f9961a78",
     "guide/players/builds-and-channels.json": "3759a28879ce07ddeb5c7a7306a264ad7fb07a58ea663f6af00a61c5bb5c1fef",
+    "guide/players/credits.json": "828784150948080abf346c839208ac7622d3d4c4fa55421ac6375538f9f2e0c9",
     "guide/players/developer-mode.json": "7f8f566c61a1e7a9168776cb2498a01b15a838a3dc62d798b76d287324eacc25",
     "guide/players/in-the-game.json": "86053555872f72a4701bc8fafe3369b5f531a550008e494c280ce1cb029346a6",
     "guide/players/joining.json": "a8d6ee95f09de6207835f260b8aa68b724485ebba0e6221b2c03aecb8ed3c35b",
     "guide/players/launcher.json": "5d39cc7bc55363e04e39f01cffa8bef59470fecb2733c3ee22d5b0a803b2d357",
-    "guide/players/licenses.json": "f1843d55f7208aba7ac1879f4a536c8abc4b0a41b8bc0758f0bd9c1cf74828ce",
+    "guide/players/licenses.json": "53870ac8dc1a19a3cff241f36f88060c0ab5a6436b81d3d4fa04ece1b3e06738",
     "guide/players/privacy.json": "2f0c1933da3e78ec427d663452c3e09acf2607a67a4139d5b2058fbfe19dd346",
     "guide/players/settings.json": "34bd24a308929008d6bf31ac06b14df4115d388735ec19fb53fbbe290fc402ef",
-    "guide/players/troubleshooting.json": "cbf94e015e2c5ca8362ddb1d719f353a2537d4112cf9214580b723bd9a0064db",
+    "guide/players/troubleshooting.json": "25d7252146d35123fa83460a61f4596ca9a273b655a8abe62b81d237643161c8",
     "natives-index.json": "a765a3bc4c657a3c913ad58cf44701bba76cb566b4e40148f89a66e1db08020c",
     "natives/Aicoverpoint.json": "0a9263c24ea5104669d80814610639c0de4822a41902f93c84fc028fe3724692",
     "natives/Aitransport.json": "fd3e447040716494991d506c97c97efe9573d89f093dfe013c3974cb769a1b74",
@@ -157,8 +158,8 @@
     "natives/Volume.json": "d9ac2f4a08be2678fd47ae437dcb83cbdeb6de1a91d83bd816ba7f267a2dbd7d",
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
-    "reference.json": "131ea6982a4011bda4b9329ab2544893abbc1db2656aed82de23248e42b588be",
-    "search.json": "53e5ba16bf7bac07bbd3fef2281034bdcd391beec9e894539d6846426b7d405b"
+    "reference.json": "a169ac85d7b7ec3540188cdff57181046a3098b897006d2a8b05563919b41a7c",
+    "search.json": "f5de5aec2a4e2777d90dd50cc04a83a220aa673c78ac8c1afd81041f5f93ba1b"
   },
   "groups": {
     "catalog-blip_colors": {
