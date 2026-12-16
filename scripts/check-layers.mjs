@@ -14,7 +14,7 @@
  *   src/layout       the frame around the pages: ui, lib, data, and a feature through its index.ts
  *   src/features/X   one area of the site: shared, ui, lib, data, layout, itself, and another
  *                    feature only through that feature's index.ts
- *   src/app          puts it together: anything in src/
+ *   src/app          puts it together: anything in src/ (with the files right in src/)
  *
  *   node scripts/check-layers.mjs
  */
@@ -107,8 +107,7 @@ function broken(from, spec) {
     if (feature(into)) return /\/index\.tsx?$/.test(to.file) ? null : `another feature only through its index.ts (src/features/${feature(into)}/index.ts)`;
     return `a feature may import shared, ui, lib, data, layout and other features' index.ts, not ${into}`;
   }
-  // Folders the rules do not name yet (code still to be sorted into the layout above).
-  return into === 'src/app' ? 'nothing imports src/app but the entry' : null;
+  return `${own} is not a part of the layout above (src/app, ui, lib, data, layout, features/<name>)`;
 }
 
 let problems = 0;

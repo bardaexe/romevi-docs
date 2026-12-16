@@ -85,6 +85,22 @@ at what changed, then write the new fixture with `npx vitest run docs-build/gold
 and commit it with the content. The tests generate the site once per run
 (`docs-build/testing/`) and share it.
 
+## The code
+
+| Folder                | What it is                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `shared/`             | Types, names, hashes and the catalog's kinds: used by the build and the browser alike      |
+| `docs-build/`         | The build: `generate/` (one file per step), the data files' addresses, sitemap, API bundle |
+| `src/app/`            | The entry, the routes (each page its own chunk, its data started with it), the query cache |
+| `src/ui/`, `src/lib/` | Building blocks: buttons, inputs, badges; the API client and small hooks                   |
+| `src/data/`           | The data files and how they load: guides, reference, natives, catalog                      |
+| `src/layout/`         | The frame: sidebar, top bar, the parts every page uses, the page's meta tags               |
+| `src/features/`       | One folder per area: `guides`, `reference`, `natives`, `catalog`, `search`                 |
+
+`npm run lint:layers` keeps the imports going one way: `shared/` imports nothing else, the build
+never imports `src/`, `src/` never imports the build, and a feature uses another feature only
+through that feature's `index.ts`.
+
 ## Develop
 
 ```sh

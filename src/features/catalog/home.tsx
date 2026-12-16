@@ -1,0 +1,85 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
+/** /catalog */
+
+import { Boxes } from 'lucide-react';
+import { Link } from 'react-router';
+import { Crumbs, DOC_COLUMN, PageTitle, PartTitle } from '@/layout/page-parts';
+import { CATALOG_SECTIONS } from '@shared/catalog-kinds';
+import { manifest } from '@/data/files';
+import { useDocMeta } from '@/layout/meta';
+import type { CatalogKindInfo } from '@shared/types';
+import { ICONS } from './labels';
+import { ComingSoon, Credits, HashNote } from './notes';
+
+export function CatalogHome() {
+  useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, objects, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/catalog');
+  const catalog = manifest.catalog;
+  const notes = new Set(catalog?.kinds.map((k) => k.note));
+  return (
+    <div className={DOC_COLUMN}>
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { label: 'Game catalog' }]} />
+      <PageTitle title="Game catalog" lead="The game’s vehicles, weapons, peds, clothing and objects, its blips and its markers: their names, and the keys scripts pass to natives, ready to copy." />
+      {!catalog ? (
+        <ComingSoon />
+      ) : (
+        <>
+          {CATALOG_SECTIONS.map((section) => {
+            const kinds = catalog.kinds.filter((k) => k.section === section.id);
+            if (kinds.length === 0) return null;
+            return (
+              <section key={section.id} aria-labelledby={`catalog-${section.id}`}>
+                {section.id !== 'game' && (
+                  <>
+                    <PartTitle id={`catalog-${section.id}`}>{section.title}</PartTitle>
+                    <p className="-mt-1 mb-3 text-secondary text-fg-3">{section.lead}</p>
+                  </>
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {kinds.map((k) => (
+                    <KindCard key={k.kind} info={k} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          <div className="mt-8 space-y-2 rounded-lg border border-line p-4">
+            {(['model', 'weapon', 'hash'] as const)
+              .filter((n) => notes.has(n) && !(n === 'hash' && notes.has('weapon')))
+              .map((n) => (
+                <HashNote key={n} note={n} />
+              ))}
+          </div>
+          <Credits />
+        </>
+      )}
+    </div>
+  );
+}
+
+function KindCard({ info: k }: { info: CatalogKindInfo }) {
+  const Icon = ICONS[k.kind] ?? Boxes;
+  return (
+    <Link to={`/catalog/${k.kind}`} className="group flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+      <Icon className="mt-0.5 size-5 shrink-0 text-fg-3" strokeWidth={1.75} />
+      <span className="min-w-0">
+        <span className="flex items-baseline gap-2">
+          <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{k.title}</span>
+          <span className="text-caption text-fg-4 tabular-nums">{k.count.toLocaleString('en')}</span>
+        </span>
+        {k.images > 0 && <span className="block text-secondary text-fg-3">{k.images.toLocaleString('en')} with a picture</span>}
+        {k.wardrobes && (
+          <span className="block text-secondary text-fg-3">
+            {k.wardrobes.peds.toLocaleString('en')} with a wardrobe, {k.wardrobes.outfits.toLocaleString('en')} outfits
+          </span>
+        )}
+        {k.named < k.count && (
+          <span className="block text-secondary text-fg-3">
+            {k.named.toLocaleString('en')} named, {(k.count - k.named).toLocaleString('en')} known by their key only
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}

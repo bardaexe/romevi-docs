@@ -1,0 +1,163 @@
+// Copyright (c) 2026 ROME VI and the ROME VI contributors.
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+
+/** /catalog/:kind/:name */
+
+import { useQuery } from '@tanstack/react-query';
+import { type ReactNode } from 'react';
+import { Link, useParams } from 'react-router';
+import { Badge } from '@/ui/badge';
+import { cn } from '@/lib/cn';
+import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle } from '@/layout/page-parts';
+import { type CatalogKindSpec } from '@shared/catalog-kinds';
+import { catalogKind, fetchCatalogEntry } from '@/data/catalog';
+import { useDocMeta } from '@/layout/meta';
+import type { CatalogEntry } from '@shared/types';
+import { Wardrobe, WornBy } from './wardrobe';
+import { characterLabel, entryTitle, prettyClass } from './labels';
+import { Credits, HashNote } from './notes';
+import { SwatchTile, swatchColour } from './rows';
+import { flatten, statLinks } from './stats';
+
+function StatValue({ values, links }: { values: string[]; links: (string | null)[] }) {
+  return (
+    <>
+      {values.map((v, i) => (
+        <span key={i}>
+          {i > 0 && ', '}
+          {links[i] ? (
+            <Link to={links[i]} className="text-accent-fg hover:underline">
+              {v}
+            </Link>
+          ) : (
+            v
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: ReactNode } | null {
+  if (!info.use) return null;
+  const use = info.use;
+  if (use.kind === 'code') {
+    // A name is passed as it is (natives hash it); one known by its key only, as its hash.
+    const key = e.name ? `'${e.name}'` : e.hash;
+    return { code: use.code.replaceAll('{key}', key), note: e.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
+  }
+  if (!e.name) {
+    // Known by its key only: a kind used by hash still is.
+    if (use.kind !== 'hash') return null;
+    return { code: `local hash = ${e.hash} -- its name is not known`, note: 'The game holds no name for it, so scripts use its hash: the number Hash.Of would give for its name.' };
+  }
+  if (use.kind === 'create') {
+    return {
+      code: `Command.Register('spawn', function(player)\n    if not player then return end\n    ${use.class}.Create('${e.name}', player:GetPosition())\nend)`,
+      note: (
+        <>
+          A shared one, every game shows it:{' '}
+          <Link to={`/reference/class/${use.class}#function-Create`} className="font-mono text-accent-fg hover:underline">
+            {use.class}.Create
+          </Link>
+          . Natives that take a model take the name too.
+        </>
+      ),
+    };
+  }
+  if (use.kind === 'give-weapon') {
+    return {
+      code: `Player.OnSpawned(function(player)\n    player:GiveWeapon('${e.name}')\nend)`,
+      note: (
+        <>
+          The server keeps the weapon it gives:{' '}
+          <Link to="/reference/class/Player#method-GiveWeapon" className="font-mono text-accent-fg hover:underline">
+            player:GiveWeapon
+          </Link>
+          .
+        </>
+      ),
+    };
+  }
+  return { code: `local hash = Hash.Of('${e.name}') -- ${e.hash}`, note: use.note ?? 'Natives that take this hash take it as it is, or the name.' };
+}
+
+export function CatalogEntryPage() {
+  const { kind = '', name = '' } = useParams();
+  const info = catalogKind(kind);
+  const cards = !!info && info.entries !== 'none';
+  const { data: entry, error, isPending } = useQuery({ queryKey: ['catalog-entry', kind, name], queryFn: () => fetchCatalogEntry(info!, name), enabled: cards, staleTime: Infinity });
+  useDocMeta(entry ? entryTitle(entry) : name, entry && info ? `${entryTitle(entry)} (${entry.name ?? entry.hash}), a GTA VI ${info.singular}: its ${info.note === 'model' ? 'model key and ' : ''}hashes for ROME VI scripts.` : '', `/catalog/${kind}/${name}`);
+  if (!info || !cards) return <DocsNotFound what="part of the catalog" />;
+  if (isPending) return <PageSkeleton />;
+  if (error) return <LoadFailed error={error} />;
+  if (!entry) return <DocsNotFound what={info.singular} />;
+  const stats = entry.stats ? flatten(entry.stats) : [];
+  const use = usage(info, entry);
+  const glyph = info.picture === 'glyph';
+  const colour = swatchColour(entry.swatch);
+  return (
+    <div className={DOC_COLUMN}>
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/catalog', label: 'Game catalog' }, { to: `/catalog/${kind}`, label: info.title }, { label: entryTitle(entry) }]} />
+      <PageTitle title={entryTitle(entry)} mono={!entry.display_name}>
+        {entry.class && <Badge>{prettyClass(entry.class)}</Badge>}
+        {entry.character && <Badge>{characterLabel(entry.character)}</Badge>}
+        {!entry.name && <Badge tone="warn">Known by its key only</Badge>}
+      </PageTitle>
+      {info.picture === 'swatch' && colour ? (
+        <SwatchTile value={colour} className="mb-6 h-32 w-full border border-line" />
+      ) : (
+        entry.image && (
+          <div className={cn('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : 'bg-fill-1')}>
+            {colour && <span className="absolute right-3 bottom-3 size-5 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
+            <img src={entry.image} alt={entryTitle(entry)} className={cn('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
+          </div>
+        )
+      )}
+      <div className="flex flex-col items-start gap-2">
+        {entry.name && <CopyValue value={entry.name} label="Name" />}
+        <CopyValue value={entry.hash} label={info.note === 'model' ? 'Model key' : 'Hash'} />
+        {entry.joaat && <CopyValue value={entry.joaat} label="JOAAT" />}
+      </div>
+      <div className="mt-4">
+        <HashNote note={info.note} takes={info.takes} />
+      </div>
+      {use && (
+        <>
+          <PartTitle>Use it</PartTitle>
+          <CodeBox code={use.code} label="Lua" />
+          <p className="mt-2 text-secondary text-fg-3">{use.note}</p>
+        </>
+      )}
+      {entry.wardrobe && Array.isArray(entry.wardrobe.outfits) && <Wardrobe wardrobe={entry.wardrobe} />}
+      <WornBy entry={entry} />
+      {stats.length > 0 && (
+        <>
+          <PartTitle>Data</PartTitle>
+          <div className="doc-table">
+            <table>
+              <tbody>
+                {stats.map(([k, v]) => (
+                  <tr key={k}>
+                    <td className="text-fg-3">{k}</td>
+                    <td className="w-full font-mono text-[13px] break-all text-fg-2">
+                      <StatValue values={v} links={statLinks(entry, k, v.length)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {(entry.display_name_source || entry.image_via) && (
+        <p className="mt-6 text-caption text-fg-4">
+          {entry.display_name_source === 'nothgm-items' && 'Name from NotHGM’s gta6-hash-database (MIT). '}
+          {entry.display_name_source === 'dll-cheat-list' && 'Name from the game’s own cheat list. '}
+          {entry.image_via && `Picture of ${entry.image_via}.`}
+        </p>
+      )}
+      <Credits />
+    </div>
+  );
+}
