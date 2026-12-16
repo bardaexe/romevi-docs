@@ -15,8 +15,8 @@
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { Generated } from './generate.ts';
-import { apiBundle } from './plugin.ts';
+import type { Generated } from './generate/index.ts';
+import { apiBundle } from './api-bundle.ts';
 import { generatedContent } from './testing/generated.ts';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestProject } from 'vitest/node';
-import { generate } from '../generate.ts';
+import { generate } from '../generate/index.ts';
 import { serializeGenerated } from './serialize.ts';
 
 const CONTENT_DIR = fileURLToPath(new URL('../../content', import.meta.url));

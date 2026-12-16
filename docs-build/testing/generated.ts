@@ -4,7 +4,7 @@
 /** The generated site for tests: made once per test run by ./global-setup.ts, read here. */
 import { readFileSync } from 'node:fs';
 import { inject } from 'vitest';
-import type { Generated } from '../generate.ts';
+import type { Generated } from '../generate/index.ts';
 import { parseGenerated } from './serialize.ts';
 
 declare module 'vitest' {

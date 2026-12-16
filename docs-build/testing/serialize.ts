@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 /** `Generated` to JSON and back: its Maps as lists of pairs. */
-import type { Generated } from '../generate.ts';
+import type { Generated } from '../generate/index.ts';
 
 type Serialized = Omit<Generated, 'files' | 'groups'> & { files: [string, string][]; groups: [string, [string, string][]][] };
 
