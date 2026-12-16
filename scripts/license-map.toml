@@ -1,12 +1,12 @@
 # Copyright (c) 2026 ROME VI and the ROME VI contributors.
-# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Which license each file of this repository is under: the root LICENSE in a form
-# scripts/check-licenses.py reads. Every source file is under `default`; the synced content
-# (content/) and the catalog pictures are not source files and the root LICENSE covers them.
-# Change this file and the root LICENSE together.
+# Which license each file of this repository is under, in the form scripts/check-licenses.py
+# reads. Every source file is under the GNU General Public License, version 3 or later (the root
+# LICENSE). The synced content (content/) and the catalog pictures are not source files: the
+# content is GPL too, the game's pictures belong to their owners (NOTICE.md).
 
-default = "LicenseRef-ROMEVI-1.0"
+default = "GPL-3.0-or-later"
 copyright = "Copyright (c) 2026 ROME VI and the ROME VI contributors."
 
 # Files with these extensions carry an SPDX-License-Identifier line in their first lines.

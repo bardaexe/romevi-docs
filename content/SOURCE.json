@@ -1,11 +1,11 @@
 {
   "repository": "romevi-server",
-  "commit": "3006eb96bd2ef08683c362607208c19fd19bec2d",
-  "commit_date": "2026-12-16T01:58:56+02:00",
+  "commit": "a792660a5db29bb4b9ffc536dc271fbb36dbb822",
+  "commit_date": "2026-12-16T17:03:15+02:00",
   "branch": "main",
   "docs_modified": false,
-  "synced_at": "2026-12-15T23:59:12+00:00",
-  "guides": 52,
+  "synced_at": "2026-12-16T15:03:23+00:00",
+  "guides": 53,
   "reference": {
     "aces": 32,
     "classes": 39,
