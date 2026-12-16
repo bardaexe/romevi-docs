@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 ROME VI and the ROME VI contributors.
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 """Build the catalog's blip and marker lists, and merge them into the local catalog.json.
 

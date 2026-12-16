@@ -100,15 +100,11 @@ cache headers.
 
 ## License
 
-The site's code and the documentation text are free software: you can redistribute them and/or
-modify them under the terms of the GNU General Public License as published by the Free Software
-Foundation, either version 3 of the License, or (at your option) any later version. See
-`LICENSE`. The native reference data is adapted from CC BY 4.0 data, with the credit each native
-page shows. The game catalog's names and pictures come from the game and are not covered by the
-GPL. The names "ROME VI" and "Rage Online Modding Engine VI" and the ROME VI logos are not
-covered by it either: see `TRADEMARKS.md`. Contributing: `CONTRIBUTING.md`.
+The site's code and the documentation text are source-available, not open source: they are
+under the ROME VI Source-Available License 1.0 (`LICENSES/ROMEVI-1.0.md`). The code examples in
+the documentation are under the MIT License, so they can be copied into any script; the native
+reference data is under CC BY 4.0, with the credit each native page shows. The game catalog's
+names and pictures come from the game and are not licensed by ROME VI. `LICENSE` is the exact
+list, `NOTICE.md` the credits, and `CONTRIBUTING.md` says how to contribute.
 
-## Credits
-
-`NOTICE.md` credits the data, fonts and libraries the site uses; the site's Credits page credits
-everyone whose work is in ROME VI. Game names, pictures and marks belong to their owners.
+"ROME VI" and its logos are not licensed. Game names, pictures and marks belong to their owners.

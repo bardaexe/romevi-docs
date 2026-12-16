@@ -1,5 +1,5 @@
 // Copyright (c) 2026 ROME VI and the ROME VI contributors.
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 import { Check, Search } from 'lucide-react';
 import { useDeferredValue, useMemo, type ReactNode } from 'react';
@@ -184,7 +184,7 @@ export function NativeDataCredit() {
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="hover:text-fg-3 hover:underline">
         CC BY 4.0
       </a>
-      ; changed by ROME VI: reduced to these columns, with names added from VISE and gta6-hash-database (MIT License). ROME VI's version is under the GNU General Public License, version 3 or later.
+      ; changed by ROME VI: reduced to these columns, with names added from VISE and gta6-hash-database (MIT License). This data is under CC BY 4.0 too.
     </p>
   );
 }

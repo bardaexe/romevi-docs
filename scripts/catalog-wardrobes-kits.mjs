@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright (c) 2026 ROME VI and the ROME VI contributors.
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 /*
  * Read every ped model's wardrobe kit file from the game and write what the catalog needs of it,

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 ROME VI and the ROME VI contributors.
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 // The docs ask the portal's API one thing: the game catalog's search, public and read-only. It is
 // another origin (https://api.romevi.net), so a request carries no cookie and no custom header:
