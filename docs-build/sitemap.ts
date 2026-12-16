@@ -5,9 +5,9 @@
 import { SITE } from './generate/index.ts';
 
 export function sitemap(urls: string[]) {
-  const escape = (u: string) => u.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const escape = (url: string) => url.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `<url><loc>${escape(SITE + u)}</loc></url>`)
+    .map((url) => `<url><loc>${escape(SITE + url)}</loc></url>`)
     .join('\n')}\n</urlset>\n`;
 }
 

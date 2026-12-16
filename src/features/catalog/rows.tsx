@@ -6,7 +6,7 @@
 import { Boxes } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { CopyValue } from '@/layout/page-parts';
 import { type CatalogKindSpec } from '@shared/catalog-kinds';
 import { catalogSlug } from '@shared/names';
@@ -22,7 +22,7 @@ export function swatchColour(value: string | undefined) {
 /** A colour's tile: the colour over a checkerboard, so its alpha shows. */
 export function SwatchTile({ value, className }: { value: string; className?: string }) {
   return (
-    <div className={cn('overflow-hidden rounded-md bg-[repeating-conic-gradient(#808080_0%_25%,#c0c0c0_0%_50%)] bg-[length:16px_16px]', className)}>
+    <div className={classNames('overflow-hidden rounded-md bg-[repeating-conic-gradient(#808080_0%_25%,#c0c0c0_0%_50%)] bg-[length:16px_16px]', className)}>
       <div className="size-full" style={{ backgroundColor: value }} />
     </div>
   );
@@ -34,10 +34,10 @@ function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKin
   const colour = swatchColour(entry.swatch);
   if (info.picture === 'swatch' && colour) return <SwatchTile value={colour} className={className} />;
   return (
-    <div className={cn('relative grid place-items-center overflow-hidden rounded-md', glyph ? 'bg-ground' : 'bg-fill-1', className)}>
+    <div className={classNames('relative grid place-items-center overflow-hidden rounded-md', glyph ? 'bg-ground' : 'bg-fill-1', className)}>
       {colour && <span className="absolute right-2 bottom-2 size-3 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
       {entry.image ? (
-        <img src={entry.image} alt="" loading="lazy" decoding="async" className={cn('object-contain', glyph ? 'size-16 [image-rendering:pixelated]' : 'size-full p-2')} />
+        <img src={entry.image} alt="" loading="lazy" decoding="async" className={classNames('object-contain', glyph ? 'size-16 [image-rendering:pixelated]' : 'size-full p-2')} />
       ) : (
         <Icon className="size-7 text-fg-4" strokeWidth={1.25} />
       )}
@@ -48,14 +48,14 @@ function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKin
 export function Cards({ info, items }: { info: CatalogKindInfo; items: CatalogRow[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {items.map((e) => (
-        <li key={e.name ?? e.hash}>
-          <Link to={`/catalog/${info.kind}/${catalogSlug(e)}`} className="group flex h-full flex-col gap-2 rounded-lg border border-line p-2.5 transition-colors hover:border-line-2 hover:bg-fill-1">
-            <Thumb entry={e} info={info} className="aspect-[2/1] w-full" />
+      {items.map((entry) => (
+        <li key={entry.name ?? entry.hash}>
+          <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group flex h-full flex-col gap-2 rounded-lg border border-line p-2.5 transition-colors hover:border-line-2 hover:bg-fill-1">
+            <Thumb entry={entry} info={info} className="aspect-[2/1] w-full" />
             <span className="min-w-0 px-0.5">
-              <span className={cn('block truncate text-body text-fg group-hover:text-accent-fg', !e.display_name && 'font-mono text-[13px]')}>{entryTitle(e)}</span>
-              <span className="block truncate text-caption text-fg-3">{[e.display_name ? e.name : null, e.character && characterLabel(e.character), prettyClass(e.class)].filter(Boolean).join(' · ') || ' '}</span>
-              <code className="block truncate font-mono text-[11px] text-fg-4">{e.hash}</code>
+              <span className={classNames('block truncate text-body text-fg group-hover:text-accent-fg', !entry.display_name && 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
+              <span className="block truncate text-caption text-fg-3">{[entry.display_name ? entry.name : null, entry.character && characterLabel(entry.character), prettyClass(entry.class)].filter(Boolean).join(' · ') || ' '}</span>
+              <code className="block truncate font-mono text-[11px] text-fg-4">{entry.hash}</code>
             </span>
           </Link>
         </li>
@@ -86,7 +86,7 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
   return (
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
       <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group min-w-0 flex-1">
-        <span className={cn('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
+        <span className={classNames('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
         {about && <span className="block truncate text-caption text-fg-3">{about}</span>}
       </Link>
       <span className="flex flex-wrap gap-1.5">

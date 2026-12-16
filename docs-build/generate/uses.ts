@@ -14,20 +14,20 @@ export class Uses {
 
   /** Notes the tables `types` name as used by `id`. */
   noteTypes(id: string, types: (string | null | undefined)[]) {
-    for (const t of types) {
-      for (const w of typeWords(t)) {
-        if (!this.shapeNames.has(w)) continue;
-        if (!this.shapes.has(w)) this.shapes.set(w, new Set());
-        this.shapes.get(w)!.add(id);
+    for (const type of types) {
+      for (const word of typeWords(type)) {
+        if (!this.shapeNames.has(word)) continue;
+        if (!this.shapes.has(word)) this.shapes.set(word, new Set());
+        this.shapes.get(word)!.add(id);
       }
     }
   }
 
   /** Notes that `id` gives each of `reasons`. */
   noteReasons(id: string, reasons: string[]) {
-    for (const r of reasons) {
-      if (!this.reasons.has(r)) this.reasons.set(r, []);
-      this.reasons.get(r)!.push(id);
+    for (const reason of reasons) {
+      if (!this.reasons.has(reason)) this.reasons.set(reason, []);
+      this.reasons.get(reason)!.push(id);
     }
   }
 }

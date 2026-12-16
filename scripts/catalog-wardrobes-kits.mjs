@@ -39,10 +39,10 @@ const { decodeWardrobeCatalog, wornState } = await load('wardrobe-catalog.mjs');
 const { loadIndex, loadLabels, modelExtensions } = await load('library-index.mjs');
 
 const NONE = '0000000000000000';
-const exe = new GameExecutable(join(args.game, 'game_scarlett_master.exe'));
+const executable = new GameExecutable(join(args.game, 'game_scarlett_master.exe'));
 const index = loadIndex(args.index);
 if (!index) throw new Error(`no library index in ${args.index}`);
-index.extensionOf = (type) => exe.extension(type);
+index.extensionOf = (type) => executable.extension(type);
 loadLabels(args.index, index);
 
 // Drawable archive hash → its label (the largest copy, the highest detail), and the JOAAT of each
@@ -55,24 +55,24 @@ for (const [row, entry] of index.labels) {
   const hash = index.hash64(row);
   const known = byHash.get(hash);
   if (!known || index.size[row] > known.size) byHash.set(hash, { label, size: index.size[row] });
-  for (const l of entry.labels) {
-    const key = parseInt(joaatName32(Buffer.from(l.toLowerCase())), 16);
+  for (const name of entry.labels) {
+    const key = parseInt(joaatName32(Buffer.from(name.toLowerCase())), 16);
     const had = byName.get(key);
-    if (!had || index.size[row] > had.size) byName.set(key, { label: l.toLowerCase(), size: index.size[row] });
+    if (!had || index.size[row] > had.size) byName.set(key, { label: name.toLowerCase(), size: index.size[row] });
   }
 }
 console.log(`labels: ${byHash.size} drawables by archive hash, ${byName.size} by name hash`);
 
 const packs = join(args.game, 'packs.rpf');
-const top = openArchive(exe, packs);
-const out = createWriteStream(args.out);
+const top = openArchive(executable, packs);
+const output = createWriteStream(args.out);
 let files = 0, bad = 0, pairs = 0, labelled = 0;
-for (const nested of top.rows.filter((r) => r.kind === 'archive')) {
-  const archive = openArchive(exe, packs, top.start + nested.offset, nested.size);
+for (const nested of top.rows.filter((topRow) => topRow.kind === 'archive')) {
+  const archive = openArchive(executable, packs, top.start + nested.offset, nested.size);
   for (const row of archive.rows) {
-    if (exe.extension(row.type) !== 'zkit') continue;
+    if (executable.extension(row.type) !== 'zkit') continue;
     const chunks = [];
-    for await (const part of streamPayload(exe, archive, row)) chunks.push(part);
+    for await (const part of streamPayload(executable, archive, row)) chunks.push(part);
     let catalog;
     try {
       catalog = decodeWardrobeCatalog(Buffer.concat(chunks));
@@ -89,8 +89,8 @@ for (const nested of top.rows.filter((r) => r.kind === 'archive')) {
         if (!item || seen.has(pair)) continue;
         seen.add(pair);
         pairs++;
-        const w = wornState(catalog, item, state);
-        const found = w.drawable !== NONE ? byHash.get(w.drawable) : w.names.map((n) => byName.get(n)).find(Boolean);
+        const wornDrawable = wornState(catalog, item, state);
+        const found = wornDrawable.drawable !== NONE ? byHash.get(wornDrawable.drawable) : wornDrawable.names.map((name) => byName.get(name)).find(Boolean);
         if (found) {
           worn.push([child, state, found.label]);
           labelled++;
@@ -99,13 +99,13 @@ for (const nested of top.rows.filter((r) => r.kind === 'archive')) {
     }
     const line = {
       key: row.hash64,
-      items: [...catalog.presets.values()].map((p) => [p.id, p.parent, p.category]),
-      kits: catalog.kits.map((k) => [k.id, k.members.map((m) => [m.child, m.state])]),
+      items: [...catalog.presets.values()].map((preset) => [preset.id, preset.parent, preset.category]),
+      kits: catalog.kits.map((kitEntry) => [kitEntry.id, kitEntry.members.map((member) => [member.child, member.state])]),
       worn,
     };
-    out.write(JSON.stringify(line) + '\n');
+    output.write(JSON.stringify(line) + '\n');
     files++;
   }
 }
-await new Promise((resolve, reject) => out.end((error) => (error ? reject(error) : resolve())));
+await new Promise((resolve, reject) => output.end((error) => (error ? reject(error) : resolve())));
 console.log(`kit files: ${files} read, ${bad} not decoded; (item, state) pairs used by kits: ${pairs}, ${labelled} with a drawable label`);

@@ -42,7 +42,7 @@ export function docsData(): Plugin {
     },
     buildStart() {
       const { generated } = get();
-      for (const w of generated.warnings) this.warn(w);
+      for (const warning of generated.warnings) this.warn(warning);
     },
     generateBundle() {
       const { served, generated } = get();
@@ -57,7 +57,7 @@ export function docsData(): Plugin {
       server.watcher.add([contentDir, pagesDir]);
       const changed = (file: string) => {
         const path = file.replace(/\\/g, '/').toLowerCase();
-        const root = (dir: string) => dir.replace(/\\/g, '/').replace(/\/$/, '').toLowerCase() + '/';
+        const root = (directory: string) => directory.replace(/\\/g, '/').replace(/\/$/, '').toLowerCase() + '/';
         if (!path.startsWith(root(contentDir)) && !path.startsWith(root(pagesDir))) return;
         current = undefined;
         bundle = undefined;
@@ -68,8 +68,8 @@ export function docsData(): Plugin {
       };
       server.watcher.on('change', changed);
       server.watcher.on('add', changed);
-      server.middlewares.use((req, res, next) => {
-        const url = req.url?.split('?')[0] ?? '';
+      server.middlewares.use((request, response, next) => {
+        const url = request.url?.split('?')[0] ?? '';
         let body: string | undefined;
         if (url === '/sitemap.xml') body = sitemap(get().generated.urls);
         else if (url === '/robots.txt') body = ROBOTS;
@@ -77,8 +77,8 @@ export function docsData(): Plugin {
         else if (url === '/content/version.json') body = getBundle().index;
         else if (url === getBundle().file) body = getBundle().json;
         if (body === undefined) return next();
-        res.setHeader('Content-Type', url.endsWith('.json') ? 'application/json' : url.endsWith('.xml') ? 'application/xml' : 'text/plain');
-        res.end(body);
+        response.setHeader('Content-Type', url.endsWith('.json') ? 'application/json' : url.endsWith('.xml') ? 'application/xml' : 'text/plain');
+        response.end(body);
       });
     },
   };

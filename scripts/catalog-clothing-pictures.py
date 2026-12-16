@@ -33,6 +33,7 @@ from romevi_hashes import model_key  # noqa: E402
 
 PREFIXES = ("", "grid_sml_l_", "grid_sml_", "grid_l_", "icon_", "ui_", "thumb_", "wardrobe_")
 SUFFIXES = ("", "_icon", "_thumb", "_ui")
+HITS_SHOWN = 40  # the found pictures the report prints one by one
 
 
 def spellings(entry):
@@ -42,9 +43,9 @@ def spellings(entry):
     bases = {"name": name, "name in upper case": name.upper()}
     parts = name.split("_")
     if stats.get("Variant"):
-        bases["name without the variant"] = name[: -len(stats["Variant"]) - 1]
+        bases["name without the variant"] = name[: -len(stats["Variant"]) - len("_")]
     if stats.get("Model") and stats.get("Variant"):
-        bases["name without model and variant"] = name[: -len(stats["Model"]) - len(stats["Variant"]) - 2]
+        bases["name without model and variant"] = name[: -len(stats["Model"]) - len(stats["Variant"]) - len("__")]
     if len(parts) > 2:
         bases["name without its prefix"] = "_".join(parts[1:])
     if stats.get("Type"):
@@ -75,7 +76,7 @@ def main(argv):
         for line in handle:
             cells = line.rstrip("\n").split("\t")
             pools.setdefault(int(cells[at_key], 16), []).append((cells[at_pool], cells))
-    print(f"{len(pools)} texture keys in {len({p for v in pools.values() for p, _ in v})} pools")
+    print(f"{len(pools)} texture keys in {len({picture for pool in pools.values() for picture, _ in pool})} pools")
 
     tried, hits = set(), []
     per_entry = collections.Counter()
@@ -98,7 +99,7 @@ def main(argv):
         print(f"  pool {pool}: {count}")
     for form, count in by_form.most_common():
         print(f"  spelling {form}: {count}")
-    for name, form, text, key, found in hits[:40]:
+    for name, form, text, key, found in hits[:HITS_SHOWN]:
         size = ", ".join(f"{cells[header.index('width')]}x{cells[header.index('height')]}" for _, cells in found)
         print(f"  {name}: {text} = {key:016x} ({size})")
 

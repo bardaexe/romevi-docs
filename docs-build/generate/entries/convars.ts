@@ -9,19 +9,19 @@ import { code, type ReferenceHtml } from '../types-html.ts';
 import { baseEntry } from './base.ts';
 
 /** `Server.GetSetting('name', default)`: a number default bare, any other quoted. */
-function getter(c: Json) {
-  const fallback = c.default ? `, ${/^-?\d+(\.\d+)?$/.test(c.default) ? c.default : `'${c.default}'`}` : '';
-  return `Server.GetSetting('${c.name}'${fallback})`;
+function getter(convar: Json) {
+  const fallback = convar.default ? `, ${/^-?\d+(\.\d+)?$/.test(convar.default) ? convar.default : `'${convar.default}'`}` : '';
+  return `Server.GetSetting('${convar.name}'${fallback})`;
 }
 
 export function convarEntries(html: ReferenceHtml, convars: Json[]): RefEntry[] {
-  return convars.map((c) => {
-    const r = baseEntry(html, c, 'convar');
-    r.group = 'Convars';
-    r.signature = getter(c);
-    r.facts.push(['Type', escapeHtml(c.type)]);
-    if (c.default) r.facts.push(['Default', code(c.default)]);
-    if (c.setting) r.facts.push(['Setting', html.refLink(c.setting)]);
-    return r;
+  return convars.map((convar) => {
+    const entry = baseEntry(html, convar, 'convar');
+    entry.group = 'Convars';
+    entry.signature = getter(convar);
+    entry.facts.push(['Type', escapeHtml(convar.type)]);
+    if (convar.default) entry.facts.push(['Default', code(convar.default)]);
+    if (convar.setting) entry.facts.push(['Setting', html.refLink(convar.setting)]);
+    return entry;
   });
 }

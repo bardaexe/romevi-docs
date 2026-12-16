@@ -23,8 +23,8 @@ import { settingEntries } from './settings.ts';
 import { addUsedBy, shapeEntries } from './shapes.ts';
 
 /** The entries, each with its facts; their addresses go to the sitemap. */
-export function buildEntries(ctx: Context, html: ReferenceHtml, uses: Uses, classPages: ClassPage[]): RefEntry[] {
-  const { api } = ctx;
+export function buildEntries(context: Context, html: ReferenceHtml, uses: Uses, classPages: ClassPage[]): RefEntry[] {
+  const { api } = context;
   const reference: RefEntry[] = shapeEntries(html, uses, api.shapes);
   linkClassShapes(classPages, uses, reference);
   addUsedBy(html, uses, reference);
@@ -32,16 +32,16 @@ export function buildEntries(ctx: Context, html: ReferenceHtml, uses: Uses, clas
     ...reasonEntries(html, uses, api.reasons),
     ...globalEntries(html, api.globals),
     ...eventEntries(html, api.events),
-    ...commandEntries(html, ctx.ids, api.commands),
+    ...commandEntries(html, context.ids, api.commands),
     ...settingEntries(html, api.settings),
     ...convarEntries(html, api.convars),
     ...manifestEntries(html, api.manifest),
     ...aceEntries(html, api.aces),
     ...principalEntries(html, api.principals),
   );
-  for (const r of reference) {
-    r.facts = r.facts.filter(([, v]) => v);
-    ctx.urls.push(refUrl(r.id));
+  for (const entry of reference) {
+    entry.facts = entry.facts.filter(([, value]) => value);
+    context.urls.push(refUrl(entry.id));
   }
   return reference;
 }

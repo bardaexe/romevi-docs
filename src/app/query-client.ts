@@ -3,14 +3,19 @@
 
 /** The one query cache: the pages read from it, and the routes fill it before their pages load. */
 import { QueryClient } from '@tanstack/react-query';
-import { ApiError } from '@/lib/api';
+import { isClientError } from '@/lib/api';
+
+/** How long fetched data counts as fresh. */
+const STALE_MS = 15_000;
+/** Retries of a failed request that is not a client error. */
+const RETRIES = 2;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 15_000,
+      staleTime: STALE_MS,
       refetchOnWindowFocus: false,
-      retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
+      retry: (count, error) => !isClientError(error) && count < RETRIES,
     },
   },
 });

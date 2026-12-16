@@ -12,9 +12,9 @@ import { text } from './text.ts';
 export const REPOSITORY_PATH = /(?:^|[\s`'"(])(?:docs|tools|crates)\/[\w.-]|README(?:\.md)?\b|\b[\w-]+\.(?:rs|toml)\b/;
 
 /** Warns when HTML the site shows names a file of a repository. */
-export function checkShown(ctx: Context, where: string, html: string) {
-  const m = REPOSITORY_PATH.exec(text(html));
-  if (m) ctx.warn(`${where}: names a file of the repository (${m[0].trim()})`);
+export function checkShown(context: Context, where: string, html: string) {
+  const match = REPOSITORY_PATH.exec(text(html));
+  if (match) context.warn(`${where}: names a file of the repository (${match[0].trim()})`);
 }
 
 /** A link from a guide to a heading of a page: `url` is `/page#anchor`. */
@@ -24,9 +24,9 @@ export interface AnchorLink {
 }
 
 /** Warns for each link to a heading its page does not have. `anchors`: page address → its heading ids. */
-export function checkAnchors(ctx: Context, anchors: Map<string, Set<string>>, links: AnchorLink[]) {
+export function checkAnchors(context: Context, anchors: Map<string, Set<string>>, links: AnchorLink[]) {
   for (const { from, url } of links) {
     const [page, anchor] = url.split('#');
-    if (anchors.has(page!) && !anchors.get(page!)!.has(anchor!)) ctx.warn(`${from}: a link to ${url}, which has no such heading`);
+    if (anchors.has(page!) && !anchors.get(page!)!.has(anchor!)) context.warn(`${from}: a link to ${url}, which has no such heading`);
   }
 }

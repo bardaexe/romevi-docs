@@ -6,10 +6,10 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { buttonClass } from '@/ui/button';
-import { CopyButton } from '@/ui/copy';
+import { COPIED_MS, CopyButton } from '@/ui/copy';
 import { Empty } from '@/ui/empty';
 import { Skeleton } from '@/ui/skeleton';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { useDocMeta } from './meta';
 
 /** The column guides and entries are read in. */
@@ -20,21 +20,21 @@ export const DOC_COLUMN = 'mx-auto w-full max-w-[780px]';
  * and an address with #part scrolls there once the HTML is in.
  */
 export function Prose({ html, className, inline = false }: { html: string; className?: string; inline?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const proseRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
     if (!location.hash || inline) return;
-    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    const element = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (element) requestAnimationFrame(() => element.scrollIntoView({ block: 'start' }));
   }, [html, location.hash, inline]);
 
   const Tag = inline ? 'span' : 'div';
   return (
     <Tag
-      ref={ref as never}
-      className={cn(inline ? 'doc-inline' : 'doc-prose', className)}
+      ref={proseRef as never}
+      className={classNames(inline ? 'doc-inline' : 'doc-prose', className)}
       dangerouslySetInnerHTML={{ __html: html }}
       onClick={async (e) => {
         const target = e.target as HTMLElement;
@@ -48,7 +48,7 @@ export function Prose({ html, className, inline = false }: { html: string; class
             setTimeout(() => {
               copy.removeAttribute('data-copied');
               copy.setAttribute('aria-label', 'Copy code');
-            }, 1600);
+            }, COPIED_MS);
           } catch {
             toast.error('Copying failed. Select the code and copy it yourself.');
           }
@@ -92,7 +92,7 @@ export function Crumbs({ items }: { items: { to?: string; label: string }[] }) {
 export function PageTitle({ title, lead, mono = false, children }: { title: ReactNode; lead?: ReactNode; mono?: boolean; children?: ReactNode }) {
   return (
     <header className="mt-3 mb-8">
-      <h1 className={cn('text-fg', mono ? 'font-mono text-[24px] leading-[32px] font-semibold break-all sm:text-[28px] sm:leading-[36px]' : 'font-display text-[30px] leading-[38px] font-semibold tracking-[-0.015em] sm:text-[34px] sm:leading-[42px]')}>{title}</h1>
+      <h1 className={classNames('text-fg', mono ? 'font-mono text-[24px] leading-[32px] font-semibold break-all sm:text-[28px] sm:leading-[36px]' : 'font-display text-[30px] leading-[38px] font-semibold tracking-[-0.015em] sm:text-[34px] sm:leading-[42px]')}>{title}</h1>
       {children && <div className="mt-3 flex flex-wrap items-center gap-1.5">{children}</div>}
       {lead && <div className="mt-3 text-lead text-fg-2">{lead}</div>}
     </header>
@@ -118,12 +118,12 @@ export function LoadFailed({ error }: { error: unknown }) {
 
 export function PageSkeleton() {
   return (
-    <div className={cn(DOC_COLUMN, 'pt-12')} aria-busy="true" aria-label="Loading">
+    <div className={classNames(DOC_COLUMN, 'pt-12')} aria-busy="true" aria-label="Loading">
       <Skeleton className="h-9 w-2/3" />
       <Skeleton className="mt-4 h-5 w-full" />
       <div className="mt-10 space-y-3">
-        {['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-11/12', 'w-2/3', 'w-5/6'].map((w, i) => (
-          <Skeleton key={i} className={cn('h-4', w)} />
+        {['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-11/12', 'w-2/3', 'w-5/6'].map((width, i) => (
+          <Skeleton key={i} className={classNames('h-4', width)} />
         ))}
       </div>
     </div>
@@ -133,7 +133,7 @@ export function PageSkeleton() {
 /** A value to copy: a hash, a name. */
 export function CopyValue({ value, label, className }: { value: string; label?: string; className?: string }) {
   return (
-    <span className={cn('inline-flex max-w-full items-center gap-1 rounded-md border border-line bg-fill-1 py-0.5 pr-0.5 pl-2.5', className)}>
+    <span className={classNames('inline-flex max-w-full items-center gap-1 rounded-md border border-line bg-fill-1 py-0.5 pr-0.5 pl-2.5', className)}>
       {label && <span className="text-caption text-fg-4">{label}</span>}
       <code className="min-w-0 truncate font-mono text-[13px] text-fg">{value}</code>
       <CopyButton value={value} label={`Copy ${label ?? value}`} className="size-7 pointer-coarse:size-10" />

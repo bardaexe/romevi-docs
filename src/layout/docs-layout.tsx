@@ -7,7 +7,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { ChevronRight, Menu as MenuIcon, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { guideByPath } from '@/data/guides';
 import { clearDocMeta } from './meta';
 import { SearchDialog } from '@/features/search';
@@ -19,8 +19,8 @@ const SIDEBAR_PAD = 'lg:pl-[clamp(240px,22vw,280px)]';
 
 function audienceFor(pathname: string): AudienceId | undefined {
   const guide = guideByPath(pathname.replace(/^\//, ''));
-  const a = guide?.audience;
-  return a === 'owners' || a === 'developers' || a === 'players' ? a : undefined;
+  const audience = guide?.audience;
+  return audience === 'owners' || audience === 'developers' || audience === 'players' ? audience : undefined;
 }
 
 export function DocsLayout() {
@@ -30,8 +30,8 @@ export function DocsLayout() {
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    const a = audienceFor(location.pathname);
-    if (a) setAudience(a);
+    const pathAudience = audienceFor(location.pathname);
+    if (pathAudience) setAudience(pathAudience);
     setMenu(false);
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
@@ -61,18 +61,18 @@ export function DocsLayout() {
   }, []);
 
   return (
-    <div className={cn('min-h-dvh bg-page lg:pt-16', SIDEBAR_PAD)}>
+    <div className={classNames('min-h-dvh bg-page lg:pt-16', SIDEBAR_PAD)}>
       {/* Wide screens: the bar over everything. */}
       <header className="fixed inset-x-0 top-0 z-30 hidden h-16 items-center gap-6 border-b border-line bg-page/85 pr-8 pl-4 backdrop-blur-md lg:flex">
-        <Link to="/" aria-label="ROME VI Docs" className={cn('shrink-0 rounded-md', SIDEBAR)}>
+        <Link to="/" aria-label="ROME VI Docs" className={classNames('shrink-0 rounded-md', SIDEBAR)}>
           <DocsMark />
         </Link>
         <SearchButton onClick={() => setSearching(true)} />
         <nav aria-label="Elsewhere" className="ml-auto flex items-center gap-[34px]">
-          <NavLink to="/natives" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
+          <NavLink to="/natives" className={({ isActive }) => classNames('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
             Natives
           </NavLink>
-          <NavLink to="/reference" className={({ isActive }) => cn('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
+          <NavLink to="/reference" className={({ isActive }) => classNames('font-display text-[14px] font-bold tracking-[0.1em] uppercase transition-colors', isActive ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}>
             Reference
           </NavLink>
           <a href={PORTAL} className="font-display text-[14px] font-bold tracking-[0.1em] text-fg-3 uppercase transition-colors hover:text-fg-2">
@@ -81,7 +81,7 @@ export function DocsLayout() {
         </nav>
       </header>
 
-      <aside className={cn('fixed top-16 bottom-0 left-0 hidden flex-col overflow-y-auto border-r border-line pt-5 lg:flex', SIDEBAR)}>
+      <aside className={classNames('fixed top-16 bottom-0 left-0 hidden flex-col overflow-y-auto border-r border-line pt-5 lg:flex', SIDEBAR)}>
         <DocsNav audience={audience} setAudience={setAudience} />
       </aside>
 

@@ -25,20 +25,23 @@ export const CLASS_KIND: Record<string, { one: string; many: string; tone: 'acce
 };
 
 export function kindInfo(kind: string) {
-  return manifest.referenceKinds.find((r) => r.kind === kind);
+  return manifest.referenceKinds.find((referenceKind) => referenceKind.kind === kind);
 }
 
 export const strip = (html: string) => html.replace(/<[^>]+>/g, '');
+
+/** Where a kind missing from the order sorts: after the listed ones. */
+const UNLISTED_RANK = 9;
 
 /** Classes, then groups, then value types, each by name. */
 export function classGroups(list: ClassInfo[]): [string, ClassInfo[]][] {
   const order = ['class', 'group', 'value'];
   const map = new Map<string, ClassInfo[]>();
-  for (const c of list) {
-    if (!map.has(c.kind)) map.set(c.kind, []);
-    map.get(c.kind)!.push(c);
+  for (const classInfo of list) {
+    if (!map.has(classInfo.kind)) map.set(classInfo.kind, []);
+    map.get(classInfo.kind)!.push(classInfo);
   }
-  return [...map].sort(([a], [b]) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+  return [...map].sort(([a], [b]) => (order.indexOf(a) + 1 || UNLISTED_RANK) - (order.indexOf(b) + 1 || UNLISTED_RANK));
 }
 
 export function article(word: string) {

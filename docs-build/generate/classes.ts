@@ -7,7 +7,7 @@ import { PAGE_OBJECT_CLASS, refUrl } from '../../shared/names.ts';
 import type { ClassInfo, ClassPage, RefEntry, SearchDoc } from '../../shared/types.ts';
 import type { Context, Json } from './context.ts';
 import { member } from './members.ts';
-import { text } from './text.ts';
+import { REFERENCE_EXCERPT_LENGTH, text } from './text.ts';
 import type { ReferenceHtml } from './types-html.ts';
 import type { Uses } from './uses.ts';
 
@@ -21,88 +21,88 @@ export interface Classes {
 }
 
 /** The classes a class extends, nearest first. */
-function chainOf(byName: Map<string, Json>, c: Json) {
-  const out: Json[] = [];
-  for (let at = c.extends ? byName.get(c.extends) : undefined; at && !out.includes(at); at = at.extends ? byName.get(at.extends) : undefined) out.push(at);
-  return out;
+function chainOf(byName: Map<string, Json>, apiClass: Json) {
+  const chain: Json[] = [];
+  for (let at = apiClass.extends ? byName.get(apiClass.extends) : undefined; at && !chain.includes(at); at = at.extends ? byName.get(at.extends) : undefined) chain.push(at);
+  return chain;
 }
 
-function classPage(html: ReferenceHtml, uses: Uses, api: Json, chain: Json[], c: Json): ClassPage {
-  const page: Json[] = c.name === PAGE_OBJECT_CLASS ? api.page : [];
-  const of = (m: Json, kind: string) => member(html, uses, c, m, kind);
-  const cls: ClassPage = {
-    id: c.id,
-    name: c.name,
-    kind: c.kind,
-    sides: c.sides,
-    extends: chain.map((a) => a.name),
-    summary: html.md(c.summary, true),
-    description: html.md(c.description),
-    call: c.call ? of({ ...c.call, name: c.name }, 'call') : null,
-    operators: (c.operators ?? []).map((o: Json) => ({ op: o.op, symbol: OPERATORS[o.op] ?? o.op, with: o.with ?? null, returns: o.returns })),
-    properties: c.properties.map((m: Json) => of(m, 'property')),
-    functions: c.functions.map((m: Json) => of(m, 'function')),
-    methods: c.methods.map((m: Json) => of(m, 'method')),
-    hooks: c.hooks.map((m: Json) => of(m, 'hook')),
-    page: page.map((m: Json) => of(m, 'page')),
-    inherited: chain.map((a) => ({
-      from: a.name,
-      members: [...a.properties.map((m: Json) => ['property', m]), ...a.methods.map((m: Json) => ['method', m])].map(([kind, m]) => ({ id: m.id, kind, name: m.name, summary: html.md(m.summary, true) })),
+function classPage(html: ReferenceHtml, uses: Uses, api: Json, chain: Json[], apiClass: Json): ClassPage {
+  const page: Json[] = apiClass.name === PAGE_OBJECT_CLASS ? api.page : [];
+  const of = (apiMember: Json, kind: string) => member(html, uses, apiClass, apiMember, kind);
+  const classPageData: ClassPage = {
+    id: apiClass.id,
+    name: apiClass.name,
+    kind: apiClass.kind,
+    sides: apiClass.sides,
+    extends: chain.map((ancestor) => ancestor.name),
+    summary: html.md(apiClass.summary, true),
+    description: html.md(apiClass.description),
+    call: apiClass.call ? of({ ...apiClass.call, name: apiClass.name }, 'call') : null,
+    operators: (apiClass.operators ?? []).map((operator: Json) => ({ op: operator.op, symbol: OPERATORS[operator.op] ?? operator.op, with: operator.with ?? null, returns: operator.returns })),
+    properties: apiClass.properties.map((apiMember: Json) => of(apiMember, 'property')),
+    functions: apiClass.functions.map((apiMember: Json) => of(apiMember, 'function')),
+    methods: apiClass.methods.map((apiMember: Json) => of(apiMember, 'method')),
+    hooks: apiClass.hooks.map((apiMember: Json) => of(apiMember, 'hook')),
+    page: page.map((apiMember: Json) => of(apiMember, 'page')),
+    inherited: chain.map((ancestor) => ({
+      from: ancestor.name,
+      members: [...ancestor.properties.map((apiMember: Json) => ['property', apiMember]), ...ancestor.methods.map((apiMember: Json) => ['method', apiMember])].map(([kind, apiMember]) => ({ id: apiMember.id, kind, name: apiMember.name, summary: html.md(apiMember.summary, true) })),
     })),
     shapes: [],
-    examples: html.examples(c.examples),
-    see: html.see(c),
+    examples: html.examples(apiClass.examples),
+    see: html.see(apiClass),
   };
-  if (c.call) cls.call!.examples = html.examples(c.call.examples);
-  return cls;
+  if (apiClass.call) classPageData.call!.examples = html.examples(apiClass.call.examples);
+  return classPageData;
 }
 
 /** The search documents of a class and its members. */
-function classSearch(c: Json, cls: ClassPage, url: string): SearchDoc[] {
-  const docs: SearchDoc[] = [{ t: c.name, u: url, k: 'class', s: text(cls.summary), x: text(cls.description).slice(0, 400) }];
-  for (const m of [...cls.properties, ...cls.functions, ...cls.methods, ...cls.hooks, ...cls.page]) {
-    const inGame = m.id.endsWith('@ingame');
-    const title = m.kind === 'page' ? `${PAGE_OBJECT_CLASS}.${m.name}` : `${c.name}${m.kind === 'method' ? ':' : '.'}${m.name}`;
-    const where = m.kind === 'page' ? 'In the page: ' : inGame ? 'In a game: ' : '';
-    docs.push({ t: title, n: m.name, u: refUrl(m.id), k: m.kind, s: where + text(m.summary), x: text(m.description).slice(0, 400) });
+function classSearch(apiClass: Json, classPageData: ClassPage, url: string): SearchDoc[] {
+  const docs: SearchDoc[] = [{ t: apiClass.name, u: url, k: 'class', s: text(classPageData.summary), x: text(classPageData.description).slice(0, REFERENCE_EXCERPT_LENGTH) }];
+  for (const pageMember of [...classPageData.properties, ...classPageData.functions, ...classPageData.methods, ...classPageData.hooks, ...classPageData.page]) {
+    const inGame = pageMember.id.endsWith('@ingame');
+    const title = pageMember.kind === 'page' ? `${PAGE_OBJECT_CLASS}.${pageMember.name}` : `${apiClass.name}${pageMember.kind === 'method' ? ':' : '.'}${pageMember.name}`;
+    const where = pageMember.kind === 'page' ? 'In the page: ' : inGame ? 'In a game: ' : '';
+    docs.push({ t: title, n: pageMember.name, u: refUrl(pageMember.id), k: pageMember.kind, s: where + text(pageMember.summary), x: text(pageMember.description).slice(0, REFERENCE_EXCERPT_LENGTH) });
   }
   return docs;
 }
 
 /** Every class's page, in name order. Adds each page's address to the sitemap. */
-export function buildClasses(ctx: Context, html: ReferenceHtml, uses: Uses): Classes {
-  const { api } = ctx;
-  const byName = new Map<string, Json>(api.classes.map((c: Json) => [c.name, c]));
-  const out: Classes = { pages: [], list: [], search: [] };
-  for (const c of [...api.classes].sort((a: Json, b: Json) => a.name.localeCompare(b.name))) {
-    const cls = classPage(html, uses, api, chainOf(byName, c), c);
-    out.pages.push(cls);
-    out.list.push({
-      name: c.name,
-      kind: c.kind,
-      sides: c.sides,
-      summary: cls.summary,
-      extends: c.extends ?? null,
-      file: `class/${c.name}.json`,
-      counts: { property: cls.properties.length, function: cls.functions.length, method: cls.methods.length, hook: cls.hooks.length, page: cls.page.length },
+export function buildClasses(context: Context, html: ReferenceHtml, uses: Uses): Classes {
+  const { api } = context;
+  const byName = new Map<string, Json>(api.classes.map((apiClass: Json) => [apiClass.name, apiClass]));
+  const classes: Classes = { pages: [], list: [], search: [] };
+  for (const apiClass of [...api.classes].sort((a: Json, b: Json) => a.name.localeCompare(b.name))) {
+    const classPageData = classPage(html, uses, api, chainOf(byName, apiClass), apiClass);
+    classes.pages.push(classPageData);
+    classes.list.push({
+      name: apiClass.name,
+      kind: apiClass.kind,
+      sides: apiClass.sides,
+      summary: classPageData.summary,
+      extends: apiClass.extends ?? null,
+      file: `class/${apiClass.name}.json`,
+      counts: { property: classPageData.properties.length, function: classPageData.functions.length, method: classPageData.methods.length, hook: classPageData.hooks.length, page: classPageData.page.length },
     });
-    const url = refUrl(c.id);
-    ctx.urls.push(url);
-    out.search.push(...classSearch(c, cls, url));
+    const url = refUrl(apiClass.id);
+    context.urls.push(url);
+    classes.search.push(...classSearch(apiClass, classPageData, url));
   }
-  return out;
+  return classes;
 }
 
 /** The tables each class's members use, and the tables those use, on the class's page. */
 export function linkClassShapes(pages: ClassPage[], uses: Uses, reference: RefEntry[]) {
-  const shapeEntries = new Map(reference.filter((r) => r.kind === 'shape').map((r) => [r.name, r]));
-  for (const cls of pages) {
-    const own = new Set([cls.id, ...[cls.call, ...cls.properties, ...cls.functions, ...cls.methods, ...cls.hooks, ...cls.page].filter(Boolean).map((m) => m!.id)]);
+  const shapeEntries = new Map(reference.filter((entry) => entry.kind === 'shape').map((entry) => [entry.name, entry]));
+  for (const classPageData of pages) {
+    const own = new Set([classPageData.id, ...[classPageData.call, ...classPageData.properties, ...classPageData.functions, ...classPageData.methods, ...classPageData.hooks, ...classPageData.page].filter(Boolean).map((pageMember) => pageMember!.id)]);
     const used: string[] = [];
-    for (const [shape, users] of uses.shapes) if ([...users].some((u) => own.has(u))) used.push(shape);
+    for (const [shape, users] of uses.shapes) if ([...users].some((user) => own.has(user))) used.push(shape);
     for (let i = 0; i < used.length; i++) {
       for (const [shape, users] of uses.shapes) if (users.has(`ref:shape/${used[i]}`) && !used.includes(shape)) used.push(shape);
     }
-    cls.shapes = used.sort().map((name) => shapeEntries.get(name)!).filter(Boolean);
+    classPageData.shapes = used.sort().map((name) => shapeEntries.get(name)!).filter(Boolean);
   }
 }

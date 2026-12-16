@@ -66,22 +66,22 @@ class Merge(unittest.TestCase):
             "peds": [{"name": "a"}, {"name": "b"}],
             "blip_icons": [{"name": "old"}],
         }
-        out = blips.merge(self.STAGING, catalog)
-        self.assertEqual(out["peds"], catalog["peds"])
-        self.assertEqual(out["game_build"], "x")
-        self.assertEqual(out["sources"], {"peds": "peds", "blip_icons": "icons", "marker_types": "types"})
-        self.assertEqual(out["counts"]["peds"], 2)
-        self.assertEqual(out["counts"]["blip_icons"], 1)
-        self.assertEqual(out["blip_icons"][0]["name"], "blip_a")
-        self.assertEqual(out["marker_types"], self.STAGING["marker_types"])
-        self.assertNotIn("blip_styles", out)
+        merged = blips.merge(self.STAGING, catalog)
+        self.assertEqual(merged["peds"], catalog["peds"])
+        self.assertEqual(merged["game_build"], "x")
+        self.assertEqual(merged["sources"], {"peds": "peds", "blip_icons": "icons", "marker_types": "types"})
+        self.assertEqual(merged["counts"]["peds"], 2)
+        self.assertEqual(merged["counts"]["blip_icons"], 1)
+        self.assertEqual(merged["blip_icons"][0]["name"], "blip_a")
+        self.assertEqual(merged["marker_types"], self.STAGING["marker_types"])
+        self.assertNotIn("blip_styles", merged)
 
     def test_pictures_are_made_relative_to_the_catalog_they_go_into(self):
         base = Path(HERE.anchor) / "catalog"
-        out = blips.merge(self.STAGING, {}, base, base / "copy")
-        self.assertEqual(out["blip_icons"][0]["image"], "../blips/blip_a.webp")
-        out = blips.merge(self.STAGING, {}, base, base)
-        self.assertEqual(out["blip_icons"][0]["image"], "blips/blip_a.webp")
+        merged = blips.merge(self.STAGING, {}, base, base / "copy")
+        self.assertEqual(merged["blip_icons"][0]["image"], "../blips/blip_a.webp")
+        merged = blips.merge(self.STAGING, {}, base, base)
+        self.assertEqual(merged["blip_icons"][0]["image"], "blips/blip_a.webp")
         # The staging file itself is left as it was.
         self.assertEqual(self.STAGING["blip_icons"][0]["image"], "blips/blip_a.webp")
 

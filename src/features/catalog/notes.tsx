@@ -13,11 +13,11 @@ import type { CatalogKindInfo } from '@shared/types';
 
 /** Peds: how many have a wardrobe, with their outfits and the pieces those hold; nothing for other kinds. */
 export function WardrobesNote({ info }: { info: CatalogKindInfo }) {
-  const w = info.wardrobes;
-  if (!w) return null;
+  const wardrobes = info.wardrobes;
+  if (!wardrobes) return null;
   return (
     <p className="mt-2 text-secondary text-fg-3">
-      {w.peds.toLocaleString('en')} have a wardrobe: {w.outfits.toLocaleString('en')} outfits in all ({w.named.toLocaleString('en')} with a name, the others known by their hash), holding {w.pieces.toLocaleString('en')} pieces. A ped’s page lists its outfits and what each is made of.
+      {wardrobes.peds.toLocaleString('en')} have a wardrobe: {wardrobes.outfits.toLocaleString('en')} outfits in all ({wardrobes.named.toLocaleString('en')} with a name, the others known by their hash), holding {wardrobes.pieces.toLocaleString('en')} pieces. A ped’s page lists its outfits and what each is made of.
     </p>
   );
 }
@@ -70,9 +70,9 @@ export function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes
         <>
           , the value{' '}
           {joinWords(
-            takes.map((n) => (
-              <Link key={n} to={`/natives/${n}`} className="font-mono text-fg-2 hover:text-fg hover:underline">
-                {n}
+            takes.map((native) => (
+              <Link key={native} to={`/natives/${native}`} className="font-mono text-fg-2 hover:text-fg hover:underline">
+                {native}
               </Link>
             )),
           )}{' '}

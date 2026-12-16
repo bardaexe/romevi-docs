@@ -6,13 +6,13 @@ import type { RefEntry } from '../../../shared/types.ts';
 import type { Json } from '../context.ts';
 import type { ReferenceHtml } from '../types-html.ts';
 
-export function baseEntry(html: ReferenceHtml, e: Json, kind: string): RefEntry {
+export function baseEntry(html: ReferenceHtml, apiEntry: Json, kind: string): RefEntry {
   return {
-    id: e.id,
+    id: apiEntry.id,
     kind,
-    name: e.name ?? e.object,
-    summary: html.md(e.summary, true),
-    description: html.md(e.description),
+    name: apiEntry.name ?? apiEntry.object,
+    summary: html.md(apiEntry.summary, true),
+    description: html.md(apiEntry.description),
     sides: [],
     group: '',
     params: [],
@@ -20,8 +20,8 @@ export function baseEntry(html: ReferenceHtml, e: Json, kind: string): RefEntry 
     fields: [],
     examples: [],
     facts: [],
-    see: html.see(e),
-    since: e.since ?? null,
+    see: html.see(apiEntry),
+    since: apiEntry.since ?? null,
   };
 }
 

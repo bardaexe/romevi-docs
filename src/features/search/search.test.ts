@@ -35,7 +35,7 @@ describe('search', () => {
     // A dot finds it as well as a colon.
     expect(search('player.gethealth', docs, natives)[0]!.url).toBe('/reference/class/Player#method-GetHealth');
     // The bare name: both classes' methods first, above a longer name that starts the same.
-    const bare = search('GetHealth', docs, natives).map((r) => r.title);
+    const bare = search('GetHealth', docs, natives).map((result) => result.title);
     expect(bare.slice(0, 2).sort()).toEqual(['Ped:GetHealth', 'Player:GetHealth']);
     expect(bare.indexOf('Player:GetHealthy')).toBeGreaterThan(1);
     expect(search('OnDied', docs, natives)[0]!.url).toBe('/reference/class/Player#hook-OnDied');
@@ -44,12 +44,12 @@ describe('search', () => {
   it('finds a class, and ranks the docs above the catalog', () => {
     expect(search('player', docs, natives)[0]!.url).toBe('/reference/class/Player');
     expect(search('vehicle.create', docs, natives)[0]!.url).toBe('/reference/class/Vehicle#function-Create');
-    const v = search('vehicle', docs, natives).map((x) => x.kind);
-    expect(v.indexOf('weapon')).toBeGreaterThan(v.indexOf('guide'));
+    const kinds = search('vehicle', docs, natives).map((result) => result.kind);
+    expect(kinds.indexOf('weapon')).toBeGreaterThan(kinds.indexOf('guide'));
   });
 
   it('finds natives by name, words, older names, a call and a hash', () => {
-    expect(search('entity health', docs, natives).map((x) => x.title)).toEqual(['GET_ENTITY_HEALTH', 'SET_ENTITY_HEALTH']);
+    expect(search('entity health', docs, natives).map((result) => result.title)).toEqual(['GET_ENTITY_HEALTH', 'SET_ENTITY_HEALTH']);
     expect(search('_SET_ENTITY_HEALTH_OLD', docs, natives)[0]!.title).toBe('SET_ENTITY_HEALTH');
     expect(search('player.Native.Await.Entity.GET_ENTITY_HEALTH', docs, natives)[0]!.title).toBe('GET_ENTITY_HEALTH');
     expect(search('0x742054EA53D89812', docs, natives)[0]!.title).toBe('SET_ENTITY_HEALTH');

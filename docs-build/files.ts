@@ -40,16 +40,16 @@ export class Files {
   }
 
   /** The folder's entries in the order the system lists them, or none when there is no such folder. */
-  list(dir: string): Dirent[] {
-    if (!this.#dirs.has(dir)) {
+  list(directory: string): Dirent[] {
+    if (!this.#dirs.has(directory)) {
       let entries: Dirent[] = [];
       try {
-        entries = readdirSync(dir, { withFileTypes: true });
+        entries = readdirSync(directory, { withFileTypes: true });
       } catch (error) {
         if (!missing(error)) throw error;
       }
-      this.#dirs.set(dir, entries);
+      this.#dirs.set(directory, entries);
     }
-    return this.#dirs.get(dir)!;
+    return this.#dirs.get(directory)!;
   }
 }

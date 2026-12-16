@@ -17,16 +17,16 @@ import { callForms, giveIt } from './call-forms';
 function LuaHighlighted({ code }: { code: string }) {
   // Strings and comments set apart, the rest plain.
   const parts: ReactNode[] = [];
-  const re = /('[^']*'|--[^\n]*)/g;
+  const pattern = /('[^']*'|--[^\n]*)/g;
   let last = 0;
-  for (const m of code.matchAll(re)) {
-    parts.push(code.slice(last, m.index));
+  for (const match of code.matchAll(pattern)) {
+    parts.push(code.slice(last, match.index));
     parts.push(
-      <span key={m.index} className={m[0].startsWith("'") ? 'hljs-string' : 'hljs-comment'}>
-        {m[0]}
+      <span key={match.index} className={match[0].startsWith("'") ? 'hljs-string' : 'hljs-comment'}>
+        {match[0]}
       </span>,
     );
-    last = m.index! + m[0].length;
+    last = match.index! + match[0].length;
   }
   parts.push(code.slice(last));
   return <>{parts}</>;
@@ -37,7 +37,7 @@ export function NativePage() {
   const natives = useNatives();
   const row = natives.data ? findNative(natives.data, name) : undefined;
   const file = useDocFile<Native[]>(row ? `natives/${row.domain}.json` : null);
-  const native = file.data?.find((n) => n.name === row?.name);
+  const native = file.data?.find((candidate) => candidate.name === row?.name);
   useDocMeta(
     row?.name ?? name,
     row ? `${row.name} (${row.hash}), a GTA VI native of the ${row.domain} domain: its parameters, result, and how to call it in a player’s game and from a ROME VI server script.` : '',
@@ -48,7 +48,7 @@ export function NativePage() {
   if (natives.error || file.error) return <LoadFailed error={natives.error ?? file.error} />;
   if (!row || !native) return <DocsNotFound what="native" />;
 
-  const declaration = `${native.returns} ${native.name}(${native.params.map((p) => `${p.type} ${p.name}`).join(', ')});`;
+  const declaration = `${native.returns} ${native.name}(${native.params.map((parameter) => `${parameter.type} ${parameter.name}`).join(', ')});`;
   return (
     <div className={DOC_COLUMN}>
       <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/natives', label: 'Game natives' }, { to: `/natives?domain=${native.domain}`, label: native.domain }, { label: native.name }]} />
@@ -72,12 +72,12 @@ export function NativePage() {
         <>
           <PartTitle>How to call it</PartTitle>
           <div className="space-y-5">
-            {callForms(native).map((f) => (
-              <div key={f.label}>
-                <CodeBox code={f.code} label={f.label}>
-                  <LuaHighlighted code={f.code} />
+            {callForms(native).map((form) => (
+              <div key={form.label}>
+                <CodeBox code={form.code} label={form.label}>
+                  <LuaHighlighted code={form.code} />
                 </CodeBox>
-                <p className="mt-1.5 text-secondary text-fg-3">{f.note}</p>
+                <p className="mt-1.5 text-secondary text-fg-3">{form.note}</p>
               </div>
             ))}
           </div>
@@ -113,15 +113,15 @@ export function NativePage() {
               </tr>
             </thead>
             <tbody>
-              {native.params.map((p, i) => (
+              {native.params.map((parameter, i) => (
                 <tr key={i}>
                   <td>
-                    <code className="font-mono text-[13px] text-fg">{p.name}</code>
+                    <code className="font-mono text-[13px] text-fg">{parameter.name}</code>
                   </td>
                   <td>
-                    <code className="font-mono text-[13px] whitespace-nowrap text-accent-fg">{p.type}</code>
+                    <code className="font-mono text-[13px] whitespace-nowrap text-accent-fg">{parameter.type}</code>
                   </td>
-                  <td className="text-fg-2">{giveIt(p)}</td>
+                  <td className="text-fg-2">{giveIt(parameter)}</td>
                 </tr>
               ))}
             </tbody>
@@ -158,10 +158,10 @@ export function NativePage() {
         <>
           <PartTitle>{native.examples.length > 1 ? 'Examples' : 'Example'}</PartTitle>
           <div className="space-y-5">
-            {native.examples.map((ex, i) => (
+            {native.examples.map((example, i) => (
               <div key={i}>
-                <h3 className="mb-2 text-body font-medium text-fg-2">{ex.title}</h3>
-                <Prose html={ex.html} />
+                <h3 className="mb-2 text-body font-medium text-fg-2">{example.title}</h3>
+                <Prose html={example.html} />
               </div>
             ))}
           </div>

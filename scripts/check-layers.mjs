@@ -27,15 +27,15 @@ const SOURCES = ['shared', 'docs-build', 'src'];
 const EXTENSIONS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 
 /** Every .ts and .tsx file under a folder, as paths from the root with forward slashes. */
-function files(dir) {
-  const out = [];
-  if (!existsSync(join(ROOT, dir))) return out;
-  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) out.push(...files(path));
-    else if (/\.tsx?$/.test(entry.name)) out.push(path);
+function files(directory) {
+  const found = [];
+  if (!existsSync(join(ROOT, directory))) return found;
+  for (const entry of readdirSync(join(ROOT, directory), { withFileTypes: true })) {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) found.push(...files(path));
+    else if (/\.tsx?$/.test(entry.name)) found.push(path);
   }
-  return out;
+  return found;
 }
 
 const IMPORT = /(?:^|[\s;])(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -43,21 +43,21 @@ const IMPORT = /(?:^|[\s;])(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s+
 /** The specifiers a file imports (static, re-exports and dynamic). */
 function imports(source) {
   const text = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  return [...text.matchAll(IMPORT)].map((m) => m[1] ?? m[2]);
+  return [...text.matchAll(IMPORT)].map((match) => match[1] ?? match[2]);
 }
 
 /** A specifier as a file of the repository, or `{ external }` for Node, a package or a virtual module. */
-function target(from, spec) {
+function target(from, specifier) {
   let base;
-  if (spec.startsWith('.')) base = join(dirname(from), spec);
-  else if (spec.startsWith('@shared/')) base = `shared/${spec.slice('@shared/'.length)}`;
-  else if (spec.startsWith('@/')) base = `src/${spec.slice(2)}`;
-  else if (spec.startsWith('node:')) return { external: 'node' };
-  else if (spec.startsWith('virtual:')) return { external: 'virtual' };
+  if (specifier.startsWith('.')) base = join(dirname(from), specifier);
+  else if (specifier.startsWith('@shared/')) base = `shared/${specifier.slice('@shared/'.length)}`;
+  else if (specifier.startsWith('@/')) base = `src/${specifier.slice('@/'.length)}`;
+  else if (specifier.startsWith('node:')) return { external: 'node' };
+  else if (specifier.startsWith('virtual:')) return { external: 'virtual' };
   else return { external: 'package' };
   base = base.replace(/\\/g, '/');
-  for (const ext of EXTENSIONS) {
-    const path = base + ext;
+  for (const extension of EXTENSIONS) {
+    const path = base + extension;
     if (existsSync(join(ROOT, path)) && statSync(join(ROOT, path)).isFile()) return { file: path };
   }
   return { file: base };
@@ -74,14 +74,14 @@ function layer(file) {
 }
 
 const isTest = (file) => /\.test\.tsx?$/.test(file);
-const feature = (l) => (l.startsWith('src/features/') ? l.slice('src/features/'.length) : null);
+const feature = (layerName) => (layerName.startsWith('src/features/') ? layerName.slice('src/features/'.length) : null);
 
 /** Why an import breaks a rule, or null when it is allowed. */
-function broken(from, spec) {
-  const to = target(from, spec);
+function broken(from, specifier) {
+  const to = target(from, specifier);
   const own = layer(from);
   if (own === 'shared') {
-    if (isTest(from) && spec === 'vitest') return null;
+    if (isTest(from) && specifier === 'vitest') return null;
     return to.file && layer(to.file) === 'shared' ? null : 'shared/ imports nothing but shared/';
   }
   if (own === 'docs-build') {
@@ -115,11 +115,11 @@ function broken(from, spec) {
 
 let problems = 0;
 for (const file of SOURCES.flatMap(files)) {
-  for (const spec of imports(readFileSync(join(ROOT, file), 'utf8'))) {
-    const why = broken(file, spec);
+  for (const specifier of imports(readFileSync(join(ROOT, file), 'utf8'))) {
+    const why = broken(file, specifier);
     if (!why) continue;
     problems++;
-    console.error(`${relative(ROOT, join(ROOT, file)).replace(/\\/g, '/')}: imports '${spec}': ${why}`);
+    console.error(`${relative(ROOT, join(ROOT, file)).replace(/\\/g, '/')}: imports '${specifier}': ${why}`);
   }
 }
 if (problems) {

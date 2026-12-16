@@ -51,14 +51,17 @@ from romevi_hashes import joaat, model_key  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 IMAGES = ROOT / "public" / "catalog"
+API_SCHEMA_VERSION = 2  # the romevi-api.json schema_version the site reads
+# Where each field of an outfit row sits (shared/types.ts, WardrobeOutfit).
+OUTFIT_HASH, OUTFIT_NAME, OUTFIT_PICKED = 0, 1, 2
 
 
-def git(repo, *args):
-    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+def git(repository, *args):
+    result = subprocess.run(["git", "-C", str(repository), *args], capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def lf(text):
+def with_lf_endings(text):
     return text.replace("\r\n", "\n")
 
 
@@ -73,12 +76,12 @@ def copy_site(server):
     for path in sorted(source.rglob("*")):
         if not path.is_file():
             continue
-        out = target / path.relative_to(source)
-        out.parent.mkdir(parents=True, exist_ok=True)
+        destination = target / path.relative_to(source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
         if path.suffix in (".md", ".yml", ".yaml"):
-            out.write_text(lf(path.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+            destination.write_text(with_lf_endings(path.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
         else:
-            shutil.copyfile(path, out)
+            shutil.copyfile(path, destination)
         count += 1
     return count
 
@@ -86,24 +89,24 @@ def copy_site(server):
 def write_nav():
     import yaml  # PyYAML
 
-    nav = yaml.safe_load((CONTENT / "site" / "_nav.yml").read_text(encoding="utf-8"))
-    pages = {p.relative_to(CONTENT / "site").as_posix() for p in (CONTENT / "site").rglob("*.md")}
-    for entry in nav:
-        listed = [entry["path"]] if "path" in entry else [p for s in entry.get("sections", []) for p in s["pages"]]
+    navigation = yaml.safe_load((CONTENT / "site" / "_nav.yml").read_text(encoding="utf-8"))
+    pages = {page.relative_to(CONTENT / "site").as_posix() for page in (CONTENT / "site").rglob("*.md")}
+    for entry in navigation:
+        listed = [entry["path"]] if "path" in entry else [page for section in entry.get("sections", []) for page in section["pages"]]
         for page in listed:
             if page not in pages:
                 sys.exit(f"_nav.yml lists {page}, which docs/site does not have")
-    (CONTENT / "nav.json").write_text(json.dumps(nav, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    (CONTENT / "nav.json").write_text(json.dumps(navigation, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def copy_reference(server):
     source = server / "docs" / "api" / "romevi-api.json"
-    text = lf(source.read_text(encoding="utf-8"))
+    text = with_lf_endings(source.read_text(encoding="utf-8"))
     # A \r\n escape inside a string (not an escaped backslash before r) becomes \n.
     text = re.sub(r"(?<!\\)\\r\\n", r"\\n", text)
     data = json.loads(text)
-    if data.get("schema_version") != 2:
-        sys.exit(f"romevi-api.json has schema_version {data.get('schema_version')}; the site reads version 2")
+    if data.get("schema_version") != API_SCHEMA_VERSION:
+        sys.exit(f"romevi-api.json has schema_version {data.get('schema_version')}; the site reads version {API_SCHEMA_VERSION}")
     (CONTENT / "romevi-api.json").write_text(text, encoding="utf-8", newline="\n")
     return data["counts"]
 
@@ -159,8 +162,8 @@ def wardrobe_summary(wardrobe):
     return {
         "items": wardrobe.get("items", 0),
         "outfits": len(outfits),
-        "picked": sum(1 for o in outfits if o[2]),
-        "names": [o[1] or o[0] for o in outfits],
+        "picked": sum(1 for outfit in outfits if outfit[OUTFIT_PICKED]),
+        "names": [outfit[OUTFIT_NAME] or outfit[OUTFIT_HASH] for outfit in outfits],
     }
 
 
@@ -182,7 +185,7 @@ def catalog_order(kind, entries):
 
     if kind in CATALOG_BY_NAME:
         return sorted(entries, key=name)
-    return sorted(entries, key=lambda e: (not e.get("image"), not e.get("display_name"), name(e)))
+    return sorted(entries, key=lambda entry: (not entry.get("image"), not entry.get("display_name"), name(entry)))
 
 
 def copy_catalog(path):
@@ -195,8 +198,8 @@ def copy_catalog(path):
     target.mkdir(parents=True)
     if IMAGES.exists():
         shutil.rmtree(IMAGES)
-    out = {key: catalog[key] for key in CATALOG_META if key in catalog}
-    out["hash_fields"] = HASH_FIELDS
+    summary = {key: catalog[key] for key in CATALOG_META if key in catalog}
+    summary["hash_fields"] = HASH_FIELDS
     images = {}
     for kind in CATALOG_LISTS:
         entries = catalog.get(kind, [])
@@ -223,9 +226,9 @@ def copy_catalog(path):
                         picture.save(published, "WEBP", quality=80, method=6)
                 images[published] = published.stat().st_size
             entry["image"] = f"/catalog/{folder}/{name}"
-        out[kind] = catalog_order(kind, entries)
-    details = write_details(out, target)
-    (target / "catalog.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        summary[kind] = catalog_order(kind, entries)
+    details = write_details(summary, target)
+    (target / "catalog.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     # Objects: their names only. Each key is checked against model_key and joaat of the name;
     # the few that differ (none so far) are kept with their keys.
@@ -242,17 +245,17 @@ def copy_catalog(path):
     if odd:
         (target / "objects-keys.json").write_text(json.dumps(odd, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"note: {len(odd)} objects whose keys are not their names' hashes; kept in objects-keys.json")
-    kinds = {kind: len(out[kind]) for kind in CATALOG_LISTS} | {"objects": len(names)}
+    kinds = {kind: len(summary[kind]) for kind in CATALOG_LISTS} | {"objects": len(names)}
     return kinds, details, len(images), sum(images.values())
 
 
-def write_details(out, target):
+def write_details(catalog, target):
     """Moves the DETAILS fields of `out`'s entries to <kind>-details.jsonl, leaving their
     summaries; returns {kind: how many entries have details} and the wardrobes' counts."""
     counts = {}
     for kind, fields in DETAILS.items():
         lines = []
-        for entry in out.get(kind, []):
+        for entry in catalog.get(kind, []):
             line = {}
             for field, summary in fields.items():
                 value = entry.pop(field, None)
@@ -264,9 +267,9 @@ def write_details(out, target):
         if lines:
             (target / f"{kind}-details.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
             counts[kind] = len(lines)
-    wardrobes = [e["wardrobe"] for e in out.get("peds", []) if "wardrobe" in e]
+    wardrobes = [ped["wardrobe"] for ped in catalog.get("peds", []) if "wardrobe" in ped]
     if wardrobes:
-        counts["wardrobes"] = {"peds": len(wardrobes), "outfits": sum(w["outfits"] for w in wardrobes)}
+        counts["wardrobes"] = {"peds": len(wardrobes), "outfits": sum(wardrobe["outfits"] for wardrobe in wardrobes)}
     return counts
 
 

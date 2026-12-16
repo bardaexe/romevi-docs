@@ -16,7 +16,7 @@ import { ComingSoon, Credits, HashNote } from './notes';
 export function CatalogHome() {
   useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, objects, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/catalog');
   const catalog = manifest.catalog;
-  const notes = new Set(catalog?.kinds.map((k) => k.note));
+  const notes = new Set(catalog?.kinds.map((kindInfo) => kindInfo.note));
   return (
     <div className={DOC_COLUMN}>
       <Crumbs items={[{ to: '/', label: 'Docs' }, { label: 'Game catalog' }]} />
@@ -26,7 +26,7 @@ export function CatalogHome() {
       ) : (
         <>
           {CATALOG_SECTIONS.map((section) => {
-            const kinds = catalog.kinds.filter((k) => k.section === section.id);
+            const kinds = catalog.kinds.filter((kindInfo) => kindInfo.section === section.id);
             if (kinds.length === 0) return null;
             return (
               <section key={section.id} aria-labelledby={`catalog-${section.id}`}>
@@ -37,8 +37,8 @@ export function CatalogHome() {
                   </>
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {kinds.map((k) => (
-                    <KindCard key={k.kind} info={k} />
+                  {kinds.map((kindInfo) => (
+                    <KindCard key={kindInfo.kind} info={kindInfo} />
                   ))}
                 </div>
               </section>
@@ -46,9 +46,9 @@ export function CatalogHome() {
           })}
           <div className="mt-8 space-y-2 rounded-lg border border-line p-4">
             {(['model', 'weapon', 'hash'] as const)
-              .filter((n) => notes.has(n) && !(n === 'hash' && notes.has('weapon')))
-              .map((n) => (
-                <HashNote key={n} note={n} />
+              .filter((note) => notes.has(note) && !(note === 'hash' && notes.has('weapon')))
+              .map((note) => (
+                <HashNote key={note} note={note} />
               ))}
           </div>
           <Credits />
@@ -58,25 +58,25 @@ export function CatalogHome() {
   );
 }
 
-function KindCard({ info: k }: { info: CatalogKindInfo }) {
-  const Icon = ICONS[k.kind] ?? Boxes;
+function KindCard({ info: kindInfo }: { info: CatalogKindInfo }) {
+  const Icon = ICONS[kindInfo.kind] ?? Boxes;
   return (
-    <Link to={`/catalog/${k.kind}`} className="group flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+    <Link to={`/catalog/${kindInfo.kind}`} className="group flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
       <Icon className="mt-0.5 size-5 shrink-0 text-fg-3" strokeWidth={1.75} />
       <span className="min-w-0">
         <span className="flex items-baseline gap-2">
-          <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{k.title}</span>
-          <span className="text-caption text-fg-4 tabular-nums">{k.count.toLocaleString('en')}</span>
+          <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{kindInfo.title}</span>
+          <span className="text-caption text-fg-4 tabular-nums">{kindInfo.count.toLocaleString('en')}</span>
         </span>
-        {k.images > 0 && <span className="block text-secondary text-fg-3">{k.images.toLocaleString('en')} with a picture</span>}
-        {k.wardrobes && (
+        {kindInfo.images > 0 && <span className="block text-secondary text-fg-3">{kindInfo.images.toLocaleString('en')} with a picture</span>}
+        {kindInfo.wardrobes && (
           <span className="block text-secondary text-fg-3">
-            {k.wardrobes.peds.toLocaleString('en')} with a wardrobe, {k.wardrobes.outfits.toLocaleString('en')} outfits
+            {kindInfo.wardrobes.peds.toLocaleString('en')} with a wardrobe, {kindInfo.wardrobes.outfits.toLocaleString('en')} outfits
           </span>
         )}
-        {k.named < k.count && (
+        {kindInfo.named < kindInfo.count && (
           <span className="block text-secondary text-fg-3">
-            {k.named.toLocaleString('en')} named, {(k.count - k.named).toLocaleString('en')} known by their key only
+            {kindInfo.named.toLocaleString('en')} named, {(kindInfo.count - kindInfo.named).toLocaleString('en')} known by their key only
           </span>
         )}
       </span>

@@ -30,12 +30,12 @@ export const KINDS: { kind: string; key: string; title: string; description: str
 /** Every id of the reference: classes, their members, and every other entry, natives included. */
 export function referenceIds(api: Json): Set<string> {
   const ids = new Set<string>();
-  for (const c of api.classes) {
-    ids.add(c.id);
-    for (const key of ['properties', 'functions', 'methods', 'hooks']) for (const m of c[key]) ids.add(m.id);
+  for (const apiClass of api.classes) {
+    ids.add(apiClass.id);
+    for (const key of ['properties', 'functions', 'methods', 'hooks']) for (const apiMember of apiClass[key]) ids.add(apiMember.id);
   }
-  for (const { key } of KINDS) if (key !== 'classes') for (const e of api[key]) ids.add(e.id);
-  for (const p of api.page) ids.add(p.id);
-  for (const n of api.natives.entries) ids.add(n.id);
+  for (const { key } of KINDS) if (key !== 'classes') for (const entry of api[key]) ids.add(entry.id);
+  for (const pageEntry of api.page) ids.add(pageEntry.id);
+  for (const native of api.natives.entries) ids.add(native.id);
   return ids;
 }

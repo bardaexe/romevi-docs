@@ -118,12 +118,18 @@ export interface CatalogWardrobeCounts {
  */
 export type WardrobeOutfit = [hash: string, name: string | null, picked: 0 | 1, weight: number | null, description: string | null, pieces: number[]];
 
+/** Where each field of a `WardrobeOutfit` sits. */
+export const OUTFIT_FIELD = { hash: 0, name: 1, picked: 2, weight: 3, description: 4, pieces: 5 } as const;
+
 /**
  * A piece: an item in a state. Its item key (0x + 8 hex), its category (a word where the hash
  * spells one, else 0x + 8 hex), the item word of its drawable's label, its state's key (absent:
  * `base`), and the address of its clothing entry; the trailing ones absent when null.
  */
 export type WardrobePiece = [key: string, category: string, description?: string | null, state?: string | null, clothing?: string | null];
+
+/** Where each field of a `WardrobePiece` sits. */
+export const PIECE_FIELD = { key: 0, category: 1, description: 2, state: 3, clothing: 4 } as const;
 
 /** A ped's wardrobe on its own page: its kit file's item count, its outfits and their pieces. */
 export interface CatalogWardrobe {
@@ -293,9 +299,12 @@ export interface NativesIndex {
   rows: [string, number, string, number, number, string][];
 }
 
-/** Flags of a native row. */
+// Flags of a native row, one bit each.
+/** The native has its documentation. */
 export const NATIVE_DOCUMENTED = 1;
+/** The native cannot be called (unnamed, or it crashes the game). */
 export const NATIVE_REFUSED = 2;
+/** The native has examples. */
 export const NATIVE_EXAMPLES = 4;
 
 export interface Native {

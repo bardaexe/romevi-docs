@@ -24,7 +24,7 @@ export const PAGE_OBJECT_CLASS = 'Nui';
  * `ref:function/Nui.Send@ingame` → Nui, Send, ingame. Undefined for anything else.
  */
 export function memberOf(id: string): { kind: MemberKind; className: string; name: string; side: string | null } | undefined {
-  const [kind, ...rest] = id.slice(4).split('/');
+  const [kind, ...rest] = id.slice('ref:'.length).split('/');
   if (!kind || !isMemberKind(kind)) return undefined;
   const full = rest.join('/');
   const at = full.indexOf('@');
@@ -49,7 +49,7 @@ export function memberAnchor(kind: string, name: string, side?: string | null) {
  * - anything else: `/reference/<kind>/<name>`.
  */
 export function refUrl(id: string): string {
-  const [kind, ...rest] = id.slice(4).split('/');
+  const [kind, ...rest] = id.slice('ref:'.length).split('/');
   const name = rest.join('/');
   if (kind === 'native') return `/natives/${encodeName(name)}`;
   if (kind === 'page') return `/reference/class/${PAGE_OBJECT_CLASS}#${memberAnchor('page', name)}`;
@@ -60,7 +60,7 @@ export function refUrl(id: string): string {
 
 /** How an id is written in text: `Player:GetHealth`, `Nui.Send` (in a game), `GET_ENTITY_HEALTH`. */
 export function refLabel(id: string): string {
-  if (id.startsWith('ref:page/')) return `${PAGE_OBJECT_CLASS}.${id.slice(9)}`;
+  if (id.startsWith('ref:page/')) return `${PAGE_OBJECT_CLASS}.${id.slice('ref:page/'.length)}`;
   return id.split('/').slice(1).join('/').replace(/@.*$/, '');
 }
 
@@ -69,11 +69,11 @@ export function refLabel(id: string): string {
  * or `player.Native.Await.Entity.GET_ENTITY_HEALTH(player)`: the part after the last dot.
  */
 export function nativeName(query: string) {
-  const q = query.trim().replace(/\(.*$/, '');
-  return q.includes('.') ? q.slice(q.lastIndexOf('.') + 1) : q;
+  const trimmed = query.trim().replace(/\(.*$/, '');
+  return trimmed.includes('.') ? trimmed.slice(trimmed.lastIndexOf('.') + 1) : trimmed;
 }
 
 /** A catalog entry's address part: its name, or its key when it has no name. */
-export function catalogSlug(e: { name: string | null; hash: string }) {
-  return encodeName(e.name ?? e.hash);
+export function catalogSlug(entry: { name: string | null; hash: string }) {
+  return encodeName(entry.name ?? entry.hash);
 }

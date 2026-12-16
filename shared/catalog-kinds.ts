@@ -70,7 +70,9 @@ export interface CatalogKindSpec {
   about?: string;
 }
 
+/** Entries a page of a kind shown as picture cards. */
 export const CATALOG_CARDS_PAGE = 60;
+/** Entries a page of a kind shown as name rows. */
 export const CATALOG_NAMES_PAGE = 100;
 
 const DEFAULTS: Omit<CatalogKindSpec, 'kind' | 'title' | 'singular'> = {
@@ -180,13 +182,13 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
 
 /** `weapon_specs` → Weapon specs. */
 function words(kind: string) {
-  const s = kind.replace(/_/g, ' ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  const spaced = kind.replace(/_/g, ' ');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 /** A kind's spec: its entry above, or the defaults for a kind the data has and this file not. */
 export function catalogKindSpec(kind: string): CatalogKindSpec {
-  const known = CATALOG_KIND_SPECS.find((k) => k.kind === kind);
+  const known = CATALOG_KIND_SPECS.find((spec) => spec.kind === kind);
   if (known) return known;
   const title = words(kind);
   return { ...DEFAULTS, kind, title, singular: title.toLowerCase().replace(/s$/, '') };
@@ -195,19 +197,31 @@ export function catalogKindSpec(kind: string): CatalogKindSpec {
 /** Kinds of fewer entries keep their full entries in one file; larger ones shard them. */
 export const CATALOG_ONE_FILE = 500;
 
+/** Hex digits after `0x` that name a shard of keys: 256 shards. */
+export const SHARD_DIGITS = 2;
+
+/** Pages loaded ahead after the current one. */
+const PAGES_LOADED_AHEAD = 3;
+
+/** A hash's shard: the first SHARD_DIGITS hex digits after its `0x`, lower case. */
+export function hashShard(hash: string) {
+  return hash.slice('0x'.length, '0x'.length + SHARD_DIGITS).toLowerCase();
+}
+
 /**
  * The pages to load ahead once page `current` of `pages` is shown: the next three, the first
  * and the last, inside the range, without the current one or repeats.
  */
 export function preloadPages(current: number, pages: number): number[] {
-  const out: number[] = [];
-  for (const n of [current + 1, current + 2, current + 3, 1, pages]) {
-    if (n >= 1 && n <= pages && n !== current && !out.includes(n)) out.push(n);
+  const pageNumbers: number[] = [];
+  const ahead = Array.from({ length: PAGES_LOADED_AHEAD }, (_, i) => current + 1 + i);
+  for (const pageNumber of [...ahead, 1, pages]) {
+    if (pageNumber >= 1 && pageNumber <= pages && pageNumber !== current && !pageNumbers.includes(pageNumber)) pageNumbers.push(pageNumber);
   }
-  return out;
+  return pageNumbers;
 }
 
 /** The address part of an entry's shard: `all`, or the first two hex digits of its slug's JOAAT. */
 export function catalogShard(count: number, joaatOfSlug: string) {
-  return count < CATALOG_ONE_FILE ? 'all' : joaatOfSlug.slice(2, 4).toLowerCase();
+  return count < CATALOG_ONE_FILE ? 'all' : hashShard(joaatOfSlug);
 }

@@ -7,12 +7,17 @@ import { CornerDownLeft, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Spinner } from '@/ui/spinner';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { useDebounced } from '@/lib/use-debounced';
 import { fetchDocFile } from '@/data/files';
 import { useNatives } from '@/data/natives';
 import { search, type SearchResult } from './search';
 import type { SearchDoc } from '@shared/types';
+
+/** How long typing waits before it searches. */
+const TYPING_MS = 60;
+/** The most results the dialog lists. */
+const RESULTS_SHOWN = 40;
 
 const KIND_LABEL: Record<string, string> = {
   guide: 'Guide',
@@ -61,14 +66,14 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
   const navigate = useNavigate();
   const docs = useQuery({ queryKey: ['docs-search'], queryFn: () => fetchDocFile<SearchDoc[]>('search.json'), staleTime: Infinity, gcTime: Infinity });
   const natives = useNatives();
-  const q = useDebounced(query, 60);
-  const results: SearchResult[] = useMemo(() => (docs.data ? search(q, docs.data, natives.data?.rows, { limit: 40 }) : []), [q, docs.data, natives.data]);
+  const debouncedQuery = useDebounced(query, TYPING_MS);
+  const results: SearchResult[] = useMemo(() => (docs.data ? search(debouncedQuery, docs.data, natives.data?.rows, { limit: RESULTS_SHOWN }) : []), [debouncedQuery, docs.data, natives.data]);
   const loading = docs.isPending || natives.isPending;
 
-  const go = (r: SearchResult | undefined) => {
-    if (!r) return;
+  const openResult = (result: SearchResult | undefined) => {
+    if (!result) return;
     onDone();
-    navigate(r.url);
+    navigate(result.url);
   };
 
   return (
@@ -85,13 +90,13 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
               e.preventDefault();
-              setActive((a) => Math.min(a + 1, results.length - 1));
+              setActive((current) => Math.min(current + 1, results.length - 1));
             } else if (e.key === 'ArrowUp') {
               e.preventDefault();
-              setActive((a) => Math.max(a - 1, 0));
+              setActive((current) => Math.max(current - 1, 0));
             } else if (e.key === 'Enter') {
               e.preventDefault();
-              go(results[active]);
+              openResult(results[active]);
             }
           }}
           placeholder="Search guides, classes, methods, hooks, natives, vehicles…"
@@ -105,24 +110,24 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
         {loading && <Spinner className="size-4 text-fg-3" />}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {!q.trim() ? (
+        {!debouncedQuery.trim() ? (
           <p className="px-3 py-6 text-center text-secondary text-fg-4">Names (Player:GetHealth, OnDied, GET_ENTITY_COORDS), hashes (0x…), or words (open ports, saving data).</p>
         ) : results.length === 0 && !loading ? (
-          <p className="px-3 py-6 text-center text-secondary text-fg-3">Nothing matches “{q}”.</p>
+          <p className="px-3 py-6 text-center text-secondary text-fg-3">Nothing matches “{debouncedQuery}”.</p>
         ) : (
           <ul id="docs-search-results" role="listbox" aria-label="Results">
-            {results.map((r, i) => (
-              <li key={`${r.url}-${i}`} id={`docs-search-${i}`} role="option" aria-selected={i === active}>
+            {results.map((result, i) => (
+              <li key={`${result.url}-${i}`} id={`docs-search-${i}`} role="option" aria-selected={i === active}>
                 <button
                   type="button"
                   onMouseMove={() => setActive(i)}
-                  onClick={() => go(r)}
-                  className={cn('flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left', i === active && 'bg-fill-2')}
+                  onClick={() => openResult(result)}
+                  className={classNames('flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left', i === active && 'bg-fill-2')}
                 >
-                  <span className="w-[74px] shrink-0 text-[11px] font-semibold tracking-[0.06em] text-fg-4 uppercase">{KIND_LABEL[r.kind] ?? r.kind}</span>
+                  <span className="w-[74px] shrink-0 text-[11px] font-semibold tracking-[0.06em] text-fg-4 uppercase">{KIND_LABEL[result.kind] ?? result.kind}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate text-body text-fg', r.kind !== 'guide' && r.kind !== 'section' && 'font-mono text-[13px]')}>{r.title}</span>
-                    {r.detail && <span className="block truncate text-caption text-fg-3">{r.detail}</span>}
+                    <span className={classNames('block truncate text-body text-fg', result.kind !== 'guide' && result.kind !== 'section' && 'font-mono text-[13px]')}>{result.title}</span>
+                    {result.detail && <span className="block truncate text-caption text-fg-3">{result.detail}</span>}
                   </span>
                   {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-fg-4" />}
                 </button>

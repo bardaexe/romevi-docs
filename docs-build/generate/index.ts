@@ -63,18 +63,18 @@ function readApi(files: Files, contentDir: string): Json {
 /** The site from content/ and pages/. `files` reads them; the build shares it with `apiBundle`. */
 export function generate(contentDir: string, pagesDir: string, files = new Files()): Generated {
   const api = readApi(files, contentDir);
-  const nav: Json[] = readJson(files, join(contentDir, 'nav.json'));
+  const navigation: Json[] = readJson(files, join(contentDir, 'nav.json'));
   const source = files.exists(join(contentDir, 'SOURCE.json')) ? readJson(files, join(contentDir, 'SOURCE.json')) : {};
-  const ctx = createContext(api, referenceIds(api));
+  const context = createContext(api, referenceIds(api));
 
-  const guides = loadGuides(ctx, files, join(contentDir, 'site'), pagesDir);
-  writeGuides(ctx, guides);
-  const { home, audiences, extra } = buildNav(ctx, nav, guides);
-  const { classes, referenceKinds, html } = writeReference(ctx);
-  const domains = writeNatives(ctx, html);
-  const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), ctx.urls, ctx.search, files);
-  ctx.urls.push('/catalog');
-  ctx.put('search.json', ctx.search);
+  const guides = loadGuides(context, files, join(contentDir, 'site'), pagesDir);
+  writeGuides(context, guides);
+  const { home, audiences, extra } = buildNav(context, navigation, guides);
+  const { classes, referenceKinds, html } = writeReference(context);
+  const domains = writeNatives(context, html);
+  const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), context.urls, context.search, files);
+  context.urls.push('/catalog');
+  context.put('search.json', context.search);
 
   return {
     manifest: {
@@ -94,9 +94,9 @@ export function generate(contentDir: string, pagesDir: string, files = new Files
       catalog,
       source: { commit: source.commit ?? null, date: source.commit_date ?? null },
     },
-    files: ctx.files,
+    files: context.files,
     groups,
-    urls: ctx.urls,
-    warnings: ctx.warnings,
+    urls: context.urls,
+    warnings: context.warnings,
   };
 }

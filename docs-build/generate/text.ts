@@ -12,6 +12,13 @@ export function plain(text: string) {
     .trim();
 }
 
+/** Characters of a reference page's text that search looks in. */
+export const REFERENCE_EXCERPT_LENGTH = 400;
+/** Characters of a guide's opening that search looks in. */
+export const GUIDE_EXCERPT_LENGTH = 600;
+/** Characters of a guide section's text that search looks in. */
+export const SECTION_EXCERPT_LENGTH = 1200;
+
 /** HTML to plain text, for search. */
 export function text(html: string) {
   return plain(html.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));

@@ -18,9 +18,9 @@ const CONTENT_DIR = fileURLToPath(new URL('../../content', import.meta.url));
 const PAGES_DIR = fileURLToPath(new URL('../../pages', import.meta.url));
 
 export default function setup(project: TestProject) {
-  const dir = mkdtempSync(join(tmpdir(), 'romevi-docs-generated-'));
-  const file = join(dir, 'generated.json');
+  const directory = mkdtempSync(join(tmpdir(), 'romevi-docs-generated-'));
+  const file = join(directory, 'generated.json');
   writeFileSync(file, serializeGenerated(generate(CONTENT_DIR, PAGES_DIR)));
   project.provide('generatedFile', file);
-  return () => rmSync(dir, { recursive: true, force: true });
+  return () => rmSync(directory, { recursive: true, force: true });
 }

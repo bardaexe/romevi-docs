@@ -55,12 +55,18 @@ from romevi_hashes import hex32, joaat  # noqa: E402
 
 
 BASE_STATE = 0x44E21C90  # JOAAT of `base`
-PEDS_LISTED = 10
+PEDS_LISTED = 10  # the peds a garment's page names; the rest are counted
 OTHER_PEDS = "Other peds"
 UNKNOWN = "Unknown"
 STORY_CLASS = "Story protagonists"
 FIT_CHARACTER = {"mr1": "Jason", "fr1": "Lucia"}
-MAX_DEPTH = 12
+MAX_DEPTH = 12  # how deep kits inside kits are followed
+OUTFIT_NUMBERS = 1000  # outfit_00 to outfit_999: the numbers spelled outfit names are tried with
+WEIGHT_DECIMALS = 3  # decimals an outfit's pick weight keeps
+# Where each field of an outfit row and a piece row sits (shared/types.ts, WardrobeOutfit and
+# WardrobePiece).
+OUTFIT_NAME, OUTFIT_PICKED, OUTFIT_DESCRIPTION, OUTFIT_PIECES = 1, 2, 4, 5
+PIECE_DESCRIPTION = 2
 
 # Where a garment is worn, by the item word of its drawable's label (the asset reader's slots).
 SLOTS = (
@@ -102,7 +108,7 @@ def label_tokens(label):
 def part_item(label):
     """The item word of a label: the word before the fit marker (`jacketbomber_mr1_004` -> jacketbomber)."""
     tokens = label_tokens(label)
-    at = next((i for i, t in enumerate(tokens) if is_fit(t)), -1)
+    at = next((i for i, token in enumerate(tokens) if is_fit(token)), -1)
     return tokens[at - 1] if at > 0 else tokens[0]
 
 
@@ -128,9 +134,9 @@ def pick_look(pieces):
     an alternative only when its garment has no plain version, a full-body piece in place of top
     and bottom."""
     visible = [(label, slot) for label, slot in pieces if not HIDDEN.search(label)]
-    plain = [p for p in visible if not ALTERNATIVE.search(p[0])]
+    plain = [piece for piece in visible if not ALTERNATIVE.search(piece[0])]
     families = {part_item(label) for label, _ in plain}
-    usable = plain + [p for p in visible if ALTERNATIVE.search(p[0]) and part_item(p[0]) not in families]
+    usable = plain + [piece for piece in visible if ALTERNATIVE.search(piece[0]) and part_item(piece[0]) not in families]
     by_slot = {}
     for label, slot in usable:
         key = slot or part_item(label)
@@ -153,8 +159,8 @@ def describe(labels):
 def spelled_outfits():
     """{JOAAT: name} of `outfit_` and two or three digits."""
     names = {}
-    for n in range(1000):
-        for name in (f"outfit_{n:02d}", f"outfit_{n:03d}"):
+    for number in range(OUTFIT_NUMBERS):
+        for name in (f"outfit_{number:02d}", f"outfit_{number:03d}"):
             names[joaat(name)] = name
     return names
 
@@ -172,15 +178,15 @@ class KitFile:
         if kit in seen or depth > MAX_DEPTH or kit not in self.kits:
             return []
         seen.add(kit)
-        out = []
+        pieces = []
         for child, state in self.kits[kit]:
             if child in self.kits:
-                out.extend(self.expand(child, seen, depth + 1))
+                pieces.extend(self.expand(child, seen, depth + 1))
             elif child in self.items:
-                out.append((child, state))
+                pieces.append((child, state))
         unique = []
         had = set()
-        for pair in out:
+        for pair in pieces:
             if pair not in had:
                 had.add(pair)
                 unique.append(pair)
@@ -191,19 +197,19 @@ class KitFile:
 
     def fit(self):
         """The fit marker most of its labels carry (mr1, fr1), or None."""
-        counts = collections.Counter(t for label in self.worn.values() for t in label_tokens(label) if is_fit(t))
+        counts = collections.Counter(token for label in self.worn.values() for token in label_tokens(label) if is_fit(token))
         return counts.most_common(1)[0][0] if counts else None
 
 
 def read_kits(path):
     with open(path, encoding="utf-8") as handle:
         files = [KitFile(json.loads(line)) for line in handle if line.strip()]
-    return {f.key: f for f in files}
+    return {kit_file.key: kit_file for kit_file in files}
 
 
 def read_outfits(path):
     """{model JOAAT: [(name hash, kit, flag, weight)]} in the table's order."""
-    out = collections.defaultdict(list)
+    result = collections.defaultdict(list)
     with open(path, encoding="utf-8") as handle:
         header = handle.readline().rstrip("\r\n").split("\t")
         for column in ("model", "outfit", "kit", "flag", "weight"):
@@ -213,26 +219,26 @@ def read_outfits(path):
             if not line.strip():
                 continue
             row = dict(zip(header, line.rstrip("\r\n").split("\t")))
-            out[int(row["model"], 16)].append((int(row["outfit"], 16), int(row["kit"], 16), int(row["flag"]), float(row["weight"])))
-    return out
+            result[int(row["model"], 16)].append((int(row["outfit"], 16), int(row["kit"], 16), int(row["flag"]), float(row["weight"])))
+    return result
 
 
 def category_names(kits, extra=()):
     """{category hash: word} for the categories whose hash is the JOAAT of a word the labels, the
     clothing categories or CATEGORY_WORDS hold (a word with an `s` added or taken off too)."""
     words = set(CATEGORY_WORDS) | set(extra)
-    for f in kits.values():
-        for label in f.worn.values():
+    for kit_file in kits.values():
+        for label in kit_file.worn.values():
             for token in label_tokens(label):
                 if token and not token.isdigit():
                     words.update((token, token + "s", token.rstrip("s")))
-    wanted = {category for f in kits.values() for _, category in f.items.values()}
+    wanted = {category for kit_file in kits.values() for _, category in kit_file.items.values()}
     table = {}
     for word in words:
         if word and re.fullmatch(r"[a-z0-9_]+", word):
-            h = joaat(word)
-            if h in wanted:
-                table.setdefault(h, word)
+            name_hash = joaat(word)
+            if name_hash in wanted:
+                table.setdefault(name_hash, word)
     return table
 
 
@@ -254,7 +260,7 @@ def wardrobe(ped_kit, outfits, names, categories, clothing_slugs):
     rows = []
     for name_hash, kit, flag, weight in outfits:
         pairs = ped_kit.expand(kit) if ped_kit else []
-        refs = []
+        piece_indexes = []
         labels = []
         for item, state in pairs:
             label = ped_kit.label(item, state)
@@ -270,14 +276,14 @@ def wardrobe(ped_kit, outfits, names, categories, clothing_slugs):
                     None if state == BASE_STATE else hex32(state),
                     clothing_slugs.get(item),
                 ]))
-            refs.append(index[(item, state)])
+            piece_indexes.append(index[(item, state)])
         rows.append([
             hex32(name_hash),
             names.get(name_hash),
             1 if flag else 0,
-            round(weight, 3) if flag else None,
+            round(weight, WEIGHT_DECIMALS) if flag else None,
             describe(labels),
-            refs,
+            piece_indexes,
         ])
     return {"items": len(ped_kit.items) if ped_kit else 0, "outfits": rows, "pieces": pieces}
 
@@ -296,15 +302,15 @@ def owners_by_item(kits, peds_by_key):
 
 def story_characters(kits, peds):
     """{ped slug: Jason or Lucia} for the story protagonists, by the fit marker of their kit's labels."""
-    out = {}
+    result = {}
     for ped in peds:
         if ped.get("class") != STORY_CLASS:
             continue
-        f = kits.get(int(ped["hash"], 16))
-        character = FIT_CHARACTER.get(f.fit()) if f else None
+        kit_file = kits.get(int(ped["hash"], 16))
+        character = FIT_CHARACTER.get(kit_file.fit()) if kit_file else None
         if character:
-            out[ped_slug(ped)] = character
-    return out
+            result[ped_slug(ped)] = character
+    return result
 
 
 def owner_order(story):
@@ -315,11 +321,11 @@ def build(catalog, kits, outfit_table, category_words=()):
     """Adds the wardrobes and the clothing's owners to `catalog`; returns a report."""
     peds = catalog["peds"]
     clothing = catalog.get("clothing", [])
-    peds_by_key = {int(p["hash"], 16): p for p in peds}
-    peds_by_joaat = {int(p["joaat"], 16): p for p in peds if p.get("joaat")}
+    peds_by_key = {int(ped["hash"], 16): ped for ped in peds}
+    peds_by_joaat = {int(ped["joaat"], 16): ped for ped in peds if ped.get("joaat")}
     names = spelled_outfits()
     categories = category_names(kits, category_words)
-    clothing_slugs = {int(c["hash"], 16): c["name"] or c["hash"] for c in clothing}
+    clothing_slugs = {int(item["hash"], 16): item["name"] or item["hash"] for item in clothing}
 
     report = collections.Counter()
     for ped in peds:
@@ -332,17 +338,17 @@ def build(catalog, kits, outfit_table, category_words=()):
         ped_kit = kits.get(int(ped["hash"], 16))
         if ped_kit is None:
             report["peds_without_kit_file"] += 1
-        w = wardrobe(ped_kit, outfits, names, categories, clothing_slugs)
-        ped["wardrobe"] = w
+        ped_wardrobe = wardrobe(ped_kit, outfits, names, categories, clothing_slugs)
+        ped["wardrobe"] = ped_wardrobe
         report["peds"] += 1
-        report["outfits"] += len(w["outfits"])
-        report["outfits_named"] += sum(1 for o in w["outfits"] if o[1])
-        report["outfits_picked"] += sum(1 for o in w["outfits"] if o[2])
-        report["outfits_described"] += sum(1 for o in w["outfits"] if o[4])
-        report["outfit_pieces"] += sum(len(o[5]) for o in w["outfits"])
-        report["pieces"] += len(w["pieces"])
-        report["pieces_described"] += sum(1 for p in w["pieces"] if len(p) > 2 and p[2])
-        report["kit_items"] += w["items"]
+        report["outfits"] += len(ped_wardrobe["outfits"])
+        report["outfits_named"] += sum(1 for outfit in ped_wardrobe["outfits"] if outfit[OUTFIT_NAME])
+        report["outfits_picked"] += sum(1 for outfit in ped_wardrobe["outfits"] if outfit[OUTFIT_PICKED])
+        report["outfits_described"] += sum(1 for outfit in ped_wardrobe["outfits"] if outfit[OUTFIT_DESCRIPTION])
+        report["outfit_pieces"] += sum(len(outfit[OUTFIT_PIECES]) for outfit in ped_wardrobe["outfits"])
+        report["pieces"] += len(ped_wardrobe["pieces"])
+        report["pieces_described"] += sum(1 for piece in ped_wardrobe["pieces"] if len(piece) > PIECE_DESCRIPTION and piece[PIECE_DESCRIPTION])
+        report["kit_items"] += ped_wardrobe["items"]
 
     owners = owners_by_item(kits, peds_by_key)
     story = story_characters(kits, peds)
@@ -351,22 +357,22 @@ def build(catalog, kits, outfit_table, category_words=()):
         for field in ("peds", "peds_count"):
             entry.pop(field, None)
         key = int(entry["hash"], 16)
-        held = sorted({ped_slug(p): p for p in owners.get(key, [])}.values(), key=order)
+        held = sorted({ped_slug(ped): ped for ped in owners.get(key, [])}.values(), key=order)
         if not held:
             continue
-        entry["peds"] = [ped_slug(p) for p in held[:PEDS_LISTED]]
+        entry["peds"] = [ped_slug(ped) for ped in held[:PEDS_LISTED]]
         entry["peds_count"] = len(held)
         report["clothing_with_peds"] += 1
         if entry["name"] is None:
             report["unnamed_owned"] += 1
-            characters = {story[ped_slug(p)] for p in held if ped_slug(p) in story}
+            characters = {story[ped_slug(ped)] for ped in held if ped_slug(ped) in story}
             entry["character"] = "Both" if len(characters) > 1 else characters.pop() if characters else OTHER_PEDS
             label = first_label(kits, held, key)
             if label:
                 entry.setdefault("stats", {})["Drawable"] = label
                 report["unnamed_with_drawable"] += 1
-    report["unnamed"] = sum(1 for c in clothing if c["name"] is None)
-    report["unnamed_unknown"] = sum(1 for c in clothing if c["name"] is None and c.get("character") == UNKNOWN)
+    report["unnamed"] = sum(1 for item in clothing if item["name"] is None)
+    report["unnamed_unknown"] = sum(1 for item in clothing if item["name"] is None and item.get("character") == UNKNOWN)
     report["categories_named"] = len(categories)
     return report
 
@@ -374,10 +380,10 @@ def build(catalog, kits, outfit_table, category_words=()):
 def first_label(kits, held, item):
     """The label of an item's drawable in the first kit file that has one: its `base` state first."""
     for ped in held:
-        f = kits.get(int(ped["hash"], 16))
-        if not f:
+        kit_file = kits.get(int(ped["hash"], 16))
+        if not kit_file:
             continue
-        label = f.worn.get((item, BASE_STATE)) or next((l for (i, _), l in sorted(f.worn.items()) if i == item), None)
+        label = kit_file.worn.get((item, BASE_STATE)) or next((worn_label for (i, _), worn_label in sorted(kit_file.worn.items()) if i == item), None)
         if label:
             return label
     return None
@@ -405,26 +411,26 @@ def main(argv):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         extra = tuple(module.CLASS_OF_CATEGORY)
-    r = build(catalog, kits, table, extra)
-    print(f"kit files: {len(kits)}; outfit table: {len(table)} models, {sum(len(v) for v in table.values())} outfits")
-    print(f"wardrobes: {r['peds']} peds, {r['outfits']} outfits ({r['outfits_named']} named, {r['outfits_picked']} "
-          f"the game may pick, {r['outfits_described']} described), {r['outfit_pieces']} pieces in outfits, "
-          f"{r['pieces']} distinct (item, state) pieces ({r['pieces_described']} with a label), {r['kit_items']} kit items")
-    print(f"  models of the table that are no ped: {r['models_not_peds']}; peds with no kit file: {r['peds_without_kit_file']}; "
-          f"categories with a word: {r['categories_named']}")
-    print(f"clothing: {r['clothing_with_peds']} entries in a ped's kit file; {r['unnamed_owned']} of the {r['unnamed']} "
-          f"unnamed now have their peds ({r['unnamed_with_drawable']} with a drawable label); "
-          f"{r['unnamed_unknown']} still Unknown")
+    report = build(catalog, kits, table, extra)
+    print(f"kit files: {len(kits)}; outfit table: {len(table)} models, {sum(len(outfits) for outfits in table.values())} outfits")
+    print(f"wardrobes: {report['peds']} peds, {report['outfits']} outfits ({report['outfits_named']} named, {report['outfits_picked']} "
+          f"the game may pick, {report['outfits_described']} described), {report['outfit_pieces']} pieces in outfits, "
+          f"{report['pieces']} distinct (item, state) pieces ({report['pieces_described']} with a label), {report['kit_items']} kit items")
+    print(f"  models of the table that are no ped: {report['models_not_peds']}; peds with no kit file: {report['peds_without_kit_file']}; "
+          f"categories with a word: {report['categories_named']}")
+    print(f"clothing: {report['clothing_with_peds']} entries in a ped's kit file; {report['unnamed_owned']} of the {report['unnamed']} "
+          f"unnamed now have their peds ({report['unnamed_with_drawable']} with a drawable label); "
+          f"{report['unnamed_unknown']} still Unknown")
     if args.dry_run:
         return
     counts = catalog.setdefault("counts", {})
     counts["wardrobes"] = {
-        "peds": r["peds"],
-        "outfits": r["outfits"],
-        "outfits_named": r["outfits_named"],
-        "pieces": r["outfit_pieces"],
-        "kit_items": r["kit_items"],
-        "clothing_owned": r["unnamed_owned"],
+        "peds": report["peds"],
+        "outfits": report["outfits"],
+        "outfits_named": report["outfits_named"],
+        "pieces": report["outfit_pieces"],
+        "kit_items": report["kit_items"],
+        "clothing_owned": report["unnamed_owned"],
     }
     catalog.setdefault("sources", {})["wardrobes"] = (
         "Each ped's wardrobe: its kit file in packs.rpf (one a ped model, under its model key; items, "

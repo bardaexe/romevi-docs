@@ -11,13 +11,13 @@ import { baseEntry } from './base.ts';
 const MANIFEST_GROUPS: Record<string, string> = { read: 'Keys', 'ignored-with-note': 'Ignored, with a warning', ignored: 'Ignored' };
 
 export function manifestEntries(html: ReferenceHtml, keys: Json[]): RefEntry[] {
-  return keys.map((m) => {
-    const r = baseEntry(html, m, 'manifest');
-    r.status = m.status;
-    r.group = MANIFEST_GROUPS[m.status] ?? m.status;
-    r.facts.push(['Takes', html.md(m.takes, true)]);
-    if (m.aliases.length) r.facts.push(['Also', m.aliases.map((a: string) => code(a)).join(', ')]);
-    if (m.example) r.examples.push({ title: 'In manifest.lua', html: codeBlock(m.example, 'lua') });
-    return r;
+  return keys.map((manifestKey) => {
+    const entry = baseEntry(html, manifestKey, 'manifest');
+    entry.status = manifestKey.status;
+    entry.group = MANIFEST_GROUPS[manifestKey.status] ?? manifestKey.status;
+    entry.facts.push(['Takes', html.md(manifestKey.takes, true)]);
+    if (manifestKey.aliases.length) entry.facts.push(['Also', manifestKey.aliases.map((alias: string) => code(alias)).join(', ')]);
+    if (manifestKey.example) entry.examples.push({ title: 'In manifest.lua', html: codeBlock(manifestKey.example, 'lua') });
+    return entry;
   });
 }

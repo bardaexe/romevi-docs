@@ -85,27 +85,27 @@ class Build(unittest.TestCase):
         ]
         known = ["garment_s01_jacketbomber_mr1_001_001", "garment_s01_jacketbomber_mr1_001_002"]
         keys = {clothing.joaat(known[0])}
-        out, report = clothing.build(rows, keys, known)
-        self.assertEqual([e["name"] for e in out], [
+        entries, report = clothing.build(rows, keys, known)
+        self.assertEqual([e["name"] for e in entries], [
             "costume_sh_ch1_wardrobe_mr1_001",
             "garment_s01_jacketbomber_mr1_001_001",
             "garment_s01_shadessquare_mr1_004_029",
         ])
-        self.assertEqual(out[2]["hash"], "0x14D06DCA")
-        self.assertEqual(out[2]["stats"], {"Category": "shades", "Type": "shadessquare", "Model": "004", "Variant": "029"})
-        self.assertEqual([e["source"] for e in out], ["game-memory", "known-names", "game-memory"])
-        self.assertTrue(out[0]["costume"])
-        self.assertNotIn("costume", out[1])
+        self.assertEqual(entries[2]["hash"], "0x14D06DCA")
+        self.assertEqual(entries[2]["stats"], {"Category": "shades", "Type": "shadessquare", "Model": "004", "Variant": "029"})
+        self.assertEqual([e["source"] for e in entries], ["game-memory", "known-names", "game-memory"])
+        self.assertTrue(entries[0]["costume"])
+        self.assertNotIn("costume", entries[1])
         self.assertEqual(report["known_added"], 1)
 
     def test_a_costume_lists_its_elements(self):
         costume = "costume_sh_ch1_wardrobe_mr1_001"
         shades = "garment_s01_shadessquare_mr1_004_029"
         outfits = {clothing.joaat(costume): [(clothing.joaat(shades), None), (0xABCDEF01, None), (0x12345678, "garment_x")]}
-        out, _ = clothing.build([{"name": costume}, {"name": shades}], outfits=outfits)
-        self.assertEqual(out[0]["stats"]["Category"], "outfit")
-        self.assertEqual(out[0]["stats"]["Elements"], [shades, "0xABCDEF01", "garment_x"])
-        self.assertNotIn("Elements", out[1]["stats"])
+        entries, _ = clothing.build([{"name": costume}, {"name": shades}], outfits=outfits)
+        self.assertEqual(entries[0]["stats"]["Category"], "outfit")
+        self.assertEqual(entries[0]["stats"]["Elements"], [shades, "0xABCDEF01", "garment_x"])
+        self.assertNotIn("Elements", entries[1]["stats"])
 
     def test_items_with_no_name_come_last_known_by_their_key(self):
         shades = "garment_s01_shadessquare_mr1_004_029"
@@ -116,12 +116,12 @@ class Build(unittest.TestCase):
             0x00000003: clothing.joaat("bras"),
             0x00000004: clothing.joaat("vehicles"),  # not a clothing category
         }
-        out, report = clothing.build([{"name": shades}], items=items)
-        self.assertEqual([e["name"] for e in out], [shades, None, None, None])
+        entries, report = clothing.build([{"name": shades}], items=items)
+        self.assertEqual([e["name"] for e in entries], [shades, None, None, None])
         self.assertEqual(report["unnamed"], 3)
         # By category, then key.
-        self.assertEqual([e["hash"] for e in out[1:]], ["0x00000003", "0x00000002", "0xABCDEF01"])
-        self.assertEqual(out[2], {
+        self.assertEqual([e["hash"] for e in entries[1:]], ["0x00000003", "0x00000002", "0xABCDEF01"])
+        self.assertEqual(entries[2], {
             "name": None,
             "hash": "0x00000002",
             "display_name": "Unnamed tshirts 0x00000002",
@@ -130,7 +130,7 @@ class Build(unittest.TestCase):
             "stats": {"Category": "tshirts"},
             "source": "unnamed",
         })
-        self.assertEqual(out[1]["class"], "Underwear and swimwear")
+        self.assertEqual(entries[1]["class"], "Underwear and swimwear")
         named_only, report = clothing.build([{"name": shades}], items=items, unnamed=False)
         self.assertEqual(len(named_only), 1)
         self.assertEqual(report["unnamed"], 0)

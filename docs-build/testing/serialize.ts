@@ -6,8 +6,8 @@ import type { Generated } from '../generate/index.ts';
 
 type Serialized = Omit<Generated, 'files' | 'groups'> & { files: [string, string][]; groups: [string, [string, string][]][] };
 
-export function serializeGenerated(out: Generated): string {
-  const plain: Serialized = { ...out, files: [...out.files], groups: [...out.groups].map(([name, files]) => [name, [...files]]) };
+export function serializeGenerated(generated: Generated): string {
+  const plain: Serialized = { ...generated, files: [...generated.files], groups: [...generated.groups].map(([name, files]) => [name, [...files]]) };
   return JSON.stringify(plain);
 }
 

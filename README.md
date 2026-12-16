@@ -107,6 +107,20 @@ and commit it with the content. The tests generate the site once per run
 never imports `src/`, `src/` never imports the build, and a feature uses another feature only
 through that feature's `index.ts`.
 
+Two naming rules hold for all code here, TypeScript and Python alike (the owner's, for every
+ROME VI repository):
+
+- **No magic numbers.** A number whose meaning isn't obvious gets a named constant with a short
+  doc comment saying what it is (`EXACT_SCORE`, `ADDRESS_HASH_DIGITS`, `OUTFIT_FIELD.pieces`);
+  a hash constant says where it comes from. Obvious ones stay as they are: 0, 1, clear indexes,
+  loop steps, a radix of 16. Tailwind classes and other design values are not in scope.
+- **No shortened names.** Don't bind a long path or value to a short name to save typing. Names
+  say what the thing is (`entry`, `context`, `directory`, `classNames`, not `e`, `ctx`, `dir`,
+  `cn`); imports are fine, cryptic aliases are not. Plain loop counters (`i`), coordinates
+  (`x`, `y`), `e` for an event in a handler, `a` and `b` in a sort comparator and `_` are the
+  exceptions, as are MurmurHash3's own names (`h1`, `k1`, `C1`) in the hash code. The short keys
+  of `search.json` (`t`, `u`, `k`, …) are its file format, kept small on purpose.
+
 ## Develop
 
 ```sh

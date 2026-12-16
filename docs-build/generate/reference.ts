@@ -9,7 +9,7 @@ import { buildClasses } from './classes.ts';
 import type { Context } from './context.ts';
 import { buildEntries } from './entries/index.ts';
 import { KINDS } from './kinds.ts';
-import { text } from './text.ts';
+import { REFERENCE_EXCERPT_LENGTH, text } from './text.ts';
 import { type ReferenceHtml, referenceHtml } from './types-html.ts';
 import { Uses } from './uses.ts';
 
@@ -21,35 +21,35 @@ export interface Reference {
 }
 
 /** The reference index's kinds, each with its count. Their list pages go to the sitemap. */
-function referenceKinds(ctx: Context, html: ReferenceHtml): ReferenceKindInfo[] {
-  const kinds = KINDS.map((k) => ({ kind: k.kind, title: k.title, description: html.md(k.description, true), count: ctx.api[k.key].length }));
-  for (const k of KINDS) ctx.urls.push(`/reference/${k.kind}`);
-  ctx.urls.push('/reference');
+function referenceKinds(context: Context, html: ReferenceHtml): ReferenceKindInfo[] {
+  const kinds = KINDS.map((kindSpec) => ({ kind: kindSpec.kind, title: kindSpec.title, description: html.md(kindSpec.description, true), count: context.api[kindSpec.key].length }));
+  for (const kindSpec of KINDS) context.urls.push(`/reference/${kindSpec.kind}`);
+  context.urls.push('/reference');
   return kinds;
 }
 
 /** Warns where a class, member or entry names a file of a repository. */
-function checkReference(ctx: Context, classPages: ClassPage[], reference: RefEntry[]) {
-  for (const cls of classPages) {
-    checkShown(ctx, cls.id, cls.summary + cls.description);
-    for (const m of [cls.call, ...cls.properties, ...cls.functions, ...cls.methods, ...cls.hooks, ...cls.page]) {
-      if (m) checkShown(ctx, m.id, m.summary + m.description + m.params.map((p) => p.doc).join(' ') + m.args.map((p) => p.doc).join(' ') + m.returns.map((x) => x.doc).join(' '));
+function checkReference(context: Context, classPages: ClassPage[], reference: RefEntry[]) {
+  for (const classPage of classPages) {
+    checkShown(context, classPage.id, classPage.summary + classPage.description);
+    for (const member of [classPage.call, ...classPage.properties, ...classPage.functions, ...classPage.methods, ...classPage.hooks, ...classPage.page]) {
+      if (member) checkShown(context, member.id, member.summary + member.description + member.params.map((parameter) => parameter.doc).join(' ') + member.args.map((argument) => argument.doc).join(' ') + member.returns.map((returnValue) => returnValue.doc).join(' '));
     }
   }
-  for (const r of reference) checkShown(ctx, r.id, r.summary + r.description + r.params.map((p) => p.doc).join(' ') + r.fields.map((p) => p.doc).join(' '));
+  for (const entry of reference) checkShown(context, entry.id, entry.summary + entry.description + entry.params.map((parameter) => parameter.doc).join(' ') + entry.fields.map((field) => field.doc).join(' '));
 }
 
 /** Writes reference.json and class/<Name>.json, and the reference's search documents. */
-export function writeReference(ctx: Context): Reference {
-  const html = referenceHtml(ctx);
+export function writeReference(context: Context): Reference {
+  const html = referenceHtml(context);
   const uses = new Uses(html.shapeNames);
-  const classes = buildClasses(ctx, html, uses);
-  const reference = buildEntries(ctx, html, uses, classes.pages);
-  ctx.put('reference.json', reference);
-  for (const cls of classes.pages) ctx.put(`class/${cls.name}.json`, cls);
-  const kinds = referenceKinds(ctx, html);
-  ctx.search.push(...classes.search);
-  for (const r of reference) ctx.search.push({ t: r.name, u: refUrl(r.id), k: r.kind, s: text(r.summary), x: text(r.description).slice(0, 400) });
-  checkReference(ctx, classes.pages, reference);
+  const classes = buildClasses(context, html, uses);
+  const reference = buildEntries(context, html, uses, classes.pages);
+  context.put('reference.json', reference);
+  for (const classPage of classes.pages) context.put(`class/${classPage.name}.json`, classPage);
+  const kinds = referenceKinds(context, html);
+  context.search.push(...classes.search);
+  for (const entry of reference) context.search.push({ t: entry.name, u: refUrl(entry.id), k: entry.kind, s: text(entry.summary), x: text(entry.description).slice(0, REFERENCE_EXCERPT_LENGTH) });
+  checkReference(context, classes.pages, reference);
   return { classes: classes.list, referenceKinds: kinds, html };
 }

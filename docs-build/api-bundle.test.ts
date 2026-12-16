@@ -30,9 +30,9 @@ describe('the bundle the portal API reads', () => {
   });
 
   it('gives null for a file that is not synced, and a new version when a file changes', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'romevi-bundle-'));
-    const content = join(dir, 'content');
-    const pages = join(dir, 'pages');
+    const directory = mkdtempSync(join(tmpdir(), 'romevi-bundle-'));
+    const content = join(directory, 'content');
+    const pages = join(directory, 'pages');
     mkdirSync(join(content, 'site'), { recursive: true });
     mkdirSync(pages);
     writeFileSync(join(content, 'site', 'index.md'), '# Home\r\n');
@@ -45,6 +45,6 @@ describe('the bundle the portal API reads', () => {
     expect([body.reference, body.source, body.catalog, body.objects, body.object_keys]).toEqual([null, null, null, null, null]);
     writeFileSync(join(content, 'nav.json'), '[{}]');
     expect(apiBundle(content, pages).version).not.toBe(first.version);
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(directory, { recursive: true, force: true });
   });
 });

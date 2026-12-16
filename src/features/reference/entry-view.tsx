@@ -30,7 +30,7 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
     if (!data || entry) return null;
     if (classByName(name)) return `/reference/class/${name}`;
     const lower = name.toLowerCase();
-    const same = [...data.byId.values()].filter((e) => e.name.toLowerCase() === lower);
+    const same = [...data.byId.values()].filter((candidate) => candidate.name.toLowerCase() === lower);
     if (same.length === 1 && same[0]) return refUrl(same[0].id);
     if (same.length === 0 && (kind === 'native' || /^_?[A-Z0-9_]+$/.test(name))) return `/natives/${encodeURIComponent(name)}`;
     return null;

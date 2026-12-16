@@ -17,6 +17,9 @@ export async function fetchDocFile<T>(name: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** How long an unused data file stays in memory: 30 minutes. */
+const FILE_CACHE_MS = 30 * 60_000;
+
 /** A data file's query: the hook's, and the prefetch a route starts before its page has loaded. */
 export function docFileQuery<T>(name: string | null) {
   return {
@@ -24,7 +27,7 @@ export function docFileQuery<T>(name: string | null) {
     queryFn: () => fetchDocFile<T>(name!),
     enabled: !!name && name in manifest.files,
     staleTime: Infinity,
-    gcTime: 30 * 60_000,
+    gcTime: FILE_CACHE_MS,
     retry: 1,
   };
 }

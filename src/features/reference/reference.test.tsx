@@ -12,8 +12,8 @@ import { ClassView } from './class-view';
 vi.mock('virtual:docs', () => ({ default: { home: {}, audiences: [], extra: [], classes: [], referenceKinds: [], natives: {}, files: {} } }));
 
 // The site generated from the real content, once for the whole test run.
-const out = generatedContent();
-const json = <T,>(name: string): T => JSON.parse(out.files.get(name)!) as T;
+const generated = generatedContent();
+const json = <T,>(name: string): T => JSON.parse(generated.files.get(name)!) as T;
 
 afterEach(cleanup);
 
@@ -22,13 +22,13 @@ describe('a class page', () => {
     const player = json<ClassPage>('class/Player.json');
     const { container } = render(
       <MemoryRouter>
-        <ClassView cls={player} />
+        <ClassView classPage={player} />
       </MemoryRouter>,
     );
-    for (const m of [...player.properties, ...player.functions, ...player.methods, ...player.hooks]) {
-      const section = container.querySelector(`[id="${m.anchor}"]`);
-      expect(section, m.id).not.toBeNull();
-      expect(section!.textContent).toContain(m.signature);
+    for (const member of [...player.properties, ...player.functions, ...player.methods, ...player.hooks]) {
+      const section = container.querySelector(`[id="${member.anchor}"]`);
+      expect(section, member.id).not.toBeNull();
+      expect(section!.textContent).toContain(member.signature);
     }
     expect(container.querySelector('[id="method-GetHealth"] .doc-code')).not.toBeNull();
     expect(container.querySelector('[id="shape-PlayerHit"]')).not.toBeNull();
@@ -38,7 +38,7 @@ describe('a class page', () => {
     const nui = json<ClassPage>('class/Nui.json');
     const { container } = render(
       <MemoryRouter>
-        <ClassView cls={nui} />
+        <ClassView classPage={nui} />
       </MemoryRouter>,
     );
     expect(container.querySelector('[id="page-call"]')!.textContent).toContain('Nui.call(');
@@ -46,7 +46,7 @@ describe('a class page', () => {
     cleanup();
     const vehicle = render(
       <MemoryRouter>
-        <ClassView cls={json<ClassPage>('class/Vehicle.json')} />
+        <ClassView classPage={json<ClassPage>('class/Vehicle.json')} />
       </MemoryRouter>,
     );
     expect(vehicle.container.querySelector('[id="inherited"]')!.textContent).toContain('Entity');
@@ -56,8 +56,8 @@ describe('a class page', () => {
 
 describe('a native’s call forms', () => {
   it('are the three of the API, in its domain', () => {
-    const health = json<Native[]>('natives/Entity.json').find((n) => n.name === 'GET_ENTITY_HEALTH')!;
-    expect(callForms(health).map((f) => f.code)).toEqual([
+    const health = json<Native[]>('natives/Entity.json').find((native) => native.name === 'GET_ENTITY_HEALTH')!;
+    expect(callForms(health).map((form) => form.code)).toEqual([
       'local result = Native.Entity.GET_ENTITY_HEALTH(entity)',
       'player.Native.Entity.GET_ENTITY_HEALTH(entity)',
       'local result = player.Native.Await.Entity.GET_ENTITY_HEALTH(entity)',
@@ -80,7 +80,7 @@ describe('a native’s call forms', () => {
       documented: true,
       examples: [],
     };
-    const [inGame, send, wait] = callForms(native).map((f) => f.code);
+    const [inGame, send, wait] = callForms(native).map((form) => form.code);
     expect(inGame).toBe("local result, outPosition = Native.Misc.GET_SOMETHING(ped, Native.Out('vector3'))");
     expect(send).toBe("player.Native.Misc.GET_SOMETHING(ped, Native.Out('vector3'))");
     expect(wait).toBe("local result, outPosition = player.Native.Await.Misc.GET_SOMETHING(ped, Native.Out('vector3'))");

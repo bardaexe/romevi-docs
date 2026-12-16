@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { Badge } from '@/ui/badge';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle } from '@/layout/page-parts';
 import { type CatalogKindSpec } from '@shared/catalog-kinds';
 import { catalogKind, fetchCatalogEntry } from '@/data/catalog';
@@ -22,15 +22,15 @@ import { flatten, statLinks } from './stats';
 function StatValue({ values, links }: { values: string[]; links: (string | null)[] }) {
   return (
     <>
-      {values.map((v, i) => (
+      {values.map((value, i) => (
         <span key={i}>
           {i > 0 && ', '}
           {links[i] ? (
             <Link to={links[i]} className="text-accent-fg hover:underline">
-              {v}
+              {value}
             </Link>
           ) : (
-            v
+            value
           )}
         </span>
       ))}
@@ -38,22 +38,22 @@ function StatValue({ values, links }: { values: string[]; links: (string | null)
   );
 }
 
-function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: ReactNode } | null {
+function usage(info: CatalogKindSpec, entry: CatalogEntry): { code: string; note: ReactNode } | null {
   if (!info.use) return null;
   const use = info.use;
   if (use.kind === 'code') {
     // A name is passed as it is (natives hash it); one known by its key only, as its hash.
-    const key = e.name ? `'${e.name}'` : e.hash;
-    return { code: use.code.replaceAll('{key}', key), note: e.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
+    const key = entry.name ? `'${entry.name}'` : entry.hash;
+    return { code: use.code.replaceAll('{key}', key), note: entry.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
   }
-  if (!e.name) {
+  if (!entry.name) {
     // Known by its key only: a kind used by hash still is.
     if (use.kind !== 'hash') return null;
-    return { code: `local hash = ${e.hash} -- its name is not known`, note: 'The game holds no name for it, so scripts use its hash: the number Hash.Of would give for its name.' };
+    return { code: `local hash = ${entry.hash} -- its name is not known`, note: 'The game holds no name for it, so scripts use its hash: the number Hash.Of would give for its name.' };
   }
   if (use.kind === 'create') {
     return {
-      code: `Command.Register('spawn', function(player)\n    if not player then return end\n    ${use.class}.Create('${e.name}', player:GetPosition())\nend)`,
+      code: `Command.Register('spawn', function(player)\n    if not player then return end\n    ${use.class}.Create('${entry.name}', player:GetPosition())\nend)`,
       note: (
         <>
           A shared one, every game shows it:{' '}
@@ -67,7 +67,7 @@ function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: Re
   }
   if (use.kind === 'give-weapon') {
     return {
-      code: `Player.OnSpawned(function(player)\n    player:GiveWeapon('${e.name}')\nend)`,
+      code: `Player.OnSpawned(function(player)\n    player:GiveWeapon('${entry.name}')\nend)`,
       note: (
         <>
           The server keeps the weapon it gives:{' '}
@@ -79,7 +79,7 @@ function usage(info: CatalogKindSpec, e: CatalogEntry): { code: string; note: Re
       ),
     };
   }
-  return { code: `local hash = Hash.Of('${e.name}') -- ${e.hash}`, note: use.note ?? 'Natives that take this hash take it as it is, or the name.' };
+  return { code: `local hash = Hash.Of('${entry.name}') -- ${entry.hash}`, note: use.note ?? 'Natives that take this hash take it as it is, or the name.' };
 }
 
 export function CatalogEntryPage() {
@@ -108,9 +108,9 @@ export function CatalogEntryPage() {
         <SwatchTile value={colour} className="mb-6 h-32 w-full border border-line" />
       ) : (
         entry.image && (
-          <div className={cn('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : 'bg-fill-1')}>
+          <div className={classNames('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : 'bg-fill-1')}>
             {colour && <span className="absolute right-3 bottom-3 size-5 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
-            <img src={entry.image} alt={entryTitle(entry)} className={cn('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
+            <img src={entry.image} alt={entryTitle(entry)} className={classNames('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
           </div>
         )
       )}
@@ -137,11 +137,11 @@ export function CatalogEntryPage() {
           <div className="doc-table">
             <table>
               <tbody>
-                {stats.map(([k, v]) => (
-                  <tr key={k}>
-                    <td className="text-fg-3">{k}</td>
+                {stats.map(([key, value]) => (
+                  <tr key={key}>
+                    <td className="text-fg-3">{key}</td>
                     <td className="w-full font-mono text-[13px] break-all text-fg-2">
-                      <StatValue values={v} links={statLinks(entry, k, v.length)} />
+                      <StatValue values={value} links={statLinks(entry, key, value.length)} />
                     </td>
                   </tr>
                 ))}

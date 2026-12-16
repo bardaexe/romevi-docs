@@ -32,7 +32,7 @@ describe('the routes', () => {
   });
 
   it('give every page its own chunk', () => {
-    const children = routes.find((r) => r.path === '/')!.children!;
-    for (const r of children) expect(typeof r.lazy, r.path ?? 'index').toBe('function');
+    const children = routes.find((route) => route.path === '/')!.children!;
+    for (const route of children) expect(typeof route.lazy, route.path ?? 'index').toBe('function');
   });
 });

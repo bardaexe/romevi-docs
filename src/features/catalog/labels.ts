@@ -25,13 +25,13 @@ export const ICONS: Record<string, typeof Car> = {
 /** VC_SPORT_CLASSIC → Sport classic; group_rifle → Rifle. */
 export function prettyClass(value: string | undefined) {
   if (!value) return '';
-  const s = value.replace(/^(VC_|group_)/, '').replace(/_/g, ' ').toLowerCase();
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  const readable = value.replace(/^(VC_|group_)/, '').replace(/_/g, ' ').toLowerCase();
+  return readable.charAt(0).toUpperCase() + readable.slice(1);
 }
 
 /** An entry's name as a page shows it: its display name, else its name, else its key. */
-export function entryTitle(e: CatalogRow) {
-  return e.display_name || e.name || e.hash;
+export function entryTitle(row: CatalogRow) {
+  return row.display_name || row.name || row.hash;
 }
 
 /** A `character` as the page says it: Unknown is whose it is, not a name. */

@@ -15,14 +15,17 @@ import { Files } from './files.ts';
 const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 const pagesDir = fileURLToPath(new URL('../pages', import.meta.url));
 
-function markdownFiles(files: Files, dir: string, prefix = ''): [string, string][] {
-  const out: [string, string][] = [];
-  for (const entry of [...files.list(dir)].sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    if (entry.isDirectory()) out.push(...markdownFiles(files, join(dir, entry.name), `${prefix}${entry.name}/`));
-    else if (entry.name.endsWith('.md')) out.push([`${prefix}${entry.name}`, files.read(join(dir, entry.name)).replace(/\r\n/g, '\n')]);
+function markdownFiles(files: Files, directory: string, prefix = ''): [string, string][] {
+  const result: [string, string][] = [];
+  for (const entry of [...files.list(directory)].sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    if (entry.isDirectory()) result.push(...markdownFiles(files, join(directory, entry.name), `${prefix}${entry.name}/`));
+    else if (entry.name.endsWith('.md')) result.push([`${prefix}${entry.name}`, files.read(join(directory, entry.name)).replace(/\r\n/g, '\n')]);
   }
-  return out;
+  return result;
 }
+
+/** Hex digits of the content hash that is the bundle's version and part of its address. */
+const VERSION_DIGITS = 16;
 
 /**
  * What the portal API reads: the guides and the site's own pages as Markdown, and the sidebar,
@@ -43,7 +46,7 @@ export function apiBundle(content = contentDir, pages = pagesDir, files = new Fi
     object_keys: optional(join(content, 'catalog', 'objects-keys.json')),
   };
   const json = JSON.stringify(body);
-  const version = createHash('sha256').update(json).digest('hex').slice(0, 16);
+  const version = createHash('sha256').update(json).digest('hex').slice(0, VERSION_DIGITS);
   const file = `/content/api.${version}.json`;
   return { version, file, json: JSON.stringify({ version, ...body }), index: JSON.stringify({ version, file }) };
 }

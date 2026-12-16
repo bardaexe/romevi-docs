@@ -9,7 +9,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Virtuoso } from 'react-virtuoso';
 import { Input } from '@/ui/input';
 import { Switch } from '@/ui/switch';
-import { cn } from '@/lib/cn';
+import { classNames } from '@/lib/class-names';
 import { Crumbs, LoadFailed, PageSkeleton, PageTitle } from '@/layout/page-parts';
 import { manifest } from '@/data/files';
 import { useNatives, type NativeRow } from '@/data/natives';
@@ -18,11 +18,14 @@ import { nativeName } from '@shared/names';
 import { ConfidenceBadge, NativeDataCredit } from './badges';
 import { Legend } from './legend';
 
-function matches(row: NativeRow, q: string, hash: string | null, loose: string[]) {
+/** How far past the visible rows the list draws, in pixels, so scrolling shows no blank rows. */
+const RENDER_AHEAD_PX = 400;
+
+function matches(row: NativeRow, query: string, hash: string | null, loose: string[]) {
   if (hash) return row.hash.toLowerCase().startsWith(hash);
-  if (row.key.includes(q)) return true;
+  if (row.key.includes(query)) return true;
   const name = row.name.toLowerCase().replace(/_/g, '');
-  return loose.every((w) => row.key.includes(w) || name.includes(w));
+  return loose.every((word) => row.key.includes(word) || name.includes(word));
 }
 
 export function NativesPage() {
@@ -47,10 +50,10 @@ export function NativesPage() {
 
   const rows = useMemo(() => {
     if (!natives.data) return [];
-    const q = nativeName(deferred).toLowerCase();
-    const hash = /^0x[0-9a-f]+$/.test(q) ? q : null;
-    const loose = q.split(/\s+/).filter(Boolean).map((w) => w.replace(/_/g, ''));
-    return natives.data.rows.filter((r) => (!domain || r.domain === domain) && (!documented || r.documented) && (!q || matches(r, q, hash, loose)));
+    const lowerQuery = nativeName(deferred).toLowerCase();
+    const hash = /^0x[0-9a-f]+$/.test(lowerQuery) ? lowerQuery : null;
+    const loose = lowerQuery.split(/\s+/).filter(Boolean).map((word) => word.replace(/_/g, ''));
+    return natives.data.rows.filter((row) => (!domain || row.domain === domain) && (!documented || row.documented) && (!lowerQuery || matches(row, lowerQuery, hash, loose)));
   }, [natives.data, deferred, domain, documented]);
 
   return (
@@ -102,14 +105,14 @@ export function NativesPage() {
             className="h-9 min-w-0 flex-1 cursor-pointer rounded-md border border-line bg-fill-1 px-2.5 text-body text-fg hover:border-line-2 sm:w-[200px] sm:flex-none"
           >
             <option value="">All domains</option>
-            {natives.data?.domains.map((n) => (
-              <option key={n.name} value={n.name}>
-                {n.name} ({n.count})
+            {natives.data?.domains.map((domainInfo) => (
+              <option key={domainInfo.name} value={domainInfo.name}>
+                {domainInfo.name} ({domainInfo.count})
               </option>
             ))}
           </select>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-secondary text-fg-2">
-            <Switch checked={documented} onCheckedChange={(v) => set('documented', v ? '1' : '')} label="Fully documented only" />
+            <Switch checked={documented} onCheckedChange={(checked) => set('documented', checked ? '1' : '')} label="Fully documented only" />
             Documented
           </label>
         </div>
@@ -130,24 +133,24 @@ export function NativesPage() {
             <Virtuoso
               useWindowScroll
               data={rows}
-              increaseViewportBy={400}
-              computeItemKey={(_, r) => r.name}
-              itemContent={(_, r) => (
+              increaseViewportBy={RENDER_AHEAD_PX}
+              computeItemKey={(_, row) => row.name}
+              itemContent={(_, row) => (
                 <Link
-                  to={`/natives/${r.name}`}
+                  to={`/natives/${row.name}`}
                   className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line px-1 py-2.5 transition-colors hover:bg-fill-1 sm:grid-cols-[minmax(0,1fr)_120px_170px_96px]"
                 >
                   <span className="min-w-0">
-                    <code className={cn('block truncate font-mono text-[13px] group-hover:text-accent-fg', r.refused ? 'text-fg-4 line-through' : 'text-fg')}>{r.name}</code>
+                    <code className={classNames('block truncate font-mono text-[13px] group-hover:text-accent-fg', row.refused ? 'text-fg-4 line-through' : 'text-fg')}>{row.name}</code>
                     <span className="block truncate font-mono text-[11px] text-fg-4 sm:hidden">
-                      {r.domain} · {r.hash}
+                      {row.domain} · {row.hash}
                     </span>
                   </span>
-                  <span className="hidden truncate text-secondary text-fg-3 sm:block">{r.domain}</span>
-                  <code className="hidden font-mono text-[12px] text-fg-4 sm:block">{r.hash}</code>
+                  <span className="hidden truncate text-secondary text-fg-3 sm:block">{row.domain}</span>
+                  <code className="hidden font-mono text-[12px] text-fg-4 sm:block">{row.hash}</code>
                   <span className="flex items-center justify-end gap-1.5">
-                    {r.documented && <Check className="size-3.5 text-ok" aria-label="Fully documented" />}
-                    <ConfidenceBadge confidence={r.confidence} />
+                    {row.documented && <Check className="size-3.5 text-ok" aria-label="Fully documented" />}
+                    <ConfidenceBadge confidence={row.confidence} />
                   </span>
                 </Link>
               )}

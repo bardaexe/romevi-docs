@@ -12,4 +12,4 @@ const INSTANCE: Record<string, string> = {
 };
 
 /** `Player` → `player`, `InGameFunction` → `fn`. */
-export const instanceOf = (cls: string) => INSTANCE[cls] ?? cls[0]!.toLowerCase() + cls.slice(1);
+export const instanceOf = (className: string) => INSTANCE[className] ?? className[0]!.toLowerCase() + className.slice(1);

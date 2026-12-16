@@ -9,7 +9,7 @@ import type { CatalogEntry } from '@shared/types';
 /** Stats as rows: nested ones as `Outer › Inner`; a list as its values. */
 export function flatten(value: unknown, prefix = ''): [string, string[]][] {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
-    return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => flatten(v, prefix ? `${prefix} › ${k}` : k));
+    return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) => flatten(child, prefix ? `${prefix} › ${key}` : key));
   }
   return [[prefix, Array.isArray(value) ? value.map(String) : [String(value)]]];
 }

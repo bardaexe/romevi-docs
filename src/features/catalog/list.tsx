@@ -10,12 +10,12 @@ import { useSearchParams } from 'react-router';
 import { Input } from '@/ui/input';
 import { Pagination } from '@/ui/pagination';
 import { Switch } from '@/ui/switch';
-import { ApiError } from '@/lib/api';
-import { cn } from '@/lib/cn';
+import { isClientError } from '@/lib/api';
+import { classNames } from '@/lib/class-names';
 import { useDebounced } from '@/lib/use-debounced';
 import { Crumbs, LoadFailed, PageSkeleton, PageTitle } from '@/layout/page-parts';
 import { preloadPages } from '@shared/catalog-kinds';
-import { pageSearch, readListState, withFilter, withPage } from './state';
+import { pageSearch, QUERY_MAX_LENGTH, readListState, withFilter, withPage } from './state';
 import { isFiltered, type CatalogFilters } from '@/data/catalog';
 import type { CatalogKindInfo, CatalogRow } from '@shared/types';
 import { catalogQueryKey, loadCatalogPage } from './fetch';
@@ -25,6 +25,9 @@ import { Cards, NameRows } from './rows';
 
 /** How long typing waits before it searches. */
 const TYPING_MS = 300;
+
+/** How long an unused page of results stays in memory: 10 minutes. */
+const PAGE_CACHE_MS = 10 * 60_000;
 
 /** A field the keyboard is typing into: arrow keys stay its own. */
 export function typingIn(target: EventTarget | null) {
@@ -60,11 +63,11 @@ export function useFieldText(inAddress: string, write: (value: string) => void) 
 export function CatalogList({ info }: { info: CatalogKindInfo }) {
   const [params, setParams] = useSearchParams();
   const { page, filters: typed } = readListState(params);
-  const q = useDebounced(typed.q, TYPING_MS);
+  const debouncedQuery = useDebounced(typed.q, TYPING_MS);
   const narrowed = useMemo<CatalogFilters | null>(() => {
-    const f = { q, class: typed.class, character: typed.character, pictures: typed.pictures };
-    return isFiltered(f) ? f : null;
-  }, [q, typed.class, typed.character, typed.pictures]);
+    const filters = { q: debouncedQuery, class: typed.class, character: typed.character, pictures: typed.pictures };
+    return isFiltered(filters) ? filters : null;
+  }, [debouncedQuery, typed.class, typed.character, typed.pictures]);
   const queryClient = useQueryClient();
   // Without filters the page count is known: a page past the end shows the last.
   const shown = narrowed ? page : Math.min(page, info.pages);
@@ -72,9 +75,9 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
     queryKey: catalogQueryKey(info.kind, narrowed, shown),
     queryFn: ({ signal }) => loadCatalogPage(info, narrowed, shown, signal),
     staleTime: Infinity,
-    gcTime: 10 * 60_000,
+    gcTime: PAGE_CACHE_MS,
     placeholderData: keepPreviousData,
-    retry: (count, error) => count < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+    retry: (count, error) => count < 1 && !isClientError(error),
   });
   const data = result.data;
   const settled = result.isSuccess && !result.isPlaceholderData;
@@ -83,14 +86,14 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
   // A page out of range: the last one, and the address corrected.
   useEffect(() => {
     const last = narrowed ? (settled && data ? data.pages : 0) : info.pages;
-    if (last > 0 && page > last) setParams((p) => withPage(p, last), { replace: true });
+    if (last > 0 && page > last) setParams((currentParams) => withPage(currentParams, last), { replace: true });
   }, [page, settled, data, info.pages, narrowed, setParams]);
 
   // Once the page has arrived: the next three, the first and the last, loaded ahead.
   useEffect(() => {
     if (!settled || !data) return;
-    for (const n of preloadPages(shown, data.pages)) {
-      void queryClient.prefetchQuery({ queryKey: catalogQueryKey(info.kind, narrowed, n), queryFn: ({ signal }) => loadCatalogPage(info, narrowed, n, signal), staleTime: Infinity, gcTime: 10 * 60_000 });
+    for (const pageNumber of preloadPages(shown, data.pages)) {
+      void queryClient.prefetchQuery({ queryKey: catalogQueryKey(info.kind, narrowed, pageNumber), queryFn: ({ signal }) => loadCatalogPage(info, narrowed, pageNumber, signal), staleTime: Infinity, gcTime: 10 * 60_000 });
     }
   }, [settled, shown, data, info, narrowed, queryClient]);
 
@@ -101,13 +104,13 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
     return () => void queryClient.cancelQueries({ queryKey: prefix, predicate: (query) => query.state.fetchStatus === 'fetching' });
   }, [narrowed, info.kind, queryClient]);
 
-  const go = (n: number) => setParams((p) => withPage(p, n));
-  const set = (key: 'q' | 'class' | 'character' | 'pictures', value: string | boolean) => setParams((p) => withFilter(p, key, value), { replace: true });
+  const goToPage = (pageNumber: number) => setParams((currentParams) => withPage(currentParams, pageNumber));
+  const set = (key: 'q' | 'class' | 'character' | 'pictures', value: string | boolean) => setParams((currentParams) => withFilter(currentParams, key, value), { replace: true });
   const [text, type] = useFieldText(typed.q, (value) => set('q', value));
 
   // Left and Right turn the page, unless a field has the keyboard.
-  const turn = useRef({ shown, pages, go });
-  turn.current = { shown, pages, go };
+  const turn = useRef({ shown, pages, go: goToPage });
+  turn.current = { shown, pages, go: goToPage };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || typingIn(e.target)) return;
@@ -136,7 +139,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
     : data.total === 0
       ? 'Nothing matches.'
       : `Page ${shown.toLocaleString('en')} of ${data.pages.toLocaleString('en')} · ${narrowed ? `${data.total.toLocaleString('en')} of ${info.count.toLocaleString('en')}` : info.count.toLocaleString('en')} ${noun}`;
-  const to = (n: number) => ({ search: pageSearch(params, n) });
+  const to = (pageNumber: number) => ({ search: pageSearch(params, pageNumber) });
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
@@ -159,7 +162,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
             type="search"
             value={text}
             onChange={(e) => type(e.target.value)}
-            maxLength={64}
+            maxLength={QUERY_MAX_LENGTH}
             placeholder={info.entries === 'none' ? 'A name (chair, barrier…) or a key (0x…)' : 'Name, class or hash (0x…)'}
             aria-label={`Search ${noun}`}
             className="pl-9"
@@ -167,19 +170,19 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
         </div>
         {(info.classes.length > 1 || info.characters.length > 0 || (info.images > 0 && info.rows === 'cards')) && (
           <div className="flex flex-wrap items-center gap-3">
-            {info.characters.length > 0 && <Select label="Character" value={typed.character} onChange={(v) => set('character', v)} all="Every character" options={info.characters.map((c) => [c.value, characterLabel(c.value)])} />}
+            {info.characters.length > 0 && <Select label="Character" value={typed.character} onChange={(value) => set('character', value)} all="Every character" options={info.characters.map((character) => [character.value, characterLabel(character.value)])} />}
             {info.classes.length > 1 && (
               <Select
                 label="Class"
                 value={typed.class}
-                onChange={(v) => set('class', v)}
+                onChange={(value) => set('class', value)}
                 all="Every class"
-                options={[...info.classes].sort((a, b) => prettyClass(a.value).localeCompare(prettyClass(b.value))).map((c) => [c.value, prettyClass(c.value)])}
+                options={[...info.classes].sort((a, b) => prettyClass(a.value).localeCompare(prettyClass(b.value))).map((classOption) => [classOption.value, prettyClass(classOption.value)])}
               />
             )}
             {info.images > 0 && info.rows === 'cards' && (
               <label className="flex shrink-0 cursor-pointer items-center gap-2 text-secondary text-fg-2">
-                <Switch checked={typed.pictures} onCheckedChange={(v) => set('pictures', v)} label="With a picture only" />
+                <Switch checked={typed.pictures} onCheckedChange={(value) => set('pictures', value)} label="With a picture only" />
                 Pictures
               </label>
             )}
@@ -191,7 +194,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
         <p className="text-caption text-fg-4" aria-live="polite" aria-atomic="true">
           {status}
         </p>
-        <Pagination page={shown} pages={pages} to={to} onGo={go} />
+        <Pagination page={shown} pages={pages} to={to} onGo={goToPage} />
       </div>
       {result.isPending ? (
         <PageSkeleton />
@@ -200,11 +203,11 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
       ) : data.items.length === 0 ? (
         <p className="py-10 text-center text-body text-fg-3">{data.total === 0 ? 'Nothing matches.' : 'No entries on this page.'}</p>
       ) : (
-        <div className={cn('transition-opacity duration-150', result.isPlaceholderData && 'opacity-60')} aria-busy={result.isFetching || undefined}>
+        <div className={classNames('transition-opacity duration-150', result.isPlaceholderData && 'opacity-60')} aria-busy={result.isFetching || undefined}>
           {info.rows === 'names' ? <NameRows info={info} items={data.items} /> : <Cards info={info} items={data.items as CatalogRow[]} />}
         </div>
       )}
-      {data && data.pages > 1 && <Pagination page={shown} pages={pages} to={to} onGo={go} label="Pagination, at the end of the list" className="mt-6" />}
+      {data && data.pages > 1 && <Pagination page={shown} pages={pages} to={to} onGo={goToPage} label="Pagination, at the end of the list" className="mt-6" />}
       <Credits />
     </div>
   );
@@ -219,8 +222,8 @@ function Select({ label, value, onChange, all, options }: { label: string; value
       className="h-9 min-w-0 flex-1 cursor-pointer rounded-md border border-line bg-fill-1 px-2.5 text-body text-fg hover:border-line-2 sm:w-[200px] sm:flex-none pointer-coarse:h-11"
     >
       <option value="">{all}</option>
-      {options.map(([v, text]) => (
-        <option key={v} value={v}>
+      {options.map(([optionValue, text]) => (
+        <option key={optionValue} value={optionValue}>
           {text}
         </option>
       ))}

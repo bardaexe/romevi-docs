@@ -154,14 +154,14 @@ describe('the pagination control', () => {
   afterEach(cleanup);
 
   it('is a named list of links with the current page marked and dead ends out of the tab order', () => {
-    const go = vi.fn();
+    const goToPage = vi.fn();
     render(
       <MemoryRouter>
-        <Pagination page={1} pages={46} to={(n) => `?page=${n}`} onGo={go} />
+        <Pagination page={1} pages={46} to={(pageNumber) => `?page=${pageNumber}`} onGo={goToPage} />
       </MemoryRouter>,
     );
-    const nav = screen.getByRole('navigation', { name: 'Pagination' });
-    expect(nav.querySelector('[aria-current="page"]')!.textContent).toBe('1');
+    const navigation = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(navigation.querySelector('[aria-current="page"]')!.textContent).toBe('1');
     expect(screen.getByLabelText('Page 46').getAttribute('href')).toBe('/?page=46');
     expect(screen.getByLabelText('Next page').getAttribute('href')).toBe('/?page=2');
     for (const dead of [screen.getByLabelText('Previous page'), screen.getByLabelText('First page')]) {
@@ -173,17 +173,17 @@ describe('the pagination control', () => {
     const field = screen.getByLabelText('Go to page');
     fireEvent.change(field, { target: { value: '1200' } });
     fireEvent.submit(field.closest('form')!);
-    expect(go).toHaveBeenCalledWith(46);
+    expect(goToPage).toHaveBeenCalledWith(46);
     fireEvent.change(field, { target: { value: '7' } });
     fireEvent.submit(field.closest('form')!);
-    expect(go).toHaveBeenLastCalledWith(7);
+    expect(goToPage).toHaveBeenLastCalledWith(7);
   });
 
   it('has no field for a few pages, and nothing for one', () => {
     const { container } = render(
       <MemoryRouter>
-        <Pagination page={2} pages={3} to={(n) => `?page=${n}`} onGo={() => {}} />
-        <Pagination page={1} pages={1} to={(n) => `?page=${n}`} onGo={() => {}} label="Single" />
+        <Pagination page={2} pages={3} to={(pageNumber) => `?page=${pageNumber}`} onGo={() => {}} />
+        <Pagination page={1} pages={1} to={(pageNumber) => `?page=${pageNumber}`} onGo={() => {}} label="Single" />
       </MemoryRouter>,
     );
     expect(screen.queryByLabelText('Go to page')).toBeNull();
@@ -195,8 +195,8 @@ describe('the pagination control', () => {
 
 const rows = (page: number, size = 60, total = 2714) =>
   Array.from({ length: Math.max(0, Math.min(size, total - (page - 1) * size)) }, (_, i) => {
-    const n = (page - 1) * size + i;
-    return { name: `ped_${String(n).padStart(4, '0')}`, hash: `0x${n.toString(16).padStart(16, '0')}`, class: 'Gang members' };
+    const itemNumber = (page - 1) * size + i;
+    return { name: `ped_${String(itemNumber).padStart(4, '0')}`, hash: `0x${itemNumber.toString(16).padStart(16, '0')}`, class: 'Gang members' };
   });
 
 let requests: string[] = [];
@@ -223,9 +223,9 @@ function respond(url: string): Response {
   if (lookup) return json({ [joaat('prop_chair')]: 'prop_chair' });
   if (url.startsWith('/api/v1/catalog/peds?')) {
     const params = new URLSearchParams(url.split('?')[1]);
-    const n = Number(params.get('page'));
+    const pageNumber = Number(params.get('page'));
     const total = 150;
-    return json({ kind: 'peds', total, page: n, pages: Math.ceil(total / 60), size: 60, items: rows(n, 60, total) });
+    return json({ kind: 'peds', total, page: pageNumber, pages: Math.ceil(total / 60), size: 60, items: rows(pageNumber, 60, total) });
   }
   return new Response('{}', { status: 404 });
 }
@@ -259,7 +259,7 @@ function renderList(at: string) {
 const where = () => screen.getByTestId('where').textContent;
 const pagesAsked = () =>
   requests
-    .map((u) => /\/p\/(\d+)\.json$/.exec(u)?.[1])
+    .map((url) => /\/p\/(\d+)\.json$/.exec(url)?.[1])
     .filter(Boolean)
     .map(Number)
     .sort((a, b) => a - b);
@@ -272,7 +272,7 @@ describe('the search field', () => {
     act(() => result.current[1]('fr'));
     act(() => result.current[1]('fro'));
     expect(result.current[0]).toBe('fro');
-    expect(write.mock.calls.map((c) => c[0])).toEqual(['f', 'fr', 'fro']);
+    expect(write.mock.calls.map((call) => call[0])).toEqual(['f', 'fr', 'fro']);
     // The address follows a key behind, then catches up: the field keeps what was typed.
     rerender({ address: 'f' });
     expect(result.current[0]).toBe('fro');
@@ -307,7 +307,7 @@ describe('a catalog list', () => {
     expect(await screen.findByText('ped_0060')).toBeTruthy();
     expect(screen.getByText('Page 2 of 46 · 2,714 peds')).toBeTruthy();
     await waitFor(() => expect(pagesAsked()).toEqual([1, 2, 3, 4, 5, 46]));
-    expect(requests.some((u) => u.startsWith('/api/'))).toBe(false);
+    expect(requests.some((url) => url.startsWith('/api/'))).toBe(false);
     expect(screen.getAllByRole('navigation', { name: /^Pagination/ }).length).toBe(2);
   });
 
@@ -338,7 +338,7 @@ describe('a catalog list', () => {
     expect(where()).toBe('?q=a');
     await waitFor(() => expect(requests).toContain('/api/v1/catalog/peds?q=a&page=1&size=60'));
     expect(await screen.findByText('Page 1 of 3 · 150 of 2,714 peds')).toBeTruthy();
-    await waitFor(() => expect(requests.filter((u) => u.startsWith('/api/')).sort()).toEqual(['/api/v1/catalog/peds?q=a&page=1&size=60', '/api/v1/catalog/peds?q=a&page=2&size=60', '/api/v1/catalog/peds?q=a&page=3&size=60']));
+    await waitFor(() => expect(requests.filter((url) => url.startsWith('/api/')).sort()).toEqual(['/api/v1/catalog/peds?q=a&page=1&size=60', '/api/v1/catalog/peds?q=a&page=2&size=60', '/api/v1/catalog/peds?q=a&page=3&size=60']));
     // A filter is a search too, and drops the page.
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     await waitFor(() => expect(where()).toBe('?q=a&page=2'));
@@ -357,7 +357,7 @@ describe('a catalog list', () => {
     });
     expect(await screen.findByText('prop_chair', undefined, { timeout: 5000 })).toBeTruthy();
     expect(requests).toContain(`/docs-data/catalog-objects.0123456789/j/${key.slice(2, 4).toLowerCase()}.json`);
-    expect(requests.some((u) => u.startsWith('/api/'))).toBe(false);
+    expect(requests.some((url) => url.startsWith('/api/'))).toBe(false);
   });
 
   it('lists clothing as rows linked to their pages, the unnamed by their label, and asks the API for a hash', async () => {
@@ -376,7 +376,7 @@ describe('a catalog list', () => {
       fireEvent.change(screen.getByLabelText('Search clothing'), { target: { value: '0x05A365A9' } });
     });
     await waitFor(() => expect(requests).toContain('/api/v1/catalog/clothing?q=0x05A365A9&page=1&size=100'));
-    expect(requests.some((u) => /\/[kj]\/\w\w\.json$/.test(u))).toBe(false);
+    expect(requests.some((url) => /\/[kj]\/\w\w\.json$/.test(url))).toBe(false);
   });
 });
 

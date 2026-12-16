@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit } from '@shared/types';
 import { findOutfits, OUTFITS_PAGE, outfitLabel, pageOf, Wardrobe, WornBy } from './wardrobe';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const outfit = (n: number): WardrobeOutfit => [`0x0000AA${pad(n)}`, n === 24 ? null : `outfit_${pad(n)}`, n % 2 ? 1 : 0, n % 2 ? 0.973 : null, n === 3 ? 'jacketbomber · bootstactical' : 'tshirtpolo · pantscargo', n === 22 ? [0, 2] : [0, 1]];
+const pad = (value: number) => String(value).padStart(2, '0');
+const outfit = (outfitNumber: number): WardrobeOutfit => [`0x0000AA${pad(outfitNumber)}`, outfitNumber === 24 ? null : `outfit_${pad(outfitNumber)}`, outfitNumber % 2 ? 1 : 0, outfitNumber % 2 ? 0.973 : null, outfitNumber === 3 ? 'jacketbomber · bootstactical' : 'tshirtpolo · pantscargo', outfitNumber === 22 ? [0, 2] : [0, 1]];
 const wardrobe: CatalogWardrobe = {
   items: 177,
   outfits: Array.from({ length: 25 }, (_, i) => outfit(i)),
@@ -42,7 +42,7 @@ afterEach(cleanup);
 
 describe('finding outfits', () => {
   it('by name, hash, description or a piece they hold, in any case', () => {
-    const at = (q: string) => findOutfits(wardrobe, q).map(({ at }) => at);
+    const at = (query: string) => findOutfits(wardrobe, query).map(({ at }) => at);
     expect(at('')).toHaveLength(25);
     expect(at('OUTFIT_03')).toEqual([3]);
     expect(at('0x0000aa24')).toEqual([24]);
@@ -92,8 +92,8 @@ describe('a ped’s wardrobe', () => {
     show('/catalog/peds/g_m_y_guard_00?q=0x0ee1c578&outfit=outfit_22', <Wardrobe wardrobe={wardrobe} />);
     expect(screen.getByText('1 of 25 outfits')).toBeTruthy();
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('0x0ee1c578');
-    const marked = screen.getAllByRole('row').filter((r) => r.getAttribute('aria-current'));
-    expect(marked.map((r) => r.textContent)).toEqual([expect.stringContaining('0x0EE1C578')]);
+    const marked = screen.getAllByRole('row').filter((row) => row.getAttribute('aria-current'));
+    expect(marked.map((row) => row.textContent)).toEqual([expect.stringContaining('0x0EE1C578')]);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
     expect(screen.getByTestId('where').textContent).toBe('?outfit=outfit_22');
   });

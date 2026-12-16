@@ -9,20 +9,20 @@ import { code, type ReferenceHtml } from '../types-html.ts';
 import { baseEntry, takesEffect } from './base.ts';
 
 export function commandEntries(html: ReferenceHtml, ids: Set<string>, commands: Json[]): RefEntry[] {
-  return commands.map((c) => {
-    const r = baseEntry(html, c, 'command');
-    r.sides = c.contexts;
-    r.status = c.status;
-    r.group = c.group ?? 'Other';
-    r.signature = c.usage;
-    r.params = c.params.map(html.param);
-    r.fields = c.options.map((o: Json) => ({ name: o.name, type: escapeHtml(o.value ?? ''), doc: html.md(o.doc, true) }));
-    if (c.aliases.length) r.facts.push(['Also', c.aliases.map((a: string) => code(a)).join(', ')]);
-    if (c.ace) r.facts.push(['Permission', ids.has(`ref:ace/${c.ace}`) ? html.refLink(`ref:ace/${c.ace}`) : code(c.ace)]);
-    if (c.default) r.facts.push(['Default', code(c.default)]);
-    r.facts.push(takesEffect(c.live));
-    if (c.console) r.facts.push(['Change it live with', code(c.console)]);
-    if (c.example) r.examples.push({ title: 'In server.cfg', html: codeBlock(c.example, 'cfg') });
-    return r;
+  return commands.map((command) => {
+    const entry = baseEntry(html, command, 'command');
+    entry.sides = command.contexts;
+    entry.status = command.status;
+    entry.group = command.group ?? 'Other';
+    entry.signature = command.usage;
+    entry.params = command.params.map(html.param);
+    entry.fields = command.options.map((option: Json) => ({ name: option.name, type: escapeHtml(option.value ?? ''), doc: html.md(option.doc, true) }));
+    if (command.aliases.length) entry.facts.push(['Also', command.aliases.map((alias: string) => code(alias)).join(', ')]);
+    if (command.ace) entry.facts.push(['Permission', ids.has(`ref:ace/${command.ace}`) ? html.refLink(`ref:ace/${command.ace}`) : code(command.ace)]);
+    if (command.default) entry.facts.push(['Default', code(command.default)]);
+    entry.facts.push(takesEffect(command.live));
+    if (command.console) entry.facts.push(['Change it live with', code(command.console)]);
+    if (command.example) entry.examples.push({ title: 'In server.cfg', html: codeBlock(command.example, 'cfg') });
+    return entry;
   });
 }

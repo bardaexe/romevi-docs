@@ -8,20 +8,20 @@ import { manifest } from './files';
 /** Every guide, in sidebar order (the home page first, the site's own last). */
 export const allGuides: GuideRef[] = [
   manifest.home,
-  ...manifest.audiences.flatMap((a) => a.sections.flatMap((s) => s.pages)),
+  ...manifest.audiences.flatMap((audience) => audience.sections.flatMap((section) => section.pages)),
   ...manifest.extra,
 ];
 
 export function guideByPath(path: string): GuideRef | undefined {
   const clean = path.replace(/^\/+|\/+$/g, '');
-  return allGuides.find((g) => g.path === clean);
+  return allGuides.find((guide) => guide.path === clean);
 }
 
 /** The guides before and after one, within its audience. */
-export function neighbours(guide: GuideRef): { prev?: GuideRef; next?: GuideRef } {
-  const audience = manifest.audiences.find((a) => a.sections.some((s) => s.pages.some((p) => p.url === guide.url)));
-  const list = audience ? audience.sections.flatMap((s) => s.pages) : [];
-  const at = list.findIndex((p) => p.url === guide.url);
+export function neighbours(guide: GuideRef): { previous?: GuideRef; next?: GuideRef } {
+  const audience = manifest.audiences.find((candidate) => candidate.sections.some((section) => section.pages.some((page) => page.url === guide.url)));
+  const list = audience ? audience.sections.flatMap((section) => section.pages) : [];
+  const at = list.findIndex((page) => page.url === guide.url);
   if (at < 0) return {};
-  return { prev: list[at - 1], next: list[at + 1] };
+  return { previous: list[at - 1], next: list[at + 1] };
 }

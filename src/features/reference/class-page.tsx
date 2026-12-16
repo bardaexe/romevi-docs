@@ -17,8 +17,8 @@ function useHashScroll(ready: boolean) {
   const { hash } = useLocation();
   useEffect(() => {
     if (!ready || !hash) return;
-    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    const element = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (element) requestAnimationFrame(() => element.scrollIntoView({ block: 'start' }));
   }, [ready, hash]);
 }
 
@@ -31,5 +31,5 @@ export function ClassPageRoute() {
   if (!info) return <DocsNotFound what="class" />;
   if (isPending) return <PageSkeleton />;
   if (error || !data) return <LoadFailed error={error} />;
-  return <ClassView cls={data} />;
+  return <ClassView classPage={data} />;
 }

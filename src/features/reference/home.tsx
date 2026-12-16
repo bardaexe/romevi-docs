@@ -32,14 +32,14 @@ export function ReferenceHome() {
           <div key={kind} className="mb-4">
             <div className="mb-2 text-[11px] leading-[16px] font-semibold tracking-[0.12em] text-fg-4 uppercase">{CLASS_KIND[kind]?.many ?? kind}</div>
             <div className="flex flex-wrap gap-2">
-              {list.map((c) => (
+              {list.map((classInfo) => (
                 <Link
-                  key={c.name}
-                  to={`/reference/class/${c.name}`}
-                  title={strip(c.summary)}
+                  key={classInfo.name}
+                  to={`/reference/class/${classInfo.name}`}
+                  title={strip(classInfo.summary)}
                   className="rounded-md border border-line px-2.5 py-1 font-mono text-[13px] text-fg transition-colors hover:border-line-2 hover:bg-fill-1 hover:text-accent-fg"
                 >
-                  {c.name}
+                  {classInfo.name}
                 </Link>
               ))}
             </div>
@@ -48,14 +48,14 @@ export function ReferenceHome() {
       </section>
       <div className="grid gap-3 sm:grid-cols-2">
         {manifest.referenceKinds
-          .filter((k) => k.kind !== 'class')
-          .map((k) => (
-            <Link key={k.kind} to={`/reference/${k.kind}`} className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
+          .filter((kindInfo) => kindInfo.kind !== 'class')
+          .map((kindInfo) => (
+            <Link key={kindInfo.kind} to={`/reference/${kindInfo.kind}`} className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{k.title}</span>
-                <span className="text-caption text-fg-4 tabular-nums">{k.count}</span>
+                <span className="font-display text-lead font-semibold text-fg group-hover:text-accent-fg">{kindInfo.title}</span>
+                <span className="text-caption text-fg-4 tabular-nums">{kindInfo.count}</span>
               </div>
-              <Prose inline html={k.description} className="mt-1 block text-secondary text-fg-3" />
+              <Prose inline html={kindInfo.description} className="mt-1 block text-secondary text-fg-3" />
             </Link>
           ))}
         <Link to="/natives" className="group rounded-lg border border-line p-4 transition-colors hover:border-line-2 hover:bg-fill-1">

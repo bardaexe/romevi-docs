@@ -8,6 +8,7 @@ import type { Files } from '../files.ts';
 import { renderGuide } from '../markdown.ts';
 import { type AnchorLink, checkAnchors, checkShown } from './checks.ts';
 import type { Context } from './context.ts';
+import { GUIDE_EXCERPT_LENGTH, SECTION_EXCERPT_LENGTH } from './text.ts';
 
 interface FrontMatter {
   title: string;
@@ -47,13 +48,13 @@ export function guidePath(file: string) {
   return file.replace(/\.md$/, '').replace(/(^|\/)index$/, '');
 }
 
-function listMarkdown(files: Files, dir: string, prefix = ''): string[] {
-  const out: string[] = [];
-  for (const entry of files.list(dir)) {
-    if (entry.isDirectory()) out.push(...listMarkdown(files, join(dir, entry.name), `${prefix}${entry.name}/`));
-    else if (entry.name.endsWith('.md')) out.push(`${prefix}${entry.name}`);
+function listMarkdown(files: Files, directory: string, prefix = ''): string[] {
+  const paths: string[] = [];
+  for (const entry of files.list(directory)) {
+    if (entry.isDirectory()) paths.push(...listMarkdown(files, join(directory, entry.name), `${prefix}${entry.name}/`));
+    else if (entry.name.endsWith('.md')) paths.push(`${prefix}${entry.name}`);
   }
-  return out.sort();
+  return paths.sort();
 }
 
 /** A guide as read: where it goes on the site, its Markdown, its file. */
@@ -61,14 +62,14 @@ export interface LoadedGuide {
   ref: GuideRef;
   body: string;
   file: string;
-  dir: string;
+  directory: string;
 }
 
 /** Guides by file (the site's own as `own/<file>`): romevi-server's first, then the site's own. */
 export type Guides = Map<string, LoadedGuide>;
 
-function loadGuide(ctx: Context, files: Files, guides: Guides, dir: string, file: string, own: boolean) {
-  const { meta, body } = frontMatter(files.read(join(dir, file)).replace(/\r\n/g, '\n'));
+function loadGuide(context: Context, files: Files, guides: Guides, directory: string, file: string, own: boolean) {
+  const { meta, body } = frontMatter(files.read(join(directory, file)).replace(/\r\n/g, '\n'));
   const path = guidePath(file);
   const key = own ? `own/${file}` : file;
   const ref: GuideRef = {
@@ -80,35 +81,35 @@ function loadGuide(ctx: Context, files: Files, guides: Guides, dir: string, file
     section: meta.section,
     file: `guide/${path || 'index'}.json`,
   };
-  if (!meta.title) ctx.warn(`${file}: no title in its front matter`);
-  guides.set(key, { ref, body, file, dir });
+  if (!meta.title) context.warn(`${file}: no title in its front matter`);
+  guides.set(key, { ref, body, file, directory });
 }
 
-export function loadGuides(ctx: Context, files: Files, siteDir: string, pagesDir: string): Guides {
+export function loadGuides(context: Context, files: Files, siteDir: string, pagesDir: string): Guides {
   const guides: Guides = new Map();
-  for (const file of listMarkdown(files, siteDir)) loadGuide(ctx, files, guides, siteDir, file, false);
-  for (const file of listMarkdown(files, pagesDir)) loadGuide(ctx, files, guides, pagesDir, file, true);
+  for (const file of listMarkdown(files, siteDir)) loadGuide(context, files, guides, siteDir, file, false);
+  for (const file of listMarkdown(files, pagesDir)) loadGuide(context, files, guides, pagesDir, file, true);
   return guides;
 }
 
 /** Each guide's data file, address and search documents (the guide, then one per part); then the links to headings. */
-export function writeGuides(ctx: Context, guides: Guides) {
+export function writeGuides(context: Context, guides: Guides) {
   const guideUrl = (file: string) => guides.get(file)?.ref.url;
   const anchors = new Map<string, Set<string>>();
   const links: AnchorLink[] = [];
   for (const { ref, body, file } of guides.values()) {
-    const rendered = renderGuide(body, { file, resolveRef: ctx.resolveRef, guideUrl, warn: ctx.warn });
+    const rendered = renderGuide(body, { file, resolveRef: context.resolveRef, guideUrl, warn: context.warn });
     const data: GuideData = { html: rendered.html, headings: rendered.headings };
-    ctx.put(ref.file, data);
-    checkShown(ctx, file, rendered.html);
+    context.put(ref.file, data);
+    checkShown(context, file, rendered.html);
     anchors.set(ref.url, rendered.ids);
-    for (const m of rendered.html.matchAll(/href="(\/[^"#]*)#([^"]+)"/g)) links.push({ from: file, url: `${m[1]}#${m[2]}` });
-    if (ref.url !== '/') ctx.urls.push(ref.url);
+    for (const match of rendered.html.matchAll(/href="(\/[^"#]*)#([^"]+)"/g)) links.push({ from: file, url: `${match[1]}#${match[2]}` });
+    if (ref.url !== '/') context.urls.push(ref.url);
     const [intro, ...parts] = rendered.parts[0]?.heading ? [{ text: '' }, ...rendered.parts] : rendered.parts;
-    ctx.search.push({ t: ref.title, u: ref.url, k: 'guide', s: ref.description, x: (intro?.text ?? '').slice(0, 600), a: ref.audience });
+    context.search.push({ t: ref.title, u: ref.url, k: 'guide', s: ref.description, x: (intro?.text ?? '').slice(0, GUIDE_EXCERPT_LENGTH), a: ref.audience });
     for (const part of parts as { id: string; heading: string; text: string }[]) {
-      ctx.search.push({ t: part.heading, u: `${ref.url}#${part.id}`, k: 'section', s: ref.title, x: part.text.slice(0, 1200), a: ref.audience });
+      context.search.push({ t: part.heading, u: `${ref.url}#${part.id}`, k: 'section', s: ref.title, x: part.text.slice(0, SECTION_EXCERPT_LENGTH), a: ref.audience });
     }
   }
-  checkAnchors(ctx, anchors, links);
+  checkAnchors(context, anchors, links);
 }

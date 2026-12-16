@@ -17,6 +17,11 @@ export class ApiError extends Error {
   }
 }
 
+/** A 4xx answer: the request is wrong, and asking again gives the same answer. */
+export function isClientError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500;
+}
+
 const ORIGIN = (import.meta.env.VITE_API_ORIGIN as string | undefined) || 'https://api.romevi.net';
 const BASE = `${ORIGIN.replace(/\/$/, '')}/api/v1`;
 
@@ -38,8 +43,8 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
     response = await fetch(BASE + path, { headers: { accept: 'application/json' }, credentials: 'omit', signal });
-  } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(0, 'offline', 'Could not reach the search. Check your connection.');
   }
   if (!response.ok) throw await failure(response);

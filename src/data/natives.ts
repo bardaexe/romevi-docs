@@ -8,6 +8,9 @@ import type { NativesIndex } from '@shared/types';
 import { NATIVE_DOCUMENTED, NATIVE_EXAMPLES, NATIVE_REFUSED } from '@shared/types';
 import { fetchDocFile } from './files';
 
+/** Hex digits in a 64-bit native hash. */
+const NATIVE_HASH_DIGITS = 16;
+
 /* The natives' index, unpacked once. */
 
 export interface NativeRow {
@@ -33,11 +36,11 @@ export interface Natives {
 }
 
 export function unpackNatives(index: NativesIndex): Natives {
-  const rows = index.rows.map(([name, domain, hash, conf, flags, aliases]): NativeRow => ({
+  const rows = index.rows.map(([name, domain, hash, confidence, flags, aliases]): NativeRow => ({
     name,
     domain: index.domains[domain]!,
     hash: `0x${hash}`,
-    confidence: index.confidences[conf]!,
+    confidence: index.confidences[confidence]!,
     documented: (flags & NATIVE_DOCUMENTED) !== 0,
     refused: (flags & NATIVE_REFUSED) !== 0,
     examples: (flags & NATIVE_EXAMPLES) !== 0,
@@ -45,11 +48,11 @@ export function unpackNatives(index: NativesIndex): Natives {
     key: `${name} ${aliases}`.toLowerCase(),
   }));
   const counts = new Map<string, number>();
-  for (const r of rows) counts.set(r.domain, (counts.get(r.domain) ?? 0) + 1);
+  for (const row of rows) counts.set(row.domain, (counts.get(row.domain) ?? 0) + 1);
   return {
     rows,
-    byName: new Map(rows.flatMap((r) => [[r.name.toUpperCase(), r] as const, ...r.aliases.split(' ').filter(Boolean).map((a) => [a.toUpperCase(), r] as const)])),
-    byHash: new Map(rows.map((r) => [r.hash.toUpperCase(), r])),
+    byName: new Map(rows.flatMap((row) => [[row.name.toUpperCase(), row] as const, ...row.aliases.split(' ').filter(Boolean).map((alias) => [alias.toUpperCase(), row] as const)])),
+    byHash: new Map(rows.map((row) => [row.hash.toUpperCase(), row])),
     domains: [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
@@ -72,9 +75,9 @@ export function useNatives() {
  * finds it too: `Native.Entity.GET_ENTITY_HEALTH`, `player.Native.Await.Entity.GET_ENTITY_HEALTH`.
  */
 export function findNative(natives: Natives, query: string): NativeRow | undefined {
-  const q = nativeName(query).toUpperCase();
-  if (/^0X[0-9A-F]{1,16}$/.test(q)) return natives.byHash.get(`0x${q.slice(2).padStart(16, '0')}`);
-  return natives.byName.get(q);
+  const upperQuery = nativeName(query).toUpperCase();
+  if (/^0X[0-9A-F]{1,16}$/.test(upperQuery)) return natives.byHash.get(`0x${upperQuery.slice('0X'.length).padStart(NATIVE_HASH_DIGITS, '0')}`);
+  return natives.byName.get(upperQuery);
 }
 
 /** How sure the native's name is, as a tone and a word. */

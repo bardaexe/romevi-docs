@@ -11,18 +11,18 @@ import { baseEntry, takesEffect } from './base.ts';
 const SETTING_GROUPS: Record<string, string> = { active: 'Settings', ignored: 'Ignored', refused: 'No longer settings' };
 
 export function settingEntries(html: ReferenceHtml, settings: Json[]): RefEntry[] {
-  return settings.map((s) => {
-    const r = baseEntry(html, s, 'setting');
-    r.status = s.status;
-    r.group = SETTING_GROUPS[s.status] ?? s.status;
-    r.signature = `set ${s.name} <${s.type}>`;
-    r.facts.push(['Takes', html.md(s.takes, true)]);
-    if (s.range) r.facts.push(['Range', `${s.range.min} to ${s.range.max}${s.range.unit ? ` ${s.range.unit}` : ''}`]);
-    if (s.default) r.facts.push(['Default', code(s.default)]);
-    r.facts.push(takesEffect(s.live));
-    if (s.console) r.facts.push(['Change it live with', code(s.console)]);
-    if (s.convar) r.facts.push(['Scripts', `Resources read it with ${html.refLink('ref:function/Server.GetSetting')} too`]);
-    if (s.example) r.examples.push({ title: 'In server.cfg', html: codeBlock(s.example, 'cfg') });
-    return r;
+  return settings.map((setting) => {
+    const entry = baseEntry(html, setting, 'setting');
+    entry.status = setting.status;
+    entry.group = SETTING_GROUPS[setting.status] ?? setting.status;
+    entry.signature = `set ${setting.name} <${setting.type}>`;
+    entry.facts.push(['Takes', html.md(setting.takes, true)]);
+    if (setting.range) entry.facts.push(['Range', `${setting.range.min} to ${setting.range.max}${setting.range.unit ? ` ${setting.range.unit}` : ''}`]);
+    if (setting.default) entry.facts.push(['Default', code(setting.default)]);
+    entry.facts.push(takesEffect(setting.live));
+    if (setting.console) entry.facts.push(['Change it live with', code(setting.console)]);
+    if (setting.convar) entry.facts.push(['Scripts', `Resources read it with ${html.refLink('ref:function/Server.GetSetting')} too`]);
+    if (setting.example) entry.examples.push({ title: 'In server.cfg', html: codeBlock(setting.example, 'cfg') });
+    return entry;
   });
 }

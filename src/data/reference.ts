@@ -8,7 +8,7 @@ import { fetchDocFile, manifest } from './files';
 
 /** A class or group by name, as the manifest lists them. */
 export function classByName(name: string): ClassInfo | undefined {
-  return manifest.classes.find((c) => c.name === name);
+  return manifest.classes.find((classInfo) => classInfo.name === name);
 }
 
 export interface Reference {
@@ -20,7 +20,7 @@ let referencePromise: Promise<Reference> | undefined;
 export function loadReference(): Promise<Reference> {
   referencePromise ??= fetchDocFile<RefEntry[]>('reference.json').then((entries) => ({
     entries,
-    byId: new Map(entries.map((e) => [e.id, e])),
+    byId: new Map(entries.map((entry) => [entry.id, entry])),
   }));
   return referencePromise;
 }

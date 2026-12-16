@@ -6,12 +6,12 @@ import { useEffect } from 'react';
 const SITE = 'https://docs.romevi.net';
 
 function tag(selector: string, create: () => HTMLElement) {
-  let el = document.head.querySelector<HTMLElement>(selector);
-  if (!el) {
-    el = create();
-    document.head.appendChild(el);
+  let element = document.head.querySelector<HTMLElement>(selector);
+  if (!element) {
+    element = create();
+    document.head.appendChild(element);
   }
-  return el;
+  return element;
 }
 
 /** The page's title, description and canonical address, for search engines and link previews. */
@@ -27,17 +27,17 @@ export function useDocMeta(title: string, description: string, path: string) {
       ['og:description', description],
       ['og:url', SITE + path],
     ] as const) {
-      const og = tag(`meta[property="${property}"]`, () => {
-        const m = document.createElement('meta');
-        m.setAttribute('property', property);
-        return m;
+      const openGraphTag = tag(`meta[property="${property}"]`, () => {
+        const metaTag = document.createElement('meta');
+        metaTag.setAttribute('property', property);
+        return metaTag;
       });
-      og.setAttribute('content', value);
+      openGraphTag.setAttribute('content', value);
     }
   }, [title, description, path]);
 }
 
 /** Leaving the docs' frame: the tags it set go with it. */
 export function clearDocMeta() {
-  for (const el of document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"]')) el.remove();
+  for (const element of document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"]')) element.remove();
 }

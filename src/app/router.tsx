@@ -33,7 +33,7 @@ function OutOfDocs() {
   return <Navigate replace to={`${path}${search}${hash}`} />;
 }
 
-const guide: Load = () => import('@/features/guides/guide-page').then((m) => ({ Component: m.GuidePage }));
+const guide: Load = () => import('@/features/guides/guide-page').then((routeModule) => ({ Component: routeModule.GuidePage }));
 
 /** The site's routes: exported for the tests. */
 export const routes: RouteObject[] = [
@@ -41,18 +41,18 @@ export const routes: RouteObject[] = [
   { path: '/docs', element: <OutOfDocs /> },
   {
     path: '/',
-    lazy: () => import('@/layout/docs-layout').then((m) => ({ Component: m.DocsLayout })),
+    lazy: () => import('@/layout/docs-layout').then((routeModule) => ({ Component: routeModule.DocsLayout })),
     children: [
       { index: true, lazy: guide, loader: () => (prefetchGuide(''), null) },
-      page('reference', () => import('@/features/reference/home').then((m) => ({ Component: m.ReferenceHome }))),
-      page('reference/:kind', () => import('@/features/reference/kind-page').then((m) => ({ Component: m.ReferenceKind })), ({ params }) => params.kind !== 'class' && prefetchReference()),
-      page('reference/class/:name', () => import('@/features/reference/class-page').then((m) => ({ Component: m.ClassPageRoute })), ({ params }) => prefetchClass(params.name ?? '')),
-      page('reference/:kind/:name', () => import('@/features/reference/entry-view').then((m) => ({ Component: m.ReferenceEntry })), () => prefetchReference()),
-      page('natives', () => import('@/features/natives/list').then((m) => ({ Component: m.NativesPage })), () => prefetchNatives()),
-      page('natives/:name', () => import('@/features/natives/page').then((m) => ({ Component: m.NativePage })), ({ params }) => prefetchNative(params.name ?? '')),
-      page('catalog', () => import('@/features/catalog/home').then((m) => ({ Component: m.CatalogHome }))),
-      page('catalog/:kind', () => import('@/features/catalog/kind-page').then((m) => ({ Component: m.CatalogKindPage }))),
-      page('catalog/:kind/:name', () => import('@/features/catalog/entry-page').then((m) => ({ Component: m.CatalogEntryPage }))),
+      page('reference', () => import('@/features/reference/home').then((routeModule) => ({ Component: routeModule.ReferenceHome }))),
+      page('reference/:kind', () => import('@/features/reference/kind-page').then((routeModule) => ({ Component: routeModule.ReferenceKind })), ({ params }) => params.kind !== 'class' && prefetchReference()),
+      page('reference/class/:name', () => import('@/features/reference/class-page').then((routeModule) => ({ Component: routeModule.ClassPageRoute })), ({ params }) => prefetchClass(params.name ?? '')),
+      page('reference/:kind/:name', () => import('@/features/reference/entry-view').then((routeModule) => ({ Component: routeModule.ReferenceEntry })), () => prefetchReference()),
+      page('natives', () => import('@/features/natives/list').then((routeModule) => ({ Component: routeModule.NativesPage })), () => prefetchNatives()),
+      page('natives/:name', () => import('@/features/natives/page').then((routeModule) => ({ Component: routeModule.NativePage })), ({ params }) => prefetchNative(params.name ?? '')),
+      page('catalog', () => import('@/features/catalog/home').then((routeModule) => ({ Component: routeModule.CatalogHome }))),
+      page('catalog/:kind', () => import('@/features/catalog/kind-page').then((routeModule) => ({ Component: routeModule.CatalogKindPage }))),
+      page('catalog/:kind/:name', () => import('@/features/catalog/entry-page').then((routeModule) => ({ Component: routeModule.CatalogEntryPage }))),
       page('*', guide, ({ params }) => prefetchGuide(params['*'] ?? '')),
     ],
   },

@@ -20,12 +20,12 @@ export function EntryList({ kind }: { kind: string }) {
   useDocMeta(info?.title ?? 'Reference', info ? `ROME VI ${info.title.toLowerCase()}: ${strip(info.description)}` : '', `/reference/${kind}`);
   const groups = useMemo(() => {
     if (!data || !info) return [];
-    const f = filter.trim().toLowerCase();
-    const list = data.entries.filter((e) => e.kind === info.kind && (!f || e.name.toLowerCase().includes(f) || e.summary.toLowerCase().includes(f)));
+    const lowerFilter = filter.trim().toLowerCase();
+    const list = data.entries.filter((entry) => entry.kind === info.kind && (!lowerFilter || entry.name.toLowerCase().includes(lowerFilter) || entry.summary.toLowerCase().includes(lowerFilter)));
     const map = new Map<string, RefEntry[]>();
-    for (const e of list) {
-      if (!map.has(e.group)) map.set(e.group, []);
-      map.get(e.group)!.push(e);
+    for (const entry of list) {
+      if (!map.has(entry.group)) map.set(entry.group, []);
+      map.get(entry.group)!.push(entry);
     }
     for (const entries of map.values()) entries.sort((a, b) => a.name.localeCompare(b.name));
     return [...map];
@@ -48,14 +48,14 @@ export function EntryList({ kind }: { kind: string }) {
           <section key={group} className="mb-8">
             <GroupTitle>{group}</GroupTitle>
             <ul className="divide-y divide-line rounded-lg border border-line">
-              {entries.map((e) => (
-                <li key={e.id}>
-                  <Link to={refUrl(e.id)} className="group flex flex-col gap-0.5 px-4 py-2.5 transition-colors hover:bg-fill-1 sm:flex-row sm:items-baseline sm:gap-4">
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <Link to={refUrl(entry.id)} className="group flex flex-col gap-0.5 px-4 py-2.5 transition-colors hover:bg-fill-1 sm:flex-row sm:items-baseline sm:gap-4">
                     <span className="flex shrink-0 items-center gap-2 sm:w-[240px]">
-                      <code className="truncate font-mono text-[13px] text-fg group-hover:text-accent-fg">{e.name}</code>
-                      {statusBadge(e.status)}
+                      <code className="truncate font-mono text-[13px] text-fg group-hover:text-accent-fg">{entry.name}</code>
+                      {statusBadge(entry.status)}
                     </span>
-                    <Prose inline html={e.summary} className="min-w-0 text-secondary text-fg-3" />
+                    <Prose inline html={entry.summary} className="min-w-0 text-secondary text-fg-3" />
                   </Link>
                 </li>
               ))}

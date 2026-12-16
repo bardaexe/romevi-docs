@@ -6,7 +6,7 @@
  * button, tables that scroll on phones, and links rewritten to the site's addresses
  * (`ref:<kind>/<name>` to the reference, `other.md#part` to the guide).
  */
-import MarkdownIt, { type Env as MdEnv, type Token } from 'markdown-it';
+import MarkdownIt, { type Env as MarkdownItEnv, type Token } from 'markdown-it';
 import hljs from 'highlight.js/lib/core';
 import lua from 'highlight.js/lib/languages/lua';
 import ini from 'highlight.js/lib/languages/ini';
@@ -109,21 +109,21 @@ export function refId(href: string) {
   }
 }
 
-function rewriteHref(raw: string, ctx: LinkContext): { href?: string; external?: boolean } {
+function rewriteHref(raw: string, context: LinkContext): { href?: string; external?: boolean } {
   const href = raw.startsWith('ref:') ? refId(raw) : raw;
   if (href.startsWith('ref:')) {
-    const url = ctx.resolveRef(href);
-    if (!url) ctx.warn(`${ctx.file}: ${href} is not in the reference`);
+    const url = context.resolveRef(href);
+    if (!url) context.warn(`${context.file}: ${href} is not in the reference`);
     return { href: url };
   }
   if (/^[a-z]+:/i.test(href)) return { href, external: !href.startsWith('https://docs.romevi.net') };
   if (href.startsWith('#')) return { href };
   const [path, anchor] = href.split('#');
   if (path!.endsWith('.md')) {
-    const file = resolvePath(ctx.file, path!);
-    const url = ctx.guideUrl(file);
+    const file = resolvePath(context.file, path!);
+    const url = context.guideUrl(file);
     if (!url) {
-      ctx.warn(`${ctx.file}: a link to ${href}, which is not a guide`);
+      context.warn(`${context.file}: a link to ${href}, which is not a guide`);
       return { href: undefined };
     }
     return { href: anchor ? `${url}#${anchor}` : url };
@@ -132,31 +132,31 @@ function rewriteHref(raw: string, ctx: LinkContext): { href?: string; external?:
 }
 
 function inlineText(token: Token) {
-  return (token.children ?? []).map((c) => (c.type === 'text' || c.type === 'code_inline' ? c.content : '')).join('');
+  return (token.children ?? []).map((child) => (child.type === 'text' || child.type === 'code_inline' ? child.content : '')).join('');
 }
 
 function makeRenderer() {
-  const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
-  md.renderer.rules.fence = (tokens, i) => {
+  const markdown = new MarkdownIt({ html: false, linkify: false, typographer: false });
+  markdown.renderer.rules.fence = (tokens, i) => {
     const token = tokens[i]!;
     return codeBlock(token.content, token.info.trim().split(/\s+/)[0] ?? '');
   };
-  md.renderer.rules.code_block = (tokens, i) => codeBlock(tokens[i]!.content, '');
-  md.renderer.rules.table_open = () => '<div class="doc-table"><table>';
-  md.renderer.rules.table_close = () => '</table></div>';
-  md.renderer.rules.link_open = (tokens, i, options, mdEnv, self) => {
-    const env = mdEnv as Env;
+  markdown.renderer.rules.code_block = (tokens, i) => codeBlock(tokens[i]!.content, '');
+  markdown.renderer.rules.table_open = () => '<div class="doc-table"><table>';
+  markdown.renderer.rules.table_close = () => '</table></div>';
+  markdown.renderer.rules.link_open = (tokens, i, options, markdownEnv, self) => {
+    const env = markdownEnv as Env;
     const token = tokens[i]!;
     const href = String(token.attrGet('href') ?? '');
-    if (env.ctx) {
-      const { href: to, external } = rewriteHref(href, env.ctx);
+    if (env.linkContext) {
+      const { href: to, external } = rewriteHref(href, env.linkContext);
       if (!to) {
         // A link to nowhere: kept as text, marked so it can be told apart.
         env.openDead = true;
         return '<span class="doc-dead-link" title="Not in the reference yet">';
       }
       token.attrSet('href', to);
-      if (href.startsWith('ref:')) token.attrSet('data-ref', refId(href).slice(4));
+      if (href.startsWith('ref:')) token.attrSet('data-ref', refId(href).slice('ref:'.length));
       if (external) {
         token.attrSet('target', '_blank');
         token.attrSet('rel', 'noopener noreferrer');
@@ -165,16 +165,16 @@ function makeRenderer() {
     return self.renderToken(tokens, i, options);
   };
   // Links never nest: a dead link's close is the next close.
-  md.renderer.rules.link_close = (tokens, i, options, mdEnv, self) => {
-    const env = mdEnv as Env;
+  markdown.renderer.rules.link_close = (tokens, i, options, markdownEnv, self) => {
+    const env = markdownEnv as Env;
     if (env.openDead) {
       env.openDead = false;
       return '</span>';
     }
     return self.renderToken(tokens, i, options);
   };
-  md.renderer.rules.heading_open = (tokens, i, options, mdEnv, self) => {
-    const env = mdEnv as Env;
+  markdown.renderer.rules.heading_open = (tokens, i, options, markdownEnv, self) => {
+    const env = markdownEnv as Env;
     const token = tokens[i]!;
     const level = Number(token.tag.slice(1));
     const text = inlineText(tokens[i + 1]!);
@@ -190,18 +190,18 @@ function makeRenderer() {
     env.anchor = id;
     return self.renderToken(tokens, i, options);
   };
-  md.renderer.rules.heading_close = (tokens, i, options, mdEnv, self) => {
-    const env = mdEnv as Env;
+  markdown.renderer.rules.heading_close = (tokens, i, options, markdownEnv, self) => {
+    const env = markdownEnv as Env;
     const anchor = env.anchor;
     env.anchor = undefined;
     const close = self.renderToken(tokens, i, options);
     return anchor ? `<a class="doc-anchor" href="#${anchor}" aria-label="Link to this part">#</a>${close}` : close;
   };
-  return md;
+  return markdown;
 }
 
-interface Env extends MdEnv {
-  ctx?: LinkContext;
+interface Env extends MarkdownItEnv {
+  linkContext?: LinkContext;
   headings?: Heading[];
   ids?: Map<string, number>;
   openDead?: boolean;
@@ -221,38 +221,41 @@ export interface RenderedGuide {
   ids: Set<string>;
 }
 
+/** The tokens markdown-it makes of a heading: its opening, its inline text and its closing. */
+const HEADING_TOKENS = 3;
+
 /** Renders a guide. The h1 is left out: the page draws its title itself. */
-export function renderGuide(source: string, ctx: LinkContext): RenderedGuide {
-  const env: Env = { ctx };
+export function renderGuide(source: string, context: LinkContext): RenderedGuide {
+  const env: Env = { linkContext: context };
   const tokens = renderer.parse(source, env);
   let title: string | undefined;
-  const h1 = tokens.findIndex((t) => t.type === 'heading_open' && t.tag === 'h1');
-  if (h1 >= 0) {
-    title = inlineText(tokens[h1 + 1]!);
-    tokens.splice(h1, 3);
+  const titleIndex = tokens.findIndex((token) => token.type === 'heading_open' && token.tag === 'h1');
+  if (titleIndex >= 0) {
+    title = inlineText(tokens[titleIndex + 1]!);
+    tokens.splice(titleIndex, HEADING_TOKENS);
   }
   const html = renderer.renderer.render(tokens, renderer.options, env);
 
   // Plain text by part, for search.
   const parts: RenderedGuide['parts'] = [{ id: '', heading: '', text: '' }];
   for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i]!;
-    if (t.type === 'heading_open' && (t.tag === 'h2' || t.tag === 'h3')) {
-      parts.push({ id: String(t.attrGet('id') ?? ''), heading: inlineText(tokens[i + 1]!), text: '' });
+    const token = tokens[i]!;
+    if (token.type === 'heading_open' && (token.tag === 'h2' || token.tag === 'h3')) {
+      parts.push({ id: String(token.attrGet('id') ?? ''), heading: inlineText(tokens[i + 1]!), text: '' });
       i++;
       continue;
     }
-    const text = t.type === 'inline' ? inlineText(t) : '';
+    const text = token.type === 'inline' ? inlineText(token) : '';
     if (text) parts[parts.length - 1]!.text += `${text} `;
   }
-  return { html, headings: env.headings ?? [], title, parts: parts.filter((p) => p.heading || p.text.trim()), ids: env.allIds ?? new Set() };
+  return { html, headings: env.headings ?? [], title, parts: parts.filter((part) => part.heading || part.text.trim()), ids: env.allIds ?? new Set() };
 }
 
 /** A reference field's Markdown: inline (a summary, a parameter's doc) or blocks. */
-export function renderText(text: string, ctx: Pick<LinkContext, 'resolveRef'>, inline = false): string {
+export function renderText(text: string, context: Pick<LinkContext, 'resolveRef'>, inline = false): string {
   if (!text) return '';
   const env: Env = {
-    ctx: { file: 'romevi-api.json', resolveRef: ctx.resolveRef, guideUrl: () => undefined, warn: () => {} },
+    linkContext: { file: 'romevi-api.json', resolveRef: context.resolveRef, guideUrl: () => undefined, warn: () => {} },
   };
   return inline ? renderer.renderInline(text, env) : renderer.render(text, env);
 }

@@ -104,7 +104,10 @@ MARKER_SCRIPT_TYPES = (0xEC032ADD, 0x0C5B4035)
 MARKER_MODELS = ("prop_am_ic_cr_arrow_1", "prop_am_ic_cr_cylinder_1", "prop_am_ic_cr_ring_1")
 
 ICON_CLASS_MIN = 5  # icon classes with fewer members are "other"
-STYLE_CLASS_MIN = 4
+STYLE_CLASS_MIN = 4  # style classes with fewer members are "other"
+MIN_WORD_LENGTH = 2  # the shortest word the vocabulary keeps
+MAX_WORD_LENGTH = 20  # the longest word the vocabulary keeps
+MAX_COLOUR_WORDS = 2  # word-search colour names with more words are chance matches
 
 
 def read_tsv(path):
@@ -129,13 +132,14 @@ class Names:
             raise ValueError(f"{name} is not the name of {hex32(key)}")
         words = words if words is not None else len(name.split("_"))
         have = self.by_key.get(key)
-        if have and have[0].lower() == name.lower():
-            if RANK[evidence] < RANK[have[1]]:
-                self.by_key[key] = (have[0], evidence, have[2])
+        have_name, have_evidence, have_words = have if have else (None, None, None)
+        if have and have_name.lower() == name.lower():
+            if RANK[evidence] < RANK[have_evidence]:
+                self.by_key[key] = (have_name, evidence, have_words)
             return
-        if have is None or (RANK[evidence], words) < (RANK[have[1]], have[2]):
+        if have is None or (RANK[evidence], words) < (RANK[have_evidence], have_words):
             if have:
-                self.others[key].add(have[0])
+                self.others[key].add(have_name)
             self.by_key[key] = (name, evidence, words)
         else:
             self.others[key].add(name)
@@ -149,28 +153,28 @@ def vocabulary(*lists):
     for names in lists:
         for name in names:
             for word in re.split(r"[^a-z0-9]+", name.lower()):
-                if 2 <= len(word) <= 20 and not re.fullmatch(r"[0-9a-f]{8}", word):
+                if MIN_WORD_LENGTH <= len(word) <= MAX_WORD_LENGTH and not re.fullmatch(r"[0-9a-f]{8}", word):
                     words.add(word)
     return words
 
 
 def load(args):
-    cat, fin = args.catalog_dir, args.findings
+    catalog_dir, findings = args.catalog_dir, args.findings
     data = {
-        "textures": {r["name"]: (int(r["width"]), int(r["height"])) for r in read_tsv(cat / "blips-data" / "textures.tsv")},
-        "colours": {key_of(r["key"]): r["sets"].split(",") for r in read_tsv(cat / "blips-data" / "colours.tsv")},
-        "marker_types": [(key_of(r["key"]), key_of(r["model_key"])) for r in read_tsv(cat / "blips-data" / "marker-types.tsv")],
-        "styles": {key_of(r["style_key"]): r for r in read_tsv(fin / "blip-style-properties.tsv")},
-        "icons": {key_of(r["icon_key"]): (r["texture_name"] or "").strip() for r in read_tsv(fin / "blip-icons.tsv")},
-        "style_names": read_tsv(fin / "blip-style-names.tsv"),
+        "textures": {row["name"]: (int(row["width"]), int(row["height"])) for row in read_tsv(catalog_dir / "blips-data" / "textures.tsv")},
+        "colours": {key_of(row["key"]): row["sets"].split(",") for row in read_tsv(catalog_dir / "blips-data" / "colours.tsv")},
+        "marker_types": [(key_of(row["key"]), key_of(row["model_key"])) for row in read_tsv(catalog_dir / "blips-data" / "marker-types.tsv")],
+        "styles": {key_of(row["style_key"]): row for row in read_tsv(findings / "blip-style-properties.tsv")},
+        "icons": {key_of(row["icon_key"]): (row["texture_name"] or "").strip() for row in read_tsv(findings / "blip-icons.tsv")},
+        "style_names": read_tsv(findings / "blip-style-names.tsv"),
         "game_text": read_tsv(args.names),
         "found": read_tsv(args.found),
-        "pictures": cat / "blips",
+        "pictures": catalog_dir / "blips",
     }
     # The style table's keys and parents, as the earlier findings have them, must agree.
-    for r in read_tsv(fin / "blip-styles.tsv"):
-        key = key_of(r["style_key"])
-        if key not in data["styles"] or key_of(data["styles"][key]["parent_key"]) != key_of(r["parent_key"]):
+    for row in read_tsv(findings / "blip-styles.tsv"):
+        key = key_of(row["style_key"])
+        if key not in data["styles"] or key_of(data["styles"][key]["parent_key"]) != key_of(row["parent_key"]):
             sys.exit(f"blip-style-properties.tsv and blip-styles.tsv disagree on {hex32(key)}")
     return data
 
@@ -185,30 +189,30 @@ def find_names(data):
     for key, name in data["icons"].items():
         if name:
             icons.offer(key, name, TEXTURE if name in data["textures"] else GAME_TEXT)
-    for r in data["game_text"]:
-        name, key = r["name"].strip(), key_of(r["joaat"])
-        if key in icon_keys and r["group"] == "blip_":
+    for row in data["game_text"]:
+        name, key = row["name"].strip(), key_of(row["joaat"])
+        if key in icon_keys and row["group"] == "blip_":
             icons.offer(key, name, GAME_TEXT)
         elif key in style_keys:
             styles.offer(key, name.upper(), GAME_TEXT)
-        elif key in colour_keys and r["group"] in ("color_", "hud_colour_"):
+        elif key in colour_keys and row["group"] in ("color_", "hud_colour_"):
             colours.offer(key, name.upper(), GAME_TEXT)
-    for r in data["style_names"]:
-        key = key_of(r["joaat"])
+    for row in data["style_names"]:
+        key = key_of(row["joaat"])
         if key in style_keys:
-            styles.offer(key, r["name"].upper(), WORD_SEARCH)
-    for r in data["found"]:
-        name, key, words = r["name"].upper(), int(r["joaat"], 16), int(r["words"])
+            styles.offer(key, row["name"].upper(), WORD_SEARCH)
+    for row in data["found"]:
+        name, key, words = row["name"].upper(), int(row["joaat"], 16), int(row["words"])
         if name.startswith("COLOR_"):
             # Three-word colour hits are chance matches or ambiguous: left out.
-            if key in colour_keys and words <= 2 and r["note"] in ("ok", "ambiguous"):
+            if key in colour_keys and words <= MAX_COLOUR_WORDS and row["note"] in ("ok", "ambiguous"):
                 colours.offer(key, name, WORD_SEARCH, words)
         elif key in style_keys:
             styles.offer(key, name, WORD_SEARCH, words)
 
     # This script's own search.
-    words = vocabulary(data["textures"], (n for n, *_ in icons.by_key.values()), (r["name"] for r in data["game_text"]), (r["name"] for r in data["found"]))
-    tails = [n[len("blip_") :] for n in data["textures"]]
+    words = vocabulary(data["textures"], (icon_name for icon_name, *_ in icons.by_key.values()), (row["name"] for row in data["game_text"]), (row["name"] for row in data["found"]))
+    tails = [texture[len("blip_") :] for texture in data["textures"]]
     for word in sorted(words | set(tails)):
         for prefix in ("blip_style_", "blip_modifier_", ""):
             if prefix == "" and word in tails:
@@ -219,11 +223,11 @@ def find_names(data):
         key = joaat("color_" + word)
         if key in colour_keys and "_" not in word:
             colours.offer(key, ("color_" + word).upper(), WORD_SEARCH, 1)
-    for a in COLOUR_WORDS:
-        for b in COLOUR_WORDS:
-            key = joaat(f"color_{a}_{b}")
+    for first in COLOUR_WORDS:
+        for second in COLOUR_WORDS:
+            key = joaat(f"color_{first}_{second}")
             if key in colour_keys:
-                colours.offer(key, f"COLOR_{a}_{b}".upper(), WORD_SEARCH, 2)
+                colours.offer(key, f"COLOR_{first}_{second}".upper(), WORD_SEARCH, words=2)
     return icons, styles, colours
 
 
@@ -240,7 +244,8 @@ def picture(data, texture):
 
 
 def rgba_words(hex8):
-    return ", ".join(str(int(hex8[i : i + 2], 16)) for i in (0, 2, 4, 6))
+    """The bytes of an RRGGBBAA colour, as decimal numbers."""
+    return ", ".join(str(byte) for byte in bytes.fromhex(hex8[: len("RRGGBBAA")]))
 
 
 def build(data):
@@ -255,11 +260,11 @@ def build(data):
         return name_of(names_, key) or hex32(key)
 
     # A modifier is a named BLIP_MODIFIER_ key; every other key of the table is a style.
-    modifier_keys = {k for k in styles if (name_of(names, k) or "").startswith("BLIP_MODIFIER_")}
-    parent = {k: key_of(r["parent_key"]) for k, r in styles.items()}
-    own_icon = {k: key_of(r["icon_key"]) for k, r in styles.items() if r["icon_key"]}
-    own_colours = {k: [key_of(c) for c in r["colour_key"].split(",")] for k, r in styles.items() if r["colour_key"]}
-    own_overlays = {k: [tuple(key_of(p) for p in o.split(":")) for o in r["overlays"].split(",")] for k, r in styles.items() if r["overlays"]}
+    modifier_keys = {style_key for style_key in styles if (name_of(names, style_key) or "").startswith("BLIP_MODIFIER_")}
+    parent = {style_key: key_of(style["parent_key"]) for style_key, style in styles.items()}
+    own_icon = {style_key: key_of(style["icon_key"]) for style_key, style in styles.items() if style["icon_key"]}
+    own_colours = {style_key: [key_of(colour) for colour in style["colour_key"].split(",")] for style_key, style in styles.items() if style["colour_key"]}
+    own_overlays = {style_key: [tuple(key_of(part) for part in overlay.split(":")) for overlay in style["overlays"].split(",")] for style_key, style in styles.items() if style["overlays"]}
 
     def inherited(table, key):
         """(value, the style it comes from) along the parent chain, or (None, None)."""
@@ -271,7 +276,7 @@ def build(data):
             key = parent.get(key, 0)
         return None, None
 
-    def ref(kind, names_, key):
+    def link_to(kind, names_, key):
         return f"{kind}/{slug(names_, key)}"
 
     def style_kind(key):
@@ -282,50 +287,50 @@ def build(data):
     style_uses = collections.defaultdict(list)  # icon key → styles with it as their own icon
     overlay_uses = collections.defaultdict(list)  # icon key → styles and modifiers with it as an overlay
     colour_uses = collections.defaultdict(list)  # colour key → styles and modifiers that set it
-    for k in sorted(styles, key=lambda k: (name_of(names, k) is None, name_of(names, k) or "", k)):
-        if k in own_icon:
-            style_uses[own_icon[k]].append(k)
-        for icon, colour in own_overlays.get(k, []):
-            overlay_uses[icon].append(k)
-            colour_uses[colour].append(k)
-        for colour in own_colours.get(k, []):
-            colour_uses[colour].append(k)
+    for style_key in sorted(styles, key=lambda style_key: (name_of(names, style_key) is None, name_of(names, style_key) or "", style_key)):
+        if style_key in own_icon:
+            style_uses[own_icon[style_key]].append(style_key)
+        for icon, colour in own_overlays.get(style_key, []):
+            overlay_uses[icon].append(style_key)
+            colour_uses[colour].append(style_key)
+        for colour in own_colours.get(style_key, []):
+            colour_uses[colour].append(style_key)
 
-    all_icon_keys = set(data["icons"]) | {joaat(n) for n in data["textures"]}
-    icon_names = {k: name_of(icons, k) for k in all_icon_keys}
-    counts = collections.Counter(class_of(n, "blip_", 0) for n in icon_names.values() if n)
+    all_icon_keys = set(data["icons"]) | {joaat(texture) for texture in data["textures"]}
+    icon_names = {icon_key: name_of(icons, icon_key) for icon_key in all_icon_keys}
+    counts = collections.Counter(class_of(icon_name, "blip_", 0) for icon_name in icon_names.values() if icon_name)
     for key in sorted(all_icon_keys):
         name = icon_names[key]
-        e = {"name": name, "hash": hex32(key)}
+        entry = {"name": name, "hash": hex32(key)}
         if name:
-            e["class"] = class_of(name, "blip_", ICON_CLASS_MIN, counts)
+            entry["class"] = class_of(name, "blip_", ICON_CLASS_MIN, counts)
         stats, links = {}, {}
         if name and name in data["textures"]:
-            e["image"] = picture(data, name)
-            w, h = data["textures"][name]
-            stats["Picture"] = f"{w} × {h}, the game's own texture"
+            entry["image"] = picture(data, name)
+            width, height = data["textures"][name]
+            stats["Picture"] = f"{width} × {height}, the game's own texture"
         elif name:
             # An animated or static variant whose base texture is in the dictionary.
             base = re.sub(r"_(animated|static|ticker)$", "", name)
             if base != name and base in data["textures"]:
-                e["image"] = picture(data, base)
-                e["image_via"] = base
+                entry["image"] = picture(data, base)
+                entry["image_via"] = base
         if key not in data["icons"]:
             stats["In the icon table"] = "No: the game did not load it as a blip icon, so SET_BLIP_SPRITE may show nothing for it"
         users = style_uses.get(key, [])
         if users:
-            stats["Styles with this icon"] = [slug(names, s) for s in users]
-            links["Styles with this icon"] = [ref(style_kind(s), names, s) for s in users]
+            stats["Styles with this icon"] = [slug(names, style_key) for style_key in users]
+            links["Styles with this icon"] = [link_to(style_kind(style_key), names, style_key) for style_key in users]
         users = overlay_uses.get(key, [])
         if users:
-            stats["Overlay of"] = [slug(names, s) for s in users]
-            links["Overlay of"] = [ref(style_kind(s), names, s) for s in users]
+            stats["Overlay of"] = [slug(names, style_key) for style_key in users]
+            links["Overlay of"] = [link_to(style_kind(style_key), names, style_key) for style_key in users]
         if name:
             stats["Name from"] = EVIDENCE_WORDS[icons.get(key)[1]]
-        e["stats"] = stats
+        entry["stats"] = stats
         if links:
-            e["links"] = links
-        icon_entries.append(e)
+            entry["links"] = links
+        icon_entries.append(entry)
 
     def swatch(colour):
         sets = data["colours"].get(colour)
@@ -333,48 +338,48 @@ def build(data):
 
     def style_entry(key, kind):
         name = name_of(names, key)
-        e = {"name": name, "hash": hex32(key)}
+        entry = {"name": name, "hash": hex32(key)}
         stats, links = {}, {}
-        p = parent.get(key)
-        if p:
-            stats["Parent"] = slug(names, p)
-            links["Parent"] = ref(style_kind(p), names, p)
-        icon, src = inherited(own_icon, key)
+        parent_key = parent.get(key)
+        if parent_key:
+            stats["Parent"] = slug(names, parent_key)
+            links["Parent"] = link_to(style_kind(parent_key), names, parent_key)
+        icon, source = inherited(own_icon, key)
         if icon:
             stats["Icon"] = slug(icons, icon)
-            links["Icon"] = ref("blip_icons", icons, icon)
-            if src != key:
-                stats["Icon from"] = slug(names, src)
-                links["Icon from"] = ref(style_kind(src), names, src)
+            links["Icon"] = link_to("blip_icons", icons, icon)
+            if source != key:
+                stats["Icon from"] = slug(names, source)
+                links["Icon from"] = link_to(style_kind(source), names, source)
             texture = name_of(icons, icon)
             if texture in data["textures"]:
-                e["image"] = picture(data, texture)
-                e["image_via"] = texture
-        cols, src = inherited(own_colours, key)
-        if cols:
-            stats["Colour" if len(cols) == 1 else "Colours"] = [slug(colour_names, c) for c in cols]
-            links["Colour" if len(cols) == 1 else "Colours"] = [ref("blip_colors", colour_names, c) for c in cols]
-            if src != key:
-                stats["Colour from"] = slug(names, src)
-                links["Colour from"] = ref(style_kind(src), names, src)
-            if swatch(cols[0]):
-                e["swatch"] = swatch(cols[0])
+                entry["image"] = picture(data, texture)
+                entry["image_via"] = texture
+        colours, source = inherited(own_colours, key)
+        if colours:
+            stats["Colour" if len(colours) == 1 else "Colours"] = [slug(colour_names, colour) for colour in colours]
+            links["Colour" if len(colours) == 1 else "Colours"] = [link_to("blip_colors", colour_names, colour) for colour in colours]
+            if source != key:
+                stats["Colour from"] = slug(names, source)
+                links["Colour from"] = link_to(style_kind(source), names, source)
+            if swatch(colours[0]):
+                entry["swatch"] = swatch(colours[0])
         overlays = own_overlays.get(key, [])
         if overlays:
             stats["Overlay icons"] = [slug(icons, i) for i, _ in overlays]
-            links["Overlay icons"] = [ref("blip_icons", icons, i) for i, _ in overlays]
-            stats["Overlay colours"] = [slug(colour_names, c) for _, c in overlays]
-            links["Overlay colours"] = [ref("blip_colors", colour_names, c) for _, c in overlays]
-            if "image" not in e:
+            links["Overlay icons"] = [link_to("blip_icons", icons, i) for i, _ in overlays]
+            stats["Overlay colours"] = [slug(colour_names, colour) for _, colour in overlays]
+            links["Overlay colours"] = [link_to("blip_colors", colour_names, colour) for _, colour in overlays]
+            if "image" not in entry:
                 texture = name_of(icons, overlays[0][0])
                 if texture in data["textures"]:
-                    e["image"] = picture(data, texture)
-                    e["image_via"] = texture
-        children = [k for k, v in parent.items() if v == key]
-        children.sort(key=lambda k: (name_of(names, k) is None, name_of(names, k) or "", k))
+                    entry["image"] = picture(data, texture)
+                    entry["image_via"] = texture
+        children = [child for child, parent_of_child in parent.items() if parent_of_child == key]
+        children.sort(key=lambda child: (name_of(names, child) is None, name_of(names, child) or "", child))
         if children:
-            stats["Styles built on it"] = [slug(names, c) for c in children]
-            links["Styles built on it"] = [ref(style_kind(c), names, c) for c in children]
+            stats["Styles built on it"] = [slug(names, child) for child in children]
+            links["Styles built on it"] = [link_to(style_kind(child), names, child) for child in children]
         if name:
             found = names.get(key)
             stats["Name from"] = EVIDENCE_WORDS[found[1]]
@@ -382,61 +387,61 @@ def build(data):
                 stats["Another spelling with the same hash"] = sorted(names.others[key])
         elif kind == "blip_styles":
             stats["Name"] = "Not known: a key of the game's style table, a style or a modifier"
-        e["stats"] = stats
+        entry["stats"] = stats
         if links:
-            e["links"] = links
+            entry["links"] = links
         if name:
             prefix = "BLIP_MODIFIER_" if kind == "blip_modifiers" else "BLIP_STYLE_"
-            e["class"] = class_of(name, prefix, 0) if name.startswith(prefix) else "other"
-        return e
+            entry["class"] = class_of(name, prefix, 0) if name.startswith(prefix) else "other"
+        return entry
 
-    style_entries = [style_entry(k, "blip_styles") for k in styles if k not in modifier_keys]
-    modifier_entries = [style_entry(k, "blip_modifiers") for k in modifier_keys]
+    style_entries = [style_entry(style_key, "blip_styles") for style_key in styles if style_key not in modifier_keys]
+    modifier_entries = [style_entry(style_key, "blip_modifiers") for style_key in modifier_keys]
     for entries, prefix, smallest in ((style_entries, "BLIP_STYLE_", STYLE_CLASS_MIN), (modifier_entries, "BLIP_MODIFIER_", STYLE_CLASS_MIN)):
-        counted = collections.Counter(e.get("class") for e in entries if e.get("class"))
-        for e in entries:
-            if e.get("class") and counted[e["class"]] < smallest:
-                e["class"] = "other"
-    by_name = lambda e: (e["name"] is None, e["name"] or "", e["hash"])  # noqa: E731
+        counted = collections.Counter(entry.get("class") for entry in entries if entry.get("class"))
+        for entry in entries:
+            if entry.get("class") and counted[entry["class"]] < smallest:
+                entry["class"] = "other"
+    by_name = lambda entry: (entry["name"] is None, entry["name"] or "", entry["hash"])  # noqa: E731
     style_entries.sort(key=by_name)
     modifier_entries.sort(key=by_name)
 
     def colour_entry(key, uses=True):
         name = name_of(colour_names, key)
         sets = data["colours"][key]
-        e = {"name": name, "hash": hex32(key), "swatch": sets[0]}
+        entry = {"name": name, "hash": hex32(key), "swatch": sets[0]}
         stats = {"RGBA": rgba_words(sets[0]), "Hex": "#" + sets[0].upper()}
-        stats["The other three sets"] = ["#" + s.upper() for s in sets[1:]]
+        stats["The other three sets"] = ["#" + colour_set.upper() for colour_set in sets[1:]]
         links = {}
         users = colour_uses.get(key, [])
         if uses:
-            e["class"] = "used by blips" if users else "other colours"
+            entry["class"] = "used by blips" if users else "other colours"
             if users:
-                stats["Styles and modifiers with it"] = [slug(names, s) for s in users]
-                links["Styles and modifiers with it"] = [ref(style_kind(s), names, s) for s in users]
+                stats["Styles and modifiers with it"] = [slug(names, style_key) for style_key in users]
+                links["Styles and modifiers with it"] = [link_to(style_kind(style_key), names, style_key) for style_key in users]
         if name:
             found = colour_names.get(key)
             stats["Name from"] = EVIDENCE_WORDS[found[1]]
             if colour_names.others.get(key):
                 stats["Another spelling with the same hash"] = sorted(colour_names.others[key])
-        e["stats"] = stats
+        entry["stats"] = stats
         if links:
-            e["links"] = links
-        return e
+            entry["links"] = links
+        return entry
 
-    colour_entries = sorted((colour_entry(k) for k in data["colours"]), key=by_name)
+    colour_entries = sorted((colour_entry(colour_key) for colour_key in data["colours"]), key=by_name)
     marker_colours = []
     for key in MARKER_SCRIPT_COLOURS:
-        e = colour_entry(key, uses=False)
-        e["stats"]["Colour table entry"] = slug(colour_names, key)
-        e.setdefault("links", {})["Colour table entry"] = ref("blip_colors", colour_names, key)
-        marker_colours.append(e)
+        entry = colour_entry(key, uses=False)
+        entry["stats"]["Colour table entry"] = slug(colour_names, key)
+        entry.setdefault("links", {})["Colour table entry"] = link_to("blip_colors", colour_names, key)
+        marker_colours.append(entry)
     marker_colours.sort(key=by_name)
 
-    models = {model_key(m): m for m in MARKER_MODELS}
+    models = {model_key(model): model for model in MARKER_MODELS}
     marker_entries = []
     for key, model in data["marker_types"]:
-        name = next((f"MARKERTYPE_{w}" for w in ("CYLINDER", "RING", "ARROW") if joaat(f"markertype_{w}") == key), None)
+        name = next((f"MARKERTYPE_{shape}" for shape in ("CYLINDER", "RING", "ARROW") if joaat(f"markertype_{shape}") == key), None)
         model_name = models.get(model)
         stats = {"Model": model_name or f"0x{model:016X}", "Model key": f"0x{model:016X}"}
         if model_name:
@@ -444,10 +449,10 @@ def build(data):
         stats["Used by the game's scripts"] = "Yes" if key in MARKER_SCRIPT_TYPES else "No"
         if name:
             stats["Name from"] = EVIDENCE_WORDS[WORD_SEARCH]
-        e = {"name": name, "hash": hex32(key), "stats": stats}
+        entry = {"name": name, "hash": hex32(key), "stats": stats}
         if model_name:
-            e["links"] = {"Model": f"objects?q={model_name}"}
-        marker_entries.append(e)
+            entry["links"] = {"Model": f"objects?q={model_name}"}
+        marker_entries.append(entry)
     marker_entries.sort(key=by_name)
 
     lists = {
@@ -461,9 +466,9 @@ def build(data):
     report = {
         "icons_in_table": len(data["icons"]),
         "textures": len(data["textures"]),
-        "textures_not_in_table": len({joaat(n) for n in data["textures"]} - set(data["icons"])),
-        "parented_modifiers": sorted(name_of(names, k) for k in modifier_keys if parent.get(k)),
-        "collisions": {hex32(k): sorted(v) for k, v in {**names.others, **colour_names.others}.items()},
+        "textures_not_in_table": len({joaat(texture) for texture in data["textures"]} - set(data["icons"])),
+        "parented_modifiers": sorted(name_of(names, key) for key in modifier_keys if parent.get(key)),
+        "collisions": {hex32(key): sorted(colliding) for key, colliding in {**names.others, **colour_names.others}.items()},
     }
     return lists, report
 
@@ -555,7 +560,7 @@ def picture_path(image, catalog_dir, target_dir):
 def merge(staging, catalog, catalog_dir=None, target_dir=None):
     """catalog.json with the staging lists in: each list, and its `sources` and `counts`
     entries, added or replaced; nothing else touched."""
-    out = dict(catalog)
+    merged = dict(catalog)
     for kind in LISTS:
         if kind not in staging:
             continue
@@ -563,14 +568,14 @@ def merge(staging, catalog, catalog_dir=None, target_dir=None):
         for e in entries:
             if e.get("image"):
                 e["image"] = picture_path(e["image"], catalog_dir, target_dir)
-        out[kind] = entries
-        out.setdefault("sources", {})
-        out["sources"][kind] = staging["sources"][kind]
-        out.setdefault("counts", {})
+        merged[kind] = entries
+        merged.setdefault("sources", {})
+        merged["sources"][kind] = staging["sources"][kind]
+        merged.setdefault("counts", {})
         for key in (kind, f"{kind}_named"):
             if key in staging["counts"]:
-                out["counts"][key] = staging["counts"][key]
-    return out
+                merged["counts"][key] = staging["counts"][key]
+    return merged
 
 
 def cmd_merge(args):
@@ -578,22 +583,22 @@ def cmd_merge(args):
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     merged = merge(staging, catalog, args.catalog_dir, args.catalog.parent)
     args.catalog.write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
-    print(f"merged {', '.join(k for k in LISTS if k in staging)} into {args.catalog}")
+    print(f"merged {', '.join(list_name for list_name in LISTS if list_name in staging)} into {args.catalog}")
 
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    sub = parser.add_subparsers(dest="command", required=True)
-    b = sub.add_parser("build")
-    b.add_argument("--catalog-dir", type=Path, default=CATALOG)
-    b.add_argument("--findings", type=Path, default=FINDINGS)
-    b.add_argument("--names", type=Path, default=NAMES)
-    b.add_argument("--found", type=Path, default=FOUND)
-    b.add_argument("--out", type=Path)
-    m = sub.add_parser("merge")
-    m.add_argument("staging", type=Path)
-    m.add_argument("catalog", type=Path)
-    m.add_argument("--catalog-dir", type=Path, default=CATALOG, help="the folder the staging pictures are relative to")
+    commands = parser.add_subparsers(dest="command", required=True)
+    build_parser = commands.add_parser("build")
+    build_parser.add_argument("--catalog-dir", type=Path, default=CATALOG)
+    build_parser.add_argument("--findings", type=Path, default=FINDINGS)
+    build_parser.add_argument("--names", type=Path, default=NAMES)
+    build_parser.add_argument("--found", type=Path, default=FOUND)
+    build_parser.add_argument("--out", type=Path)
+    merge_parser = commands.add_parser("merge")
+    merge_parser.add_argument("staging", type=Path)
+    merge_parser.add_argument("catalog", type=Path)
+    merge_parser.add_argument("--catalog-dir", type=Path, default=CATALOG, help="the folder the staging pictures are relative to")
     args = parser.parse_args(argv)
     if args.command == "build":
         args.out = args.out or args.catalog_dir / "staging" / "blips-markers.json"

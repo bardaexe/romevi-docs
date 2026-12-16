@@ -9,48 +9,48 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { apiBundle } from './api-bundle.ts';
 import { Files } from './files.ts';
 
-const dirs: string[] = [];
+const directories: string[] = [];
 const temp = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'romevi-files-'));
-  dirs.push(dir);
-  return dir;
+  const directory = mkdtempSync(join(tmpdir(), 'romevi-files-'));
+  directories.push(directory);
+  return directory;
 };
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
 });
 
 describe('Files', () => {
   it('reads each file and folder once', () => {
-    const dir = temp();
-    writeFileSync(join(dir, 'a.md'), 'first');
+    const directory = temp();
+    writeFileSync(join(directory, 'a.md'), 'first');
     const files = new Files();
-    expect(files.read(join(dir, 'a.md'))).toBe('first');
-    expect(files.list(dir).map((e) => e.name)).toEqual(['a.md']);
-    writeFileSync(join(dir, 'a.md'), 'second');
-    writeFileSync(join(dir, 'b.md'), 'new');
-    expect(files.read(join(dir, 'a.md'))).toBe('first');
-    expect(files.list(dir).map((e) => e.name)).toEqual(['a.md']);
-    expect(new Files().read(join(dir, 'a.md'))).toBe('second');
+    expect(files.read(join(directory, 'a.md'))).toBe('first');
+    expect(files.list(directory).map((entry) => entry.name)).toEqual(['a.md']);
+    writeFileSync(join(directory, 'a.md'), 'second');
+    writeFileSync(join(directory, 'b.md'), 'new');
+    expect(files.read(join(directory, 'a.md'))).toBe('first');
+    expect(files.list(directory).map((entry) => entry.name)).toEqual(['a.md']);
+    expect(new Files().read(join(directory, 'a.md'))).toBe('second');
   });
 
   it('answers null, false and no entries for what is not there; read throws', () => {
     const files = new Files();
-    const dir = temp();
-    expect(files.text(join(dir, 'none.json'))).toBeNull();
-    expect(files.exists(join(dir, 'none.json'))).toBe(false);
-    expect(files.list(join(dir, 'none'))).toEqual([]);
-    expect(() => files.read(join(dir, 'none.json'))).toThrow(/ENOENT/);
+    const directory = temp();
+    expect(files.text(join(directory, 'none.json'))).toBeNull();
+    expect(files.exists(join(directory, 'none.json'))).toBe(false);
+    expect(files.list(join(directory, 'none'))).toEqual([]);
+    expect(() => files.read(join(directory, 'none.json'))).toThrow(/ENOENT/);
   });
 
   it('gives the portal bundle the same bytes shared as read anew', () => {
-    const dir = temp();
-    const content = join(dir, 'content');
+    const directory = temp();
+    const content = join(directory, 'content');
     mkdirSync(join(content, 'site', 'owners'), { recursive: true });
-    mkdirSync(join(dir, 'pages'));
+    mkdirSync(join(directory, 'pages'));
     writeFileSync(join(content, 'site', 'owners', 'install.md'), '# Install\r\n');
     writeFileSync(join(content, 'nav.json'), '[]');
     const shared = new Files();
     shared.read(join(content, 'site', 'owners', 'install.md'));
-    expect(apiBundle(content, join(dir, 'pages'), shared).json).toBe(apiBundle(content, join(dir, 'pages')).json);
+    expect(apiBundle(content, join(directory, 'pages'), shared).json).toBe(apiBundle(content, join(directory, 'pages')).json);
   });
 });

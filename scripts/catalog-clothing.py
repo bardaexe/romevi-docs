@@ -65,6 +65,7 @@ UNKNOWN = "Unknown"
 COSTUMES = "Costumes"
 OTHER = "Other"
 UNNAMED = "unnamed"
+EXAMPLES_SHOWN = 10  # the bad names an error message lists
 
 # (start of the type, category, class). The longest start that fits wins. The categories are
 # the words of the game's own item records where it has one (shoes, tshirts, pants…).
@@ -122,7 +123,7 @@ CATEGORY_RULES = (
     ("phone", "phone", "Accessories"),
     ("parachute", "parachute", "Accessories"),
 )
-CLASS_OF_CATEGORY = {category: cls for _, category, cls in CATEGORY_RULES}
+CLASS_OF_CATEGORY = {category: item_class for _, category, item_class in CATEGORY_RULES}
 # Categories the game's item records use that no type starts with.
 CLASS_OF_CATEGORY["braceletleft"] = "Jewellery and watches"
 
@@ -130,9 +131,9 @@ CLASS_OF_CATEGORY["braceletleft"] = "Jewellery and watches"
 def category_of_type(garment_type):
     """(category, class) of a garment type by the longest rule that starts it, or None."""
     best = None
-    for start, category, cls in CATEGORY_RULES:
+    for start, category, item_class in CATEGORY_RULES:
         if garment_type.startswith(start) and (best is None or len(start) > len(best[0])):
-            best = (start, category, cls)
+            best = (start, category, item_class)
     return best[1:] if best else None
 
 
@@ -170,12 +171,12 @@ def classify(name, record_category=None):
         model, rest = rest[0], rest[1:]
     found = category_of_type(garment_type)
     category = record_category or (found[0] if found else None)
-    cls = CLASS_OF_CATEGORY.get(category) or (found[1] if found else OTHER)
+    item_class = CLASS_OF_CATEGORY.get(category) or (found[1] if found else OTHER)
     return {
         "kind": "garment",
         "character": character or BOTH,
         "category": category,
-        "class": cls,
+        "class": item_class,
         "type": garment_type or None,
         "model": model,
         "variant": "_".join(rest) or None,
@@ -183,21 +184,21 @@ def classify(name, record_category=None):
 
 
 def entry(name, source, record_category=None, elements=None):
-    c = classify(name, record_category)
-    stats = {"Category": c["category"], "Type": c["type"], "Model": c["model"], "Variant": c["variant"]}
-    if c["kind"] == "costume" and elements:
+    classified = classify(name, record_category)
+    stats = {"Category": classified["category"], "Type": classified["type"], "Model": classified["model"], "Variant": classified["variant"]}
+    if classified["kind"] == "costume" and elements:
         stats["Elements"] = elements
-    out = {
+    record = {
         "name": name,
         "hash": f"0x{joaat(name):08X}",
-        "class": c["class"],
-        "character": c["character"],
-        "stats": {k: v for k, v in stats.items() if v},
+        "class": classified["class"],
+        "character": classified["character"],
+        "stats": {stat: count for stat, count in stats.items() if count},
         "source": source,
     }
-    if c["kind"] == "costume":
-        out["costume"] = True
-    return out
+    if classified["kind"] == "costume":
+        record["costume"] = True
+    return record
 
 
 def unnamed_entry(key, category):
@@ -298,11 +299,11 @@ def build(names_rows, keys=None, known_names=(), outfits=None, items=None, unnam
             if wanted(name) and NAME.match(name) and name not in entries and joaat(name) in keys:
                 entries[name] = entry(name, "known-names")
                 added += 1
-    out = [entries[n] for n in sorted(entries)]
-    other = collections.Counter(e["stats"].get("Type") for e in out if e["class"] == OTHER)
-    nameless = unnamed_entries(items, {int(e["hash"], 16) for e in out}) if unnamed else []
+    ordered = [entries[key] for key in sorted(entries)]
+    other = collections.Counter(entry["stats"].get("Type") for entry in ordered if entry["class"] == OTHER)
+    nameless = unnamed_entries(items, {int(entry["hash"], 16) for entry in ordered}) if unnamed else []
     report = {"refused": refused, "bad_hash": bad_hash, "known_added": added, "other_types": other, "unnamed": len(nameless)}
-    return out + nameless, report
+    return ordered + nameless, report
 
 
 def main(argv):
@@ -325,40 +326,40 @@ def main(argv):
     items = read_items(args.items) if args.items else None
     clothing, report = build(read_tsv(args.names), keys, known, outfits, items, not args.named_only)
     if report["refused"]:
-        sys.exit(f"names that are not [a-z0-9_]: {report['refused'][:10]}")
+        sys.exit(f"names that are not [a-z0-9_]: {report['refused'][:EXAMPLES_SHOWN]}")
     if report["bad_hash"]:
-        sys.exit(f"names whose joaat column is not their hash: {report['bad_hash'][:10]}")
+        sys.exit(f"names whose joaat column is not their hash: {report['bad_hash'][:EXAMPLES_SHOWN]}")
 
-    named_entries = [e for e in clothing if e["name"]]
-    costumes = sum(1 for e in clothing if e.get("costume"))
+    named_entries = [entry for entry in clothing if entry["name"]]
+    costumes = sum(1 for entry in clothing if entry.get("costume"))
     print(f"clothing: {len(clothing)}: {len(named_entries)} named ({len(named_entries) - costumes} garments, "
           f"{costumes} costumes; {report['known_added']} added from known names), {report['unnamed']} unnamed")
     for label, group in (("named", named_entries), ("unnamed", clothing[len(named_entries):])):
         if group:
-            by_class = collections.Counter(e["class"] for e in group)
-            by_character = collections.Counter(e["character"] for e in group)
-            print(f"  {label} by class: " + ", ".join(f"{k} {v}" for k, v in by_class.most_common()))
-            print(f"  {label} by character: " + ", ".join(f"{k} {v}" for k, v in by_character.most_common()))
+            by_class = collections.Counter(entry["class"] for entry in group)
+            by_character = collections.Counter(entry["character"] for entry in group)
+            print(f"  {label} by class: " + ", ".join(f"{name} {count}" for name, count in by_class.most_common()))
+            print(f"  {label} by character: " + ", ".join(f"{name} {count}" for name, count in by_character.most_common()))
     if report["other_types"]:
         print(f"  types no rule knows (classed Other): {dict(report['other_types'])}")
     live = None
     if items is not None:
-        garments = [e for e in named_entries if not e.get("costume")]
-        named = {int(e["hash"], 16) for e in garments} & set(items)
-        categories = {items[k] for k in named}
-        in_categories = [k for k, c in items.items() if c in categories]
-        live = (len(items), len(named), len(garments), len(in_categories))
+        garments = [entry for entry in named_entries if not entry.get("costume")]
+        named = {int(entry["hash"], 16) for entry in garments} & set(items)
+        categories = {items[key] for key in named}
+        in_categories = [key for key, category in items.items() if category in categories]
+        live = {"items": len(items), "named": len(named), "garments": len(garments), "in_categories": len(in_categories)}
         print(f"  item database: {len(items)} items; {len(named)} of the {len(garments)} garment names are "
               f"items; {len(in_categories)} items are in the garments' {len(categories)} categories, "
               f"{len(named)} of them named, {len(in_categories) - len(named)} not")
     if outfits is not None:
-        costumes = [e for e in clothing if e.get("costume")]
-        listed = sum(1 for e in costumes if int(e["hash"], 16) in outfits)
+        costumes = [entry for entry in clothing if entry.get("costume")]
+        listed = sum(1 for entry in costumes if int(entry["hash"], 16) in outfits)
         print(f"  outfit database: {len(outfits)} outfits with elements; {listed} of the {len(costumes)} "
               "costume names are among them")
     coverage = None
     if keys is not None:
-        hashes = {int(e["hash"], 16) for e in named_entries}
+        hashes = {int(entry["hash"], 16) for entry in named_entries}
         coverage = len(hashes & keys)
         print(f"  {coverage} of the names are among the game's {len(keys)} item keys; "
               f"{len(hashes - keys)} are not (the game has them in memory only)")
@@ -375,8 +376,8 @@ def main(argv):
         "32-bit JOAAT of the lowercase name, the key the table files it under (checked for every name). "
         + (f"{coverage} of them are among the {len(keys)} item keys the game's data files refer to. "
            if coverage is not None else "")
-        + (f"The game's item database holds {live[0]} items: {live[1]} of the {live[2]} garment names are "
-           f"items, and {live[3]} items share the garments' categories ({live[3] - live[1]} of them have "
+        + (f"The game's item database holds {live['items']} items: {live['named']} of the {live['garments']} garment names are "
+           f"items, and {live['in_categories']} items share the garments' categories ({live['in_categories'] - live['named']} of them have "
            "no known name). " if live else "")
         + (f"Those {report['unnamed']} items with no known name are entries too, known by their key only: "
            "name null, display_name `Unnamed <category> 0x…` (a label, not the game's), class from the "

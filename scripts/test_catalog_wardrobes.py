@@ -68,22 +68,22 @@ class Labels(unittest.TestCase):
 
 class Kits(unittest.TestCase):
     def test_kits_inside_kits_expand_in_place_each_pair_once(self):
-        f = kit_line(
+        kit_file = kit_line(
             1,
             [[10, 0, 1], [11, 0, 1], [12, 0, 2]],
             [[100, [[10, BASE], [200, 0], [12, 7]]], [200, [[11, BASE], [10, BASE], [999, BASE]]]],
             [],
         )
-        self.assertEqual(f.expand(100), [(10, BASE), (11, BASE), (12, 7)])
-        self.assertEqual(f.expand(404), [])
+        self.assertEqual(kit_file.expand(100), [(10, BASE), (11, BASE), (12, 7)])
+        self.assertEqual(kit_file.expand(404), [])
 
     def test_a_kit_that_holds_itself_ends(self):
-        f = kit_line(1, [[10, 0, 1]], [[100, [[100, 0], [10, BASE]]]], [])
-        self.assertEqual(f.expand(100), [(10, BASE)])
+        kit_file = kit_line(1, [[10, 0, 1]], [[100, [[100, 0], [10, BASE]]]], [])
+        self.assertEqual(kit_file.expand(100), [(10, BASE)])
 
     def test_the_fit_marker_most_labels_carry(self):
-        f = kit_line(1, [], [], [[1, BASE, "hair_fr1_000"], [2, BASE, "shoes_fr1_001"], [3, BASE, "x_mr1_000"]])
-        self.assertEqual(f.fit(), "fr1")
+        kit_file = kit_line(1, [], [], [[1, BASE, "hair_fr1_000"], [2, BASE, "shoes_fr1_001"], [3, BASE, "x_mr1_000"]])
+        self.assertEqual(kit_file.fit(), "fr1")
 
 
 def ped(name, key, joaat, cls="Gang members"):
@@ -127,20 +127,20 @@ class Build(unittest.TestCase):
             0xF0: [(0x1, 1, 1, 1.0)],
         }
         self.report = wardrobes.build(self.catalog, self.kits, self.table, ("shoes",))
-        self.peds = {p["name"] or p["hash"]: p for p in self.catalog["peds"]}
-        self.clothing = {c["hash"]: c for c in self.catalog["clothing"]}
+        self.peds = {ped["name"] or ped["hash"]: ped for ped in self.catalog["peds"]}
+        self.clothing = {item["hash"]: item for item in self.catalog["clothing"]}
 
     def test_each_ped_gets_its_outfits_and_their_pieces(self):
-        w = self.peds["g_m_y_guard_00"]["wardrobe"]
-        self.assertEqual(w["items"], 3)
-        first, second = w["outfits"]
+        ped_wardrobe = self.peds["g_m_y_guard_00"]["wardrobe"]
+        self.assertEqual(ped_wardrobe["items"], 3)
+        first, second = ped_wardrobe["outfits"]
         self.assertEqual(first[:5], [f"0x{wardrobes.joaat('outfit_01'):08X}", "outfit_01", 1, 1.0, "tshirtpolo"])
-        self.assertEqual([w["pieces"][i][0] for i in first[5]], ["0x00000013", "0x00000020", "0x00000012"])
+        self.assertEqual([ped_wardrobe["pieces"][i][0] for i in first[5]], ["0x00000013", "0x00000020", "0x00000012"])
         # An unpicked outfit has no weight; a piece in a state other than base names it.
         self.assertEqual(second[2:4], [0, None])
-        self.assertEqual(w["pieces"][second[5][0]], ["0x00000020", "shoes", "tshirtpolo", "0x00000077"])
+        self.assertEqual(ped_wardrobe["pieces"][second[5][0]], ["0x00000020", "shoes", "tshirtpolo", "0x00000077"])
         # Trailing nulls are left out; an unknown category keeps its hash; clothing links by name or key.
-        self.assertEqual(w["pieces"][first[5][2]], ["0x00000012", "0x00001234", None, None, "0x00000012"])
+        self.assertEqual(ped_wardrobe["pieces"][first[5][2]], ["0x00000012", "0x00001234", None, None, "0x00000012"])
         self.assertEqual(self.peds["player_story000_00"]["wardrobe"]["outfits"][0][3], 0.973)
         self.assertEqual(self.peds["player_story000_00"]["wardrobe"]["pieces"][0][4], "garment_s01_hatbucket_fr1_001_001")
 
@@ -183,14 +183,14 @@ class Build(unittest.TestCase):
 
 class Sync(unittest.TestCase):
     def test_wardrobes_go_to_the_details_file_and_catalog_json_keeps_their_summary(self):
-        w = {"items": 9, "outfits": [["0x31979DC0", "outfit_00", 1, 1.0, "x", [0]], ["0x459CAB43", None, 0, None, None, []]], "pieces": [["0x1", "shoes"]]}
-        out = {"peds": [{"name": "a", "hash": "0x1", "wardrobe": w}, {"name": None, "hash": "0x2"}]}
+        ped_wardrobe = {"items": 9, "outfits": [["0x31979DC0", "outfit_00", 1, 1.0, "x", [0]], ["0x459CAB43", None, 0, None, None, []]], "pieces": [["0x1", "shoes"]]}
+        catalog = {"peds": [{"name": "a", "hash": "0x1", "wardrobe": ped_wardrobe}, {"name": None, "hash": "0x2"}]}
         with tempfile.TemporaryDirectory() as folder:
-            counts = sync.write_details(out, Path(folder))
+            counts = sync.write_details(catalog, Path(folder))
             lines = (Path(folder) / "peds-details.jsonl").read_text(encoding="utf-8").splitlines()
-        self.assertEqual([json.loads(line) for line in lines], [{"slug": "a", "wardrobe": w}])
-        self.assertEqual(out["peds"][0]["wardrobe"], {"items": 9, "outfits": 2, "picked": 1, "names": ["outfit_00", "0x459CAB43"]})
-        self.assertNotIn("wardrobe", out["peds"][1])
+        self.assertEqual([json.loads(line) for line in lines], [{"slug": "a", "wardrobe": ped_wardrobe}])
+        self.assertEqual(catalog["peds"][0]["wardrobe"], {"items": 9, "outfits": 2, "picked": 1, "names": ["outfit_00", "0x459CAB43"]})
+        self.assertNotIn("wardrobe", catalog["peds"][1])
         self.assertEqual(counts, {"peds": 1, "wardrobes": {"peds": 1, "outfits": 2}})
 
 

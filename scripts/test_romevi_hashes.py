@@ -22,10 +22,10 @@ VECTORS = json.loads((HERE.parent / "shared" / "hash-vectors.json").read_text(en
 
 class Vectors(unittest.TestCase):
     def test_every_name_hashes_as_the_vectors_say(self):
-        for v in VECTORS:
-            with self.subTest(name=v["name"]):
-                self.assertEqual(hex32(joaat(v["name"])), v["joaat"])
-                self.assertEqual(f"0x{model_key(v['name']):016X}", v["model_key"])
+        for vector in VECTORS:
+            with self.subTest(name=vector["name"]):
+                self.assertEqual(hex32(joaat(vector["name"])), vector["joaat"])
+                self.assertEqual(f"0x{model_key(vector['name']):016X}", vector["model_key"])
 
 
 class OneCopy(unittest.TestCase):

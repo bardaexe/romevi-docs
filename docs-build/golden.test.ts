@@ -22,16 +22,16 @@ import { generatedContent } from './testing/generated.ts';
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
 /** Every output of `generate()`, as hashes. */
-export function fingerprint(out: Generated, apiVersion: string) {
+export function fingerprint(generated: Generated, apiVersion: string) {
   const sorted = <T,>(entries: [string, T][]) => Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   return {
     apiVersion,
-    manifest: sha256(JSON.stringify(out.manifest)),
-    urls: { count: out.urls.length, sha256: sha256(out.urls.join('\n')) },
-    warnings: out.warnings,
-    files: sorted([...out.files].map(([name, json]): [string, string] => [name, sha256(json)])),
+    manifest: sha256(JSON.stringify(generated.manifest)),
+    urls: { count: generated.urls.length, sha256: sha256(generated.urls.join('\n')) },
+    warnings: generated.warnings,
+    files: sorted([...generated.files].map(([name, json]): [string, string] => [name, sha256(json)])),
     groups: sorted(
-      [...out.groups].map(([name, files]): [string, { files: number; sha256: string }] => {
+      [...generated.groups].map(([name, files]): [string, { files: number; sha256: string }] => {
         const hash = createHash('sha256');
         for (const path of [...files.keys()].sort()) hash.update(path).update('\0').update(files.get(path)!).update('\0');
         return [name, { files: files.size, sha256: hash.digest('hex') }];

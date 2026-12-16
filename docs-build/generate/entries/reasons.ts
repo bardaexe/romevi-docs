@@ -10,11 +10,11 @@ import { baseEntry } from './base.ts';
 
 export function reasonEntries(html: ReferenceHtml, uses: Uses, reasons: Json[]): RefEntry[] {
   return reasons.map((reason) => {
-    const r = baseEntry(html, reason, 'reason');
-    r.group = 'Reasons';
-    r.signature = `false, '${reason.name}'`;
+    const entry = baseEntry(html, reason, 'reason');
+    entry.group = 'Reasons';
+    entry.signature = `false, '${reason.name}'`;
     const givers = uses.reasons.get(reason.name) ?? [];
-    if (givers.length) r.facts.push(['Given by', givers.map(html.refLink).join(', ')]);
-    return r;
+    if (givers.length) entry.facts.push(['Given by', givers.map(html.refLink).join(', ')]);
+    return entry;
   });
 }
