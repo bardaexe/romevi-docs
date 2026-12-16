@@ -53,6 +53,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # romevi_hashes.py; the tests run Python with -I
+from romevi_hashes import joaat  # noqa: E402
+
+
 NAME = re.compile(r"^(garment|costume)_[a-z0-9_]+$")
 SEASON = re.compile(r"^s\d\d$")
 CHARACTERS = {"mr1": "Jason", "fr1": "Lucia", "m": "Jason", "f": "Lucia"}
@@ -121,18 +125,6 @@ CATEGORY_RULES = (
 CLASS_OF_CATEGORY = {category: cls for _, category, cls in CATEGORY_RULES}
 # Categories the game's item records use that no type starts with.
 CLASS_OF_CATEGORY["braceletleft"] = "Jewellery and watches"
-
-
-def joaat(text):
-    """The 32-bit JOAAT of the lowercase text (Hash.Of in a script)."""
-    value = 0
-    for byte in text.lower().encode("ascii"):
-        value = (value + byte) & 0xFFFFFFFF
-        value = (value + (value << 10)) & 0xFFFFFFFF
-        value ^= value >> 6
-    value = (value + (value << 3)) & 0xFFFFFFFF
-    value ^= value >> 11
-    return (value + (value << 15)) & 0xFFFFFFFF
 
 
 def category_of_type(garment_type):

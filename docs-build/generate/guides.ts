@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 /** The guides: romevi-server's (content/site/) and the site's own (pages/), each a data file and search documents. */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Audience, GuideData, GuideRef } from '../../shared/types.ts';
+import type { Files } from '../files.ts';
 import { renderGuide } from '../markdown.ts';
 import { type AnchorLink, checkAnchors, checkShown } from './checks.ts';
 import type { Context } from './context.ts';
@@ -47,11 +47,10 @@ export function guidePath(file: string) {
   return file.replace(/\.md$/, '').replace(/(^|\/)index$/, '');
 }
 
-function listMarkdown(dir: string, prefix = ''): string[] {
-  if (!existsSync(dir)) return [];
+function listMarkdown(files: Files, dir: string, prefix = ''): string[] {
   const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) out.push(...listMarkdown(join(dir, entry.name), `${prefix}${entry.name}/`));
+  for (const entry of files.list(dir)) {
+    if (entry.isDirectory()) out.push(...listMarkdown(files, join(dir, entry.name), `${prefix}${entry.name}/`));
     else if (entry.name.endsWith('.md')) out.push(`${prefix}${entry.name}`);
   }
   return out.sort();
@@ -68,8 +67,8 @@ export interface LoadedGuide {
 /** Guides by file (the site's own as `own/<file>`): romevi-server's first, then the site's own. */
 export type Guides = Map<string, LoadedGuide>;
 
-function loadGuide(ctx: Context, guides: Guides, dir: string, file: string, own: boolean) {
-  const { meta, body } = frontMatter(readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n'));
+function loadGuide(ctx: Context, files: Files, guides: Guides, dir: string, file: string, own: boolean) {
+  const { meta, body } = frontMatter(files.read(join(dir, file)).replace(/\r\n/g, '\n'));
   const path = guidePath(file);
   const key = own ? `own/${file}` : file;
   const ref: GuideRef = {
@@ -85,10 +84,10 @@ function loadGuide(ctx: Context, guides: Guides, dir: string, file: string, own:
   guides.set(key, { ref, body, file, dir });
 }
 
-export function loadGuides(ctx: Context, siteDir: string, pagesDir: string): Guides {
+export function loadGuides(ctx: Context, files: Files, siteDir: string, pagesDir: string): Guides {
   const guides: Guides = new Map();
-  for (const file of listMarkdown(siteDir)) loadGuide(ctx, guides, siteDir, file, false);
-  for (const file of listMarkdown(pagesDir)) loadGuide(ctx, guides, pagesDir, file, true);
+  for (const file of listMarkdown(files, siteDir)) loadGuide(ctx, files, guides, siteDir, file, false);
+  for (const file of listMarkdown(files, pagesDir)) loadGuide(ctx, files, guides, pagesDir, file, true);
   return guides;
 }
 

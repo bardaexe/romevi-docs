@@ -143,8 +143,8 @@ class Build(unittest.TestCase):
 
 class Pictures(unittest.TestCase):
     def test_texture_key(self):
-        self.assertEqual(pictures.texture_key("airbus"), 0xEEBAE6AD3830E800)
-        self.assertEqual(pictures.texture_key("AIRBUS"), 0xEEBAE6AD3830E800)
+        self.assertEqual(pictures.model_key("airbus"), 0xEEBAE6AD3830E800)
+        self.assertEqual(pictures.model_key("AIRBUS"), 0xEEBAE6AD3830E800)
 
     def test_spellings_cover_the_name_and_its_type(self):
         entry = clothing.entry("garment_s01_jacketbomber_mr1_004_029", "game-memory")

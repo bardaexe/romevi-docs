@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin, ViteDevServer } from 'vite';
 import { build, type Built } from './addresses.ts';
 import { type ApiBundle, apiBundle } from './api-bundle.ts';
+import { Files } from './files.ts';
 import { generate } from './generate/index.ts';
 import { ROBOTS, sitemap } from './sitemap.ts';
 
@@ -24,8 +25,11 @@ const pagesDir = fileURLToPath(new URL('../pages', import.meta.url));
 export function docsData(): Plugin {
   let current: Built | undefined;
   let bundle: ApiBundle | undefined;
-  const get = () => (current ??= build(generate(contentDir, pagesDir)));
-  const getBundle = () => (bundle ??= apiBundle());
+  // content/ and pages/ are read once for both; read again after a change (development).
+  let files: Files | undefined;
+  const read = () => (files ??= new Files());
+  const get = () => (current ??= build(generate(contentDir, pagesDir, read())));
+  const getBundle = () => (bundle ??= apiBundle(contentDir, pagesDir, read()));
   return {
     name: 'romevi-docs-data',
     resolveId(id) {
@@ -57,6 +61,7 @@ export function docsData(): Plugin {
         if (!path.startsWith(root(contentDir)) && !path.startsWith(root(pagesDir))) return;
         current = undefined;
         bundle = undefined;
+        files = undefined;
         const module = server.moduleGraph.getModuleById(RESOLVED);
         if (module) server.moduleGraph.invalidateModule(module);
         server.ws.send({ type: 'full-reload' });

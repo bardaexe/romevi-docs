@@ -8,34 +8,33 @@
  * together with the portal's reader.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Files } from './files.ts';
 
 const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 const pagesDir = fileURLToPath(new URL('../pages', import.meta.url));
 
-function markdownFiles(dir: string, prefix = ''): [string, string][] {
-  if (!existsSync(dir)) return [];
+function markdownFiles(files: Files, dir: string, prefix = ''): [string, string][] {
   const out: [string, string][] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    if (entry.isDirectory()) out.push(...markdownFiles(join(dir, entry.name), `${prefix}${entry.name}/`));
-    else if (entry.name.endsWith('.md')) out.push([`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8').replace(/\r\n/g, '\n')]);
+  for (const entry of [...files.list(dir)].sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    if (entry.isDirectory()) out.push(...markdownFiles(files, join(dir, entry.name), `${prefix}${entry.name}/`));
+    else if (entry.name.endsWith('.md')) out.push([`${prefix}${entry.name}`, files.read(join(dir, entry.name)).replace(/\r\n/g, '\n')]);
   }
   return out;
 }
-
-const optional = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
 
 /**
  * What the portal API reads: the guides and the site's own pages as Markdown, and the sidebar,
  * the reference, the sync's record and the catalog as the files' text. `version` is the hash of
  * all of it; the API polls /content/version.json and fetches the file it names when it changes.
+ * `files` reads them; the build hands it the one `generate` read with.
  */
-export function apiBundle(content = contentDir, pages = pagesDir) {
+export function apiBundle(content = contentDir, pages = pagesDir, files = new Files()) {
+  const optional = (path: string) => files.text(path);
   const body = {
-    guides: markdownFiles(join(content, 'site')),
-    pages: markdownFiles(pages),
+    guides: markdownFiles(files, join(content, 'site')),
+    pages: markdownFiles(files, pages),
     nav: optional(join(content, 'nav.json')),
     reference: optional(join(content, 'romevi-api.json')),
     source: optional(join(content, 'SOURCE.json')),

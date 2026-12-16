@@ -1,0 +1,105 @@
+{
+  "about": "Names and their two hashes, for checking each copy of the hash functions: scripts/romevi_hashes.py, shared/hashes.ts and the portal's Rust. joaat: the 32-bit JOAAT of the lowercase name; model_key: MurmurHash3_x64_128 of the lowercase name, seed 0, its first 64-bit half. The first names cover every tail length of the 64-bit hash; the rest are from the game catalog, which records the same hashes.",
+  "vectors": [
+    {
+      "name": "",
+      "joaat": "0x00000000",
+      "model_key": "0x0000000000000000"
+    },
+    {
+      "name": "a",
+      "joaat": "0xCA2E9442",
+      "model_key": "0x85555565F6597889"
+    },
+    {
+      "name": "Z",
+      "joaat": "0xB6606C9E",
+      "model_key": "0x8458B53BDA226293"
+    },
+    {
+      "name": "abcdefg",
+      "joaat": "0x4AC70178",
+      "model_key": "0xA6CD2F9FC09EE499"
+    },
+    {
+      "name": "abcdefgh",
+      "joaat": "0x44D2D3E1",
+      "model_key": "0xCC8A0AB037EF8C02"
+    },
+    {
+      "name": "abcdefghi",
+      "joaat": "0xC8B4CA7D",
+      "model_key": "0x0547C0CFF13C7964"
+    },
+    {
+      "name": "abcdefghijklmno",
+      "joaat": "0x68661121",
+      "model_key": "0x8ABE2451890C2FFB"
+    },
+    {
+      "name": "abcdefghijklmnop",
+      "joaat": "0xAB9B22BF",
+      "model_key": "0xC4CA3CA3224CB723"
+    },
+    {
+      "name": "abcdefghijklmnopq",
+      "joaat": "0x4599DA44",
+      "model_key": "0x7564747F88BDA657"
+    },
+    {
+      "name": "abcdefghijklmnopqrstuvwxyz01234",
+      "joaat": "0x4E54E426",
+      "model_key": "0x4BF06228635658A8"
+    },
+    {
+      "name": "abcdefghijklmnopqrstuvwxyz012345",
+      "joaat": "0x3A9C751A",
+      "model_key": "0x16A127B539E20AE3"
+    },
+    {
+      "name": "abcdefghijklmnopqrstuvwxyz0123456",
+      "joaat": "0x1BC1425A",
+      "model_key": "0xEEA5F18B80C96088"
+    },
+    {
+      "name": "Mixed_Case_Name_09",
+      "joaat": "0x6022C476",
+      "model_key": "0xA8454BA6E0629C82"
+    },
+    {
+      "name": "216cstreamer",
+      "joaat": "0x8316534F",
+      "model_key": "0xA10BB1F7EDA7D841"
+    },
+    {
+      "name": "cra_frog_bullamerican_m_00",
+      "joaat": "0xC2D5B90A",
+      "model_key": "0xE5AC21F019D0FEAB"
+    },
+    {
+      "name": "GRID_SML_L_VEH_216C_STREAMER",
+      "joaat": "0x0EFA5106",
+      "model_key": "0xADE834AC154A4417"
+    },
+    {
+      "name": "weapon_autorifle_assault",
+      "joaat": "0x77CB0C4D",
+      "model_key": "0xAAFC999429B8BBF8"
+    },
+    {
+      "name": "MARKERTYPE_ARROW",
+      "joaat": "0x0C5B4035",
+      "model_key": "0x61DDD3477AB4E805"
+    },
+    {
+      "name": "prop_am_ic_cr_arrow_1",
+      "joaat": "0x0E1CE719",
+      "model_key": "0xCD9410AF4AF8A0C9"
+    },
+    {
+      "name": "COLOR_ACTIVITIES",
+      "joaat": "0x9059C6AC",
+      "model_key": "0x5F27355B997167BA"
+    }
+  ]
+}

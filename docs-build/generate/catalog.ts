@@ -5,7 +5,6 @@
  * The game catalog, when scripts/sync-docs.py has copied one in: a group of files per kind (its
  * pages, its entries in shards, a names kind's key lookups; see `CatalogKindInfo`).
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATALOG_KIND_SPECS, CATALOG_NAMES_PAGE, type CatalogKindSpec, catalogKindSpec, catalogShard } from '../../shared/catalog-kinds.ts';
 import { joaat, modelKey } from '../../shared/hashes.ts';
@@ -21,12 +20,13 @@ import type {
   CatalogWardrobeCounts,
   SearchDoc,
 } from '../../shared/types.ts';
+import { Files } from '../files.ts';
 import type { Json } from './context.ts';
 
 /** 00 to ff: the shards of a kind's files by the first two hex digits of a hash. */
 const HEX_PREFIXES = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
 
-const readJson = (path: string): Json => JSON.parse(readFileSync(path, 'utf8'));
+const readJson = (files: Files, path: string): Json => JSON.parse(files.read(path));
 
 /** The fields a list shows of an entry: the page files' and the search API's rows. */
 export function catalogRow(e: CatalogEntry): CatalogRow {
@@ -45,11 +45,11 @@ export function catalogRow(e: CatalogEntry): CatalogRow {
  * only an entry's own page shows, such as a ped's wardrobe. catalog.json keeps a summary of each
  * (for the lists and the API); the entry shards get the details in its place.
  */
-export function readCatalogDetails(dir: string, kind: string): Map<string, Record<string, unknown>> {
-  const path = join(dir, `${kind}-details.jsonl`);
+export function readCatalogDetails(dir: string, kind: string, files = new Files()): Map<string, Record<string, unknown>> {
+  const text = files.text(join(dir, `${kind}-details.jsonl`));
   const out = new Map<string, Record<string, unknown>>();
-  if (!existsSync(path)) return out;
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
+  if (text === null) return out;
+  for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     const { slug, ...fields } = JSON.parse(line) as { slug: string } & Record<string, unknown>;
     out.set(slug, fields);
@@ -99,13 +99,14 @@ interface Listed {
 }
 
 /** A names kind (`<kind>.txt`): the names, and a lookup file per hash prefix for each kind of key. */
-function namesKind(dir: string, kind: string, put: Put): Listed {
-  const list = readFileSync(join(dir, `${kind}.txt`), 'utf8')
+function namesKind(files: Files, dir: string, kind: string, put: Put): Listed {
+  const list = files
+    .read(join(dir, `${kind}.txt`))
     .split('\n')
     .map((n) => n.trim())
     .filter(Boolean);
   // Keys are hashes of the names, worked out in the browser; the few that are not are kept.
-  const odd: Record<string, [string, string | null]> = existsSync(join(dir, `${kind}-keys.json`)) ? readJson(join(dir, `${kind}-keys.json`)) : {};
+  const odd: Record<string, [string, string | null]> = files.exists(join(dir, `${kind}-keys.json`)) ? readJson(files, join(dir, `${kind}-keys.json`)) : {};
   const byKey = new Map<string, Record<string, string>>();
   const byJoaat = new Map<string, Record<string, string>>();
   const add = (map: Map<string, Record<string, string>>, hash: string, name: string) => {
@@ -130,8 +131,8 @@ function namesKind(dir: string, kind: string, put: Put): Listed {
 }
 
 /** An entries kind (a list in catalog.json): its rows, its entries in shards; its addresses and search documents. */
-function entriesKind(dir: string, kind: string, entries: CatalogEntry[], spec: CatalogKindSpec, put: Put, urls: string[], searchDocs: SearchDoc[]): Listed {
-  const full = withDetails(entries, readCatalogDetails(dir, kind));
+function entriesKind(files: Files, dir: string, kind: string, entries: CatalogEntry[], spec: CatalogKindSpec, put: Put, urls: string[], searchDocs: SearchDoc[]): Listed {
+  const full = withDetails(entries, readCatalogDetails(dir, kind, files));
   const shards = new Map<string, CatalogEntry[]>();
   for (const e of full) {
     const shard = catalogShard(entries.length, joaat(e.name ?? e.hash));
@@ -167,9 +168,11 @@ function entriesKind(dir: string, kind: string, entries: CatalogEntry[], spec: C
 }
 
 /** The kinds present, the known ones in their order, then the rest by name. */
-function presentKinds(dir: string, data: Json) {
+function presentKinds(files: Files, dir: string, data: Json) {
   const lists = Object.keys(data).filter((k) => Array.isArray(data[k]));
-  const names = readdirSync(dir)
+  const names = files
+    .list(dir)
+    .map((e) => e.name)
     .filter((f) => f.endsWith('.txt'))
     .map((f) => f.slice(0, -4));
   const order = CATALOG_KIND_SPECS.map((k) => k.kind);
@@ -181,11 +184,11 @@ function presentKinds(dir: string, data: Json) {
  * The catalog's kinds, from catalog.json's lists and the names files (`<kind>.txt`) beside it,
  * in the order the data has them (scripts/sync-docs.py sorts them): a group of files each.
  */
-export function generateCatalog(dir: string, urls: string[], searchDocs: SearchDoc[]): { catalog: CatalogInfo | null; groups: Map<string, Map<string, string>> } {
+export function generateCatalog(dir: string, urls: string[], searchDocs: SearchDoc[], files = new Files()): { catalog: CatalogInfo | null; groups: Map<string, Map<string, string>> } {
   const groups = new Map<string, Map<string, string>>();
-  if (!existsSync(join(dir, 'catalog.json'))) return { catalog: null, groups };
-  const data: Json = readJson(join(dir, 'catalog.json'));
-  const { names, present } = presentKinds(dir, data);
+  if (!files.exists(join(dir, 'catalog.json'))) return { catalog: null, groups };
+  const data: Json = readJson(files, join(dir, 'catalog.json'));
+  const { names, present } = presentKinds(files, dir, data);
 
   const kinds: CatalogKindInfo[] = [];
   for (const kind of present) {
@@ -196,7 +199,7 @@ export function generateCatalog(dir: string, urls: string[], searchDocs: SearchD
     const group = new Map<string, string>();
     const put: Put = (name, value) => group.set(name, JSON.stringify(value));
     if (!fromNames && !(data[kind] as CatalogEntry[]).length) continue;
-    const { items, info } = fromNames ? namesKind(dir, kind, put) : entriesKind(dir, kind, data[kind], spec, put, urls, searchDocs);
+    const { items, info } = fromNames ? namesKind(files, dir, kind, put) : entriesKind(files, dir, kind, data[kind], spec, put, urls, searchDocs);
     if (!items.length) continue;
     if (fromNames) urls.push(`/catalog/${kind}`);
     const pages = Math.ceil(items.length / spec.pageSize);

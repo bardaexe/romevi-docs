@@ -61,6 +61,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # romevi_hashes.py; the tests run Python with -I
+from romevi_hashes import hex32, joaat, model_key  # noqa: E402
+
+
 CATALOG = Path(r"C:\Project Americas\romevi-catalog")
 FINDINGS = Path(r"D:\romevi-dumps\findings")
 NAMES = Path(r"D:\romevi-dumps\blip-names.tsv")
@@ -103,63 +107,6 @@ ICON_CLASS_MIN = 5  # icon classes with fewer members are "other"
 STYLE_CLASS_MIN = 4
 
 
-def joaat(text):
-    """The 32-bit JOAAT of the lowercase text (Hash.Of in a script)."""
-    value = 0
-    for byte in text.lower().encode("ascii"):
-        value = (value + byte) & 0xFFFFFFFF
-        value = (value + (value << 10)) & 0xFFFFFFFF
-        value ^= value >> 6
-    value = (value + (value << 3)) & 0xFFFFFFFF
-    value ^= value >> 11
-    return (value + (value << 15)) & 0xFFFFFFFF
-
-
-M64 = (1 << 64) - 1
-
-
-def _rotl(x, r):
-    return ((x << r) | (x >> (64 - r))) & M64
-
-
-def _fmix(k):
-    k ^= k >> 33
-    k = (k * 0xFF51AFD7ED558CCD) & M64
-    k ^= k >> 33
-    k = (k * 0xC4CEB9FE1A85EC53) & M64
-    return k ^ (k >> 33)
-
-
-def model_key(name):
-    """The 64-bit model key: MurmurHash3_x64_128 of the lowercase name, seed 0, h1."""
-    data = name.lower().encode("ascii")
-    c1, c2 = 0x87C37B91114253D5, 0x4CF5AD432745937F
-    h1 = h2 = 0
-    blocks = len(data) // 16
-    for i in range(blocks):
-        k1 = int.from_bytes(data[i * 16 : i * 16 + 8], "little")
-        k2 = int.from_bytes(data[i * 16 + 8 : i * 16 + 16], "little")
-        h1 ^= (_rotl((k1 * c1) & M64, 31) * c2) & M64
-        h1 = ((_rotl(h1, 27) + h2) * 5 + 0x52DCE729) & M64
-        h2 ^= (_rotl((k2 * c2) & M64, 33) * c1) & M64
-        h2 = ((_rotl(h2, 31) + h1) * 5 + 0x38495AB5) & M64
-    tail = data[blocks * 16 :]
-    if len(tail) > 8:
-        h2 ^= (_rotl((int.from_bytes(tail[8:], "little") * c2) & M64, 33) * c1) & M64
-    if tail:
-        h1 ^= (_rotl((int.from_bytes(tail[:8], "little") * c1) & M64, 31) * c2) & M64
-    h1 ^= len(data)
-    h2 ^= len(data)
-    h1 = (h1 + h2) & M64
-    h2 = (h2 + h1) & M64
-    h1, h2 = _fmix(h1), _fmix(h2)
-    return (h1 + h2) & M64
-
-
-def hx(key):
-    return f"0x{key:08X}"
-
-
 def read_tsv(path):
     with open(path, encoding="utf-8") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
@@ -179,7 +126,7 @@ class Names:
 
     def offer(self, key, name, evidence, words=None):
         if joaat(name) != key:
-            raise ValueError(f"{name} is not the name of {hx(key)}")
+            raise ValueError(f"{name} is not the name of {hex32(key)}")
         words = words if words is not None else len(name.split("_"))
         have = self.by_key.get(key)
         if have and have[0].lower() == name.lower():
@@ -224,7 +171,7 @@ def load(args):
     for r in read_tsv(fin / "blip-styles.tsv"):
         key = key_of(r["style_key"])
         if key not in data["styles"] or key_of(data["styles"][key]["parent_key"]) != key_of(r["parent_key"]):
-            sys.exit(f"blip-style-properties.tsv and blip-styles.tsv disagree on {hx(key)}")
+            sys.exit(f"blip-style-properties.tsv and blip-styles.tsv disagree on {hex32(key)}")
     return data
 
 
@@ -305,7 +252,7 @@ def build(data):
         return found[0] if found else None
 
     def slug(names_, key):
-        return name_of(names_, key) or hx(key)
+        return name_of(names_, key) or hex32(key)
 
     # A modifier is a named BLIP_MODIFIER_ key; every other key of the table is a style.
     modifier_keys = {k for k in styles if (name_of(names, k) or "").startswith("BLIP_MODIFIER_")}
@@ -349,7 +296,7 @@ def build(data):
     counts = collections.Counter(class_of(n, "blip_", 0) for n in icon_names.values() if n)
     for key in sorted(all_icon_keys):
         name = icon_names[key]
-        e = {"name": name, "hash": hx(key)}
+        e = {"name": name, "hash": hex32(key)}
         if name:
             e["class"] = class_of(name, "blip_", ICON_CLASS_MIN, counts)
         stats, links = {}, {}
@@ -386,7 +333,7 @@ def build(data):
 
     def style_entry(key, kind):
         name = name_of(names, key)
-        e = {"name": name, "hash": hx(key)}
+        e = {"name": name, "hash": hex32(key)}
         stats, links = {}, {}
         p = parent.get(key)
         if p:
@@ -457,7 +404,7 @@ def build(data):
     def colour_entry(key, uses=True):
         name = name_of(colour_names, key)
         sets = data["colours"][key]
-        e = {"name": name, "hash": hx(key), "swatch": sets[0]}
+        e = {"name": name, "hash": hex32(key), "swatch": sets[0]}
         stats = {"RGBA": rgba_words(sets[0]), "Hex": "#" + sets[0].upper()}
         stats["The other three sets"] = ["#" + s.upper() for s in sets[1:]]
         links = {}
@@ -497,7 +444,7 @@ def build(data):
         stats["Used by the game's scripts"] = "Yes" if key in MARKER_SCRIPT_TYPES else "No"
         if name:
             stats["Name from"] = EVIDENCE_WORDS[WORD_SEARCH]
-        e = {"name": name, "hash": hx(key), "stats": stats}
+        e = {"name": name, "hash": hex32(key), "stats": stats}
         if model_name:
             e["links"] = {"Model": f"objects?q={model_name}"}
         marker_entries.append(e)
@@ -516,7 +463,7 @@ def build(data):
         "textures": len(data["textures"]),
         "textures_not_in_table": len({joaat(n) for n in data["textures"]} - set(data["icons"])),
         "parented_modifiers": sorted(name_of(names, k) for k in modifier_keys if parent.get(k)),
-        "collisions": {hx(k): sorted(v) for k, v in {**names.others, **colour_names.others}.items()},
+        "collisions": {hex32(k): sorted(v) for k, v in {**names.others, **colour_names.others}.items()},
     }
     return lists, report
 

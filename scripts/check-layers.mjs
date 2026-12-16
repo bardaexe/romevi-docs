@@ -6,7 +6,7 @@
  * .ts and .tsx file under shared/, docs-build/ and src/ is resolved to a layer and checked
  * against RULES; the script prints each import that breaks a rule and exits 1.
  *
- *   shared/          used by the build and by the browser: imports nothing but shared/
+ *   shared/          used by the build and by the browser: imports nothing but shared/ (its tests: vitest)
  *   docs-build/      the build: shared/, itself, Node and packages; never src/
  *   src/             the browser: never docs-build/ (a test file may use docs-build/testing/)
  *   src/ui, src/lib  building blocks: shared/, lib/, packages
@@ -80,7 +80,10 @@ const feature = (l) => (l.startsWith('src/features/') ? l.slice('src/features/'.
 function broken(from, spec) {
   const to = target(from, spec);
   const own = layer(from);
-  if (own === 'shared') return to.file && layer(to.file) === 'shared' ? null : 'shared/ imports nothing but shared/';
+  if (own === 'shared') {
+    if (isTest(from) && spec === 'vitest') return null;
+    return to.file && layer(to.file) === 'shared' ? null : 'shared/ imports nothing but shared/';
+  }
   if (own === 'docs-build') {
     if (to.external === 'virtual') return 'the build makes virtual modules; it does not import them';
     return to.file && layer(to.file).startsWith('src') ? 'the build never imports the browser code (src/)' : null;

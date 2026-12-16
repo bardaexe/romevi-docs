@@ -21,9 +21,9 @@
  * Each step is its own file and writes to the shared context (./context.ts), in this order:
  * guides, sidebar, reference, natives, catalog, search.
  */
-import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DocsManifest } from '../../shared/types.ts';
+import { Files } from '../files.ts';
 import { generateCatalog } from './catalog.ts';
 import { createContext, type Json } from './context.ts';
 import { loadGuides, writeGuides } from './guides.ts';
@@ -52,26 +52,27 @@ export interface Generated {
   warnings: string[];
 }
 
-const readJson = (path: string): Json => JSON.parse(readFileSync(path, 'utf8'));
+const readJson = (files: Files, path: string): Json => JSON.parse(files.read(path));
 
-function readApi(contentDir: string): Json {
-  const api: Json = readJson(join(contentDir, 'romevi-api.json'));
+function readApi(files: Files, contentDir: string): Json {
+  const api: Json = readJson(files, join(contentDir, 'romevi-api.json'));
   if (api.schema_version !== SCHEMA_VERSION) throw new Error(`romevi-api.json is of schema version ${api.schema_version}; the site reads version ${SCHEMA_VERSION}`);
   return api;
 }
 
-export function generate(contentDir: string, pagesDir: string): Generated {
-  const api = readApi(contentDir);
-  const nav: Json[] = readJson(join(contentDir, 'nav.json'));
-  const source = existsSync(join(contentDir, 'SOURCE.json')) ? readJson(join(contentDir, 'SOURCE.json')) : {};
+/** The site from content/ and pages/. `files` reads them; the build shares it with `apiBundle`. */
+export function generate(contentDir: string, pagesDir: string, files = new Files()): Generated {
+  const api = readApi(files, contentDir);
+  const nav: Json[] = readJson(files, join(contentDir, 'nav.json'));
+  const source = files.exists(join(contentDir, 'SOURCE.json')) ? readJson(files, join(contentDir, 'SOURCE.json')) : {};
   const ctx = createContext(api, referenceIds(api));
 
-  const guides = loadGuides(ctx, join(contentDir, 'site'), pagesDir);
+  const guides = loadGuides(ctx, files, join(contentDir, 'site'), pagesDir);
   writeGuides(ctx, guides);
   const { home, audiences, extra } = buildNav(ctx, nav, guides);
   const { classes, referenceKinds, html } = writeReference(ctx);
   const domains = writeNatives(ctx, html);
-  const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), ctx.urls, ctx.search);
+  const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), ctx.urls, ctx.search, files);
   ctx.urls.push('/catalog');
   ctx.put('search.json', ctx.search);
 

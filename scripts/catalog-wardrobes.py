@@ -50,6 +50,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # romevi_hashes.py; the tests run Python with -I
+from romevi_hashes import hex32, joaat  # noqa: E402
+
+
 BASE_STATE = 0x44E21C90  # JOAAT of `base`
 PEDS_LISTED = 10
 OTHER_PEDS = "Other peds"
@@ -84,22 +88,6 @@ CATEGORY_WORDS = (
     "hair heads head eyes brows lashes teeth beard bodyhair body bodies skin makeup tattoos face hands feet "
     "accessories props masks bags gloves socks belts scarves ties earrings"
 ).split()
-
-
-def joaat(text):
-    """The 32-bit JOAAT of the lowercase text (Hash.Of in a script)."""
-    value = 0
-    for byte in text.lower().encode("ascii"):
-        value = (value + byte) & 0xFFFFFFFF
-        value = (value + (value << 10)) & 0xFFFFFFFF
-        value ^= value >> 6
-    value = (value + (value << 3)) & 0xFFFFFFFF
-    value ^= value >> 11
-    return (value + (value << 15)) & 0xFFFFFFFF
-
-
-def hex32(value):
-    return f"0x{value:08X}"
 
 
 def is_fit(token):

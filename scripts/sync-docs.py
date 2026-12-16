@@ -44,6 +44,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # romevi_hashes.py; the tests run Python with -I
+from romevi_hashes import joaat, model_key  # noqa: E402
+
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 IMAGES = ROOT / "public" / "catalog"
@@ -102,59 +106,6 @@ def copy_reference(server):
         sys.exit(f"romevi-api.json has schema_version {data.get('schema_version')}; the site reads version 2")
     (CONTENT / "romevi-api.json").write_text(text, encoding="utf-8", newline="\n")
     return data["counts"]
-
-
-M64 = (1 << 64) - 1
-
-
-def _rotl(x, r):
-    return ((x << r) | (x >> (64 - r))) & M64
-
-
-def _fmix(k):
-    k ^= k >> 33
-    k = (k * 0xFF51AFD7ED558CCD) & M64
-    k ^= k >> 33
-    k = (k * 0xC4CEB9FE1A85EC53) & M64
-    return k ^ (k >> 33)
-
-
-def model_key(name):
-    """The 64-bit model key model natives take: MurmurHash3_x64_128 of the lowercase name, seed 0, h1."""
-    data = name.lower().encode("ascii")
-    c1, c2 = 0x87C37B91114253D5, 0x4CF5AD432745937F
-    h1 = h2 = 0
-    blocks = len(data) // 16
-    for i in range(blocks):
-        k1 = int.from_bytes(data[i * 16 : i * 16 + 8], "little")
-        k2 = int.from_bytes(data[i * 16 + 8 : i * 16 + 16], "little")
-        h1 ^= (_rotl((k1 * c1) & M64, 31) * c2) & M64
-        h1 = ((_rotl(h1, 27) + h2) * 5 + 0x52DCE729) & M64
-        h2 ^= (_rotl((k2 * c2) & M64, 33) * c1) & M64
-        h2 = ((_rotl(h2, 31) + h1) * 5 + 0x38495AB5) & M64
-    tail = data[blocks * 16 :]
-    if len(tail) > 8:
-        h2 ^= (_rotl((int.from_bytes(tail[8:], "little") * c2) & M64, 33) * c1) & M64
-    if tail:
-        h1 ^= (_rotl((int.from_bytes(tail[:8], "little") * c1) & M64, 31) * c2) & M64
-    h1 ^= len(data)
-    h2 ^= len(data)
-    h1 = (h1 + h2) & M64
-    h2 = (h2 + h1) & M64
-    h1, h2 = _fmix(h1), _fmix(h2)
-    return (h1 + h2) & M64
-
-
-def joaat(name):
-    """The 32-bit JOAAT of the lowercase name (Hash.Of in a script)."""
-    h = 0
-    for b in name.lower().encode("ascii"):
-        h = (h + b) & 0xFFFFFFFF
-        h = (h + (h << 10)) & 0xFFFFFFFF
-        h ^= h >> 6
-    h = (h + (h << 3)) & 0xFFFFFFFF
-    h ^= h >> 11
-    return (h + (h << 15)) & 0xFFFFFFFF
 
 
 # The kinds the website shows. Objects are names only (their keys follow from the names);

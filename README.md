@@ -64,6 +64,11 @@ python -I scripts/catalog-blips-markers.py merge <staging.json> ../romevi-catalo
 
 Their tests: `python -I -m unittest discover -s scripts -p "test_*.py"`.
 
+The game's two name hashes (the 32-bit JOAAT and the 64-bit model key) have one Python copy,
+`scripts/romevi_hashes.py`, which the scripts import from beside them. `shared/hash-vectors.json`
+lists names and their hashes; the Python, `shared/hashes.ts` and the portal's Rust are each
+tested against it, so a change to one copy that the others do not share fails a test.
+
 `shared/catalog-kinds.ts` says how a kind is shown (title, cards or names, which hash note and
 the natives that take its hash, the "Use it" example, pictures or colour swatches, its heading on
 the catalog's home page, whether it is in the site-wide search). A kind it does not list gets the
@@ -76,7 +81,8 @@ API's `GET https://api.romevi.net/api/v1/catalog/{kind}` (public, cross-origin).
 (one file per guide, per class and per natives domain, a compact natives index, the search
 index), a folder per catalog kind (`/docs-data/catalog-<kind>.<hash>/`: its pages, its entries
 in shards by hash, the objects' key lookups), `/sitemap.xml`, `/robots.txt`, and the API's
-`/content/` files. Every hashed file is cached for a year.
+`/content/` files. Every hashed file is cached for a year. The build reads `content/` and
+`pages/` once (`docs-build/files.ts`) for both the site and the API's files.
 
 `npm test` holds a golden test (`docs-build/golden.test.ts`): a SHA-256 of everything the
 generator makes from `content/` and `pages/`, kept in `docs-build/__golden__/generated.json`. A
