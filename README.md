@@ -78,6 +78,13 @@ index), a folder per catalog kind (`/docs-data/catalog-<kind>.<hash>/`: its page
 in shards by hash, the objects' key lookups), `/sitemap.xml`, `/robots.txt`, and the API's
 `/content/` files. Every hashed file is cached for a year.
 
+`npm test` holds a golden test (`docs-build/golden.test.ts`): a SHA-256 of everything the
+generator makes from `content/` and `pages/`, kept in `docs-build/__golden__/generated.json`. A
+change to the build code must leave it equal. A sync of new content changes it on purpose: look
+at what changed, then write the new fixture with `npx vitest run docs-build/golden.test.ts -u`
+and commit it with the content. The tests generate the site once per run
+(`docs-build/testing/`) and share it.
+
 ## Develop
 
 ```sh

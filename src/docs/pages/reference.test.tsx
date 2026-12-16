@@ -2,18 +2,17 @@
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 import { cleanup, render } from '@testing-library/react';
-import { resolve } from 'node:path';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generate } from '../../../docs-build/generate';
+import { generatedContent } from '../../../docs-build/testing/generated';
 import type { ClassPage, Native } from '../types';
 import { callForms } from './natives';
 import { ClassView } from './reference';
 
 vi.mock('virtual:docs', () => ({ default: { home: {}, audiences: [], extra: [], classes: [], referenceKinds: [], natives: {}, files: {} } }));
 
-// The tests run from the repository's root (jsdom gives this module no file address).
-const out = generate(resolve('content'), resolve('pages'));
+// The site generated from the real content, once for the whole test run.
+const out = generatedContent();
 const json = <T,>(name: string): T => JSON.parse(out.files.get(name)!) as T;
 
 afterEach(cleanup);

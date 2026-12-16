@@ -7,16 +7,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { catalogRow, encodeName, frontMatter, generate, generateCatalog, guidePath, readCatalogDetails, REPOSITORY_PATH, refUrl } from './generate';
+import { catalogRow, encodeName, frontMatter, generateCatalog, guidePath, readCatalogDetails, REPOSITORY_PATH, refUrl } from './generate';
 import { renderGuide, slugify } from './markdown';
 import { build, groupHash } from './plugin';
+import { generatedContent } from './testing/generated';
 import { CATALOG_ONE_FILE, catalogShard } from '../src/docs/catalog-kinds';
 import { joaat, modelKey } from '../src/docs/hashes';
 import { memberOf, nativeName, refLabel } from '../src/docs/names';
 import type { CatalogEntry, CatalogPageFile, CatalogRow, CatalogWardrobe, ClassPage, GuideData, Native, NativesIndex, RefEntry, SearchDoc } from '../src/docs/types';
 
 const content = fileURLToPath(new URL('../content', import.meta.url));
-const pages = fileURLToPath(new URL('../pages', import.meta.url));
 
 describe('addresses', () => {
   it('maps ids and files to the site', () => {
@@ -93,7 +93,7 @@ describe('guides', () => {
 });
 
 describe('the synced content', () => {
-  const out = generate(content, pages);
+  const out = generatedContent();
   const json = <T,>(name: string): T => JSON.parse(out.files.get(name)!) as T;
 
   it('reads the reference of schema version 2', () => {
@@ -207,6 +207,7 @@ describe('the synced content', () => {
     expect(out.files.get('natives-index.json')!.length).toBeLessThan(700_000);
   });
 
+  // Checks every entry of every kind, tens of thousands of assertions: longer than the default timeout.
   it('pages every kind of the catalog in a group of files', () => {
     const catalog = out.manifest.catalog;
     if (!catalog) return; // No catalog synced yet: the pages say it is coming.
@@ -297,7 +298,7 @@ describe('the synced content', () => {
       // Every prefix has its file, so none is answered with the site's page.
       for (let i = 0; i < 256; i++) expect(group.has(`k/${i.toString(16).padStart(2, '0')}.json`)).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('builds a search index of guides, classes and members, without natives', () => {
     const search = json<SearchDoc[]>('search.json');

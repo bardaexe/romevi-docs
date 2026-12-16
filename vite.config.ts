@@ -37,7 +37,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    // Generating the whole site from the synced content takes several seconds.
-    testTimeout: 60_000,
+    // Generates the site from the synced content once for every test file (docs-build/testing).
+    globalSetup: ['./docs-build/testing/global-setup.ts'],
   },
 });
