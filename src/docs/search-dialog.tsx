@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 import { useDebounced } from '@/lib/use-debounced';
 import { fetchDocFile, useNatives } from './data';
 import { search, type SearchResult } from './search';
-import type { SearchDoc } from './types';
+import type { SearchDoc } from '@shared/types';
 
 const KIND_LABEL: Record<string, string> = {
   guide: 'Guide',

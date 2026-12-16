@@ -6,11 +6,11 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pagination, paginationWindow } from '@/components/ui/pagination';
-import { preloadPages } from '../catalog-kinds';
+import { preloadPages } from '@shared/catalog-kinds';
 import { pageSearch, readListState, withFilter, withPage, writeListState } from '../catalog-state';
 import { catalogSearchPath, isFiltered } from '../data';
-import { joaat } from '../hashes';
-import type { CatalogKindInfo } from '../types';
+import { joaat } from '@shared/hashes';
+import type { CatalogKindInfo } from '@shared/types';
 import { CatalogKindPage, flatten, statLinks, swatchColour, typingIn, useFieldText } from './catalog';
 
 const kind = (over: Partial<CatalogKindInfo>): CatalogKindInfo => ({

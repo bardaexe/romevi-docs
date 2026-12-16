@@ -9,6 +9,7 @@
     "build": "node scripts/third-party-notices.mjs public/THIRD-PARTY-LICENSES.txt && tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
+    "lint:layers": "node scripts/check-layers.mjs",
     "test": "vitest run",
     "preview": "vite preview",
     "sync": "python scripts/sync-docs.py ../romevi-server"

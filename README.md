@@ -64,7 +64,7 @@ python -I scripts/catalog-blips-markers.py merge <staging.json> ../romevi-catalo
 
 Their tests: `python -I -m unittest discover -s scripts -p "test_*.py"`.
 
-`src/docs/catalog-kinds.ts` says how a kind is shown (title, cards or names, which hash note and
+`shared/catalog-kinds.ts` says how a kind is shown (title, cards or names, which hash note and
 the natives that take its hash, the "Use it" example, pictures or colour swatches, its heading on
 the catalog's home page, whether it is in the site-wide search). A kind it does not list gets the
 defaults. The site browses a kind from static page files and sends a search or a filter to the
@@ -93,6 +93,7 @@ npm run dev         # http://localhost:5174 (the catalog search goes to https://
                     # VITE_API_ORIGIN=http://127.0.0.1:8080 for a local API)
 npm run typecheck
 npm run lint
+npm run lint:layers # which part may import which (scripts/check-layers.mjs)
 npm test
 npm run build       # dist/
 ```

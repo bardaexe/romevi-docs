@@ -9,10 +9,10 @@
  * then every word somewhere (title words count most). A dot and a colon are the same to search,
  * so `Player.GetHealth` finds `Player:GetHealth`.
  */
-import { CATALOG_KIND_SPECS } from './catalog-kinds';
-import type { SearchDoc } from './types';
+import { CATALOG_KIND_SPECS } from '@shared/catalog-kinds';
+import type { SearchDoc } from '@shared/types';
 import type { NativeRow } from './data';
-import { nativeName } from './names';
+import { nativeName } from '@shared/names';
 
 export interface SearchResult {
   title: string;

@@ -5,7 +5,7 @@ import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generatedContent } from '../../../docs-build/testing/generated';
-import type { ClassPage, Native } from '../types';
+import type { ClassPage, Native } from '@shared/types';
 import { callForms } from './natives';
 import { ClassView } from './reference';
 

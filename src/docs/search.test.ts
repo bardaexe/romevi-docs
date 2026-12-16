@@ -4,8 +4,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { unpackNatives } from './data';
 import { search } from './search';
-import type { SearchDoc } from './types';
-import { NATIVE_DOCUMENTED } from './types';
+import type { SearchDoc } from '@shared/types';
+import { NATIVE_DOCUMENTED } from '@shared/types';
 
 vi.mock('virtual:docs', () => ({ default: { home: {}, audiences: [], extra: [], classes: [], files: {} } }));
 

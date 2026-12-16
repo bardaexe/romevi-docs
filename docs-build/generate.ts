@@ -45,11 +45,13 @@ import type {
   RefEntry,
   ReferenceKindInfo,
   SearchDoc,
-} from '../src/docs/types.ts';
-import { NATIVE_DOCUMENTED, NATIVE_EXAMPLES, NATIVE_REFUSED } from '../src/docs/types.ts';
-import { joaat, modelKey } from '../src/docs/hashes.ts';
-import { catalogSlug, encodeName, memberAnchor, PAGE_OBJECT_CLASS, refLabel, refUrl } from '../src/docs/names.ts';
-import { CATALOG_KIND_SPECS, CATALOG_NAMES_PAGE, catalogKindSpec, catalogShard, type CatalogKindSpec } from '../src/docs/catalog-kinds.ts';
+} from '../shared/types.ts';
+import { NATIVE_DOCUMENTED, NATIVE_EXAMPLES, NATIVE_REFUSED } from '../shared/types.ts';
+import { joaat, modelKey } from '../shared/hashes.ts';
+import { catalogSlug, encodeName, memberAnchor, PAGE_OBJECT_CLASS, refLabel, refUrl } from '../shared/names.ts';
+import { instanceOf } from '../shared/instance-names.ts';
+import { OPERATORS } from '../shared/operators.ts';
+import { CATALOG_KIND_SPECS, CATALOG_NAMES_PAGE, catalogKindSpec, catalogShard, type CatalogKindSpec } from '../shared/catalog-kinds.ts';
 
 export { catalogSlug, encodeName, refUrl };
 
@@ -149,20 +151,6 @@ const KINDS: { kind: string; key: string; title: string; description: string }[]
   { kind: 'ace', key: 'aces', title: 'ACE objects', description: 'What the server checks permissions on.' },
   { kind: 'principal', key: 'principals', title: 'Principals', description: 'Who permissions are given to.' },
 ];
-
-/** The name a class's object goes by in its members' signatures: `player:GetHealth()`. */
-const INSTANCE: Record<string, string> = {
-  InGameFunction: 'fn',
-  RelationshipGroup: 'group',
-  TaskGroup: 'group',
-  Vector2: 'vector',
-  Vector3: 'vector',
-  Vector4: 'vector',
-};
-const instanceOf = (cls: string) => INSTANCE[cls] ?? cls[0]!.toLowerCase() + cls.slice(1);
-
-const OPERATORS: Record<string, string> = { add: '+', sub: '-', mul: '*', div: '/', mod: '%', pow: '^', unm: '-', idiv: '//', concat: '..', len: '#', eq: '==', lt: '<', le: '<=' };
-
 
 function readJson(path: string): Json {
   return JSON.parse(readFileSync(path, 'utf8'));

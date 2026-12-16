@@ -14,12 +14,12 @@ import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useDebounced } from '@/lib/use-debounced';
 import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle } from '../components';
-import { CATALOG_SECTIONS, preloadPages, type CatalogKindSpec } from '../catalog-kinds';
+import { CATALOG_SECTIONS, preloadPages, type CatalogKindSpec } from '@shared/catalog-kinds';
 import { pageSearch, readListState, withFilter, withPage } from '../catalog-state';
 import { catalogKind, catalogSlug, encodeName, fetchCatalogEntry, fetchCatalogPage, isFiltered, lookupCatalogKey, manifest, searchCatalog, type CatalogFilters } from '../data';
-import { joaat, modelKey } from '../hashes';
+import { joaat, modelKey } from '@shared/hashes';
 import { useDocMeta } from '../meta';
-import type { CatalogEntry, CatalogKindInfo, CatalogPage, CatalogRow } from '../types';
+import type { CatalogEntry, CatalogKindInfo, CatalogPage, CatalogRow } from '@shared/types';
 import { Wardrobe, WornBy } from './wardrobe';
 
 /*

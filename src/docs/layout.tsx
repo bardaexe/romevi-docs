@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 import { guideByPath, manifest } from './data';
 import { clearDocMeta } from './meta';
 import { SearchDialog } from './search-dialog';
-import type { NavAudience } from './types';
+import type { NavAudience } from '@shared/types';
 
 /*
  * The docs' frame, for everyone, signed in or not: a top bar with the mark and the search, the

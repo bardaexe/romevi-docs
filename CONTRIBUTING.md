@@ -33,7 +33,7 @@ in its first lines.
    promises in the agreement for it.
 7. **Security problems** are reported privately, not in a public issue: through "Report a
    vulnerability" on the repository's Security tab, or the support page of the ROME VI portal.
-8. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before opening the pull request. The guides and the reference are written in the ROME VI server repository and copied here by `scripts/sync-docs.py`: change them there.
+8. Run `npm run lint`, `npm run lint:layers`, `npm run typecheck`, `npm test` and `npm run build` before opening the pull request. The guides and the reference are written in the ROME VI server repository and copied here by `scripts/sync-docs.py`: change them there.
 
 ## Sign-off
 

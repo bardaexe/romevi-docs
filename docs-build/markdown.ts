@@ -17,7 +17,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import powershell from 'highlight.js/lib/languages/powershell';
 import json from 'highlight.js/lib/languages/json';
 import sql from 'highlight.js/lib/languages/sql';
-import type { Heading } from '../src/docs/types.ts';
+import type { Heading } from '../shared/types.ts';
 
 hljs.registerLanguage('lua', lua);
 hljs.registerLanguage('ini', ini);

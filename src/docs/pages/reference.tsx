@@ -10,8 +10,9 @@ import { cn } from '@/lib/cn';
 import { CodeBox, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle, Prose } from '../components';
 import { classByName, manifest, refLabel, refUrl, useDocFile, useReference } from '../data';
 import { useDocMeta } from '../meta';
-import { isMemberKind } from '../names';
-import type { ClassInfo, ClassPage, Example, Member, Param, RefEntry } from '../types';
+import { instanceOf } from '@shared/instance-names';
+import { isMemberKind } from '@shared/names';
+import type { ClassInfo, ClassPage, Example, Member, Param, RefEntry } from '@shared/types';
 
 const SIDE_LABEL: Record<string, string> = {
   server: 'Server scripts',
@@ -371,7 +372,7 @@ function SubTitle({ children }: { children: ReactNode }) {
 const SECTIONS: { key: 'properties' | 'functions' | 'methods' | 'hooks' | 'page'; id: string; title: string; lead: (c: ClassPage) => string }[] = [
   { key: 'properties', id: 'properties', title: 'Properties', lead: (c) => `Read without a call, as ${holder(c)}.Name; they never change, and cannot be assigned.` },
   { key: 'functions', id: 'functions', title: 'Functions', lead: (c) => `Called on ${c.name} itself, with a dot: ${c.name}.Name(...).` },
-  { key: 'methods', id: 'methods', title: 'Methods', lead: (c) => `Called on ${article(c.name).toLowerCase()} ${instance(c.name)}, with a colon: ${instance(c.name)}:Name(...).` },
+  { key: 'methods', id: 'methods', title: 'Methods', lead: (c) => `Called on ${article(c.name).toLowerCase()} ${instanceOf(c.name)}, with a colon: ${instanceOf(c.name)}:Name(...).` },
   {
     key: 'hooks',
     id: 'hooks',
@@ -381,10 +382,8 @@ const SECTIONS: { key: 'properties' | 'functions' | 'methods' | 'hooks' | 'page'
   { key: 'page', id: 'page', title: 'In the page', lead: () => 'The page’s own JavaScript has a Nui object: what the page’s scripts call to talk to the resource.' },
 ];
 
-const holder = (c: ClassPage) => (c.kind === 'group' ? c.name : instance(c.name));
+const holder = (c: ClassPage) => (c.kind === 'group' ? c.name : instanceOf(c.name));
 
-const INSTANCE: Record<string, string> = { InGameFunction: 'fn', RelationshipGroup: 'group', TaskGroup: 'group', Vector2: 'vector', Vector3: 'vector', Vector4: 'vector' };
-const instance = (name: string) => INSTANCE[name] ?? name[0]!.toLowerCase() + name.slice(1);
 
 function useHashScroll(ready: boolean) {
   const { hash } = useLocation();
@@ -509,7 +508,7 @@ export function ClassView({ cls }: { cls: ClassPage }) {
                     <li key={m.id}>
                       <Link to={refUrl(m.id)} className="group flex flex-col gap-0.5 px-4 py-2 transition-colors hover:bg-fill-1 sm:flex-row sm:items-baseline sm:gap-4">
                         <code className="shrink-0 font-mono text-[13px] text-fg group-hover:text-accent-fg sm:w-[220px]">
-                          {instance(cls.name)}
+                          {instanceOf(cls.name)}
                           {m.kind === 'method' ? ':' : '.'}
                           {m.name}
                         </code>

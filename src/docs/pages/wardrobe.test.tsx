@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit } from '../types';
+import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit } from '@shared/types';
 import { findOutfits, OUTFITS_PAGE, outfitLabel, pageOf, Wardrobe, WornBy } from './wardrobe';
 
 const pad = (n: number) => String(n).padStart(2, '0');

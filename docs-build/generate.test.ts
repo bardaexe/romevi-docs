@@ -11,10 +11,10 @@ import { catalogRow, encodeName, frontMatter, generateCatalog, guidePath, readCa
 import { renderGuide, slugify } from './markdown';
 import { build, groupHash } from './plugin';
 import { generatedContent } from './testing/generated';
-import { CATALOG_ONE_FILE, catalogShard } from '../src/docs/catalog-kinds';
-import { joaat, modelKey } from '../src/docs/hashes';
-import { memberOf, nativeName, refLabel } from '../src/docs/names';
-import type { CatalogEntry, CatalogPageFile, CatalogRow, CatalogWardrobe, ClassPage, GuideData, Native, NativesIndex, RefEntry, SearchDoc } from '../src/docs/types';
+import { CATALOG_ONE_FILE, catalogShard } from '../shared/catalog-kinds';
+import { joaat, modelKey } from '../shared/hashes';
+import { memberOf, nativeName, refLabel } from '../shared/names';
+import type { CatalogEntry, CatalogPageFile, CatalogRow, CatalogWardrobe, ClassPage, GuideData, Native, NativesIndex, RefEntry, SearchDoc } from '../shared/types';
 
 const content = fileURLToPath(new URL('../content', import.meta.url));
 

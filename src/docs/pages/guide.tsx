@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, Prose } from '../components';
 import { guideByPath, manifest, neighbours, useDocFile } from '../data';
 import { useDocMeta } from '../meta';
-import type { GuideData, GuideRef, Heading } from '../types';
+import type { GuideData, GuideRef, Heading } from '@shared/types';
 
 const AUDIENCE: Record<string, string> = { owners: 'Server owners', developers: 'Script developers', players: 'Players' };
 

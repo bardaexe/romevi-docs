@@ -4,13 +4,13 @@
 import { useQuery } from '@tanstack/react-query';
 import manifest from 'virtual:docs';
 import { api } from '@/lib/api';
-import type { CatalogEntry, CatalogKindInfo, CatalogPage, CatalogPageFile, ClassInfo, DocsManifest, GuideRef, NativesIndex, RefEntry } from './types';
-import { NATIVE_DOCUMENTED, NATIVE_EXAMPLES, NATIVE_REFUSED } from './types';
-import { catalogShard } from './catalog-kinds';
-import { joaat } from './hashes';
-import { nativeName } from './names';
+import type { CatalogEntry, CatalogKindInfo, CatalogPage, CatalogPageFile, ClassInfo, DocsManifest, GuideRef, NativesIndex, RefEntry } from '@shared/types';
+import { NATIVE_DOCUMENTED, NATIVE_EXAMPLES, NATIVE_REFUSED } from '@shared/types';
+import { catalogShard } from '@shared/catalog-kinds';
+import { joaat } from '@shared/hashes';
+import { nativeName } from '@shared/names';
 
-export { catalogSlug, encodeName, refLabel, refUrl } from './names';
+export { catalogSlug, encodeName, refLabel, refUrl } from '@shared/names';
 
 export { manifest };
 

@@ -12,8 +12,8 @@ import { cn } from '@/lib/cn';
 import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle, Prose } from '../components';
 import { confidenceTone, findNative, manifest, useDocFile, useNatives, type NativeRow } from '../data';
 import { useDocMeta } from '../meta';
-import { nativeName } from '../names';
-import type { Native } from '../types';
+import { nativeName } from '@shared/names';
+import type { Native } from '@shared/types';
 
 /*
  * The natives database: 6,829 entries. The list loads one compact index (name, domain, hash,

@@ -10,8 +10,8 @@ import { Pagination } from '@/components/ui/pagination';
 import { cn } from '@/lib/cn';
 import { CopyValue, PartTitle } from '../components';
 import { readPage, withPage } from '../catalog-state';
-import { encodeName } from '../names';
-import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit, WardrobePiece } from '../types';
+import { encodeName } from '@shared/names';
+import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit, WardrobePiece } from '@shared/types';
 
 /*
  * A ped's wardrobe on its page: its outfits, a page of them at a time, each opening onto the
