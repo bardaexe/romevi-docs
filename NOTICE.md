@@ -1,8 +1,19 @@
 # Notices and credits
 
 The ROME VI documentation site (docs.romevi.net) is under the ROME VI Source-Available License
-1.0, with the exceptions in `LICENSE`. This page lists what it holds or is built with that is not
-ROME VI's own work.
+1.0, with the exceptions in `LICENSE`. This page credits what it holds or is built with that is
+not ROME VI's own work. The site's Credits page (`players/credits`) credits everyone whose work
+is in any part of ROME VI.
+
+## Credits
+
+| Who | What the site uses | License |
+|---|---|---|
+| ScriptHook VI contributors | The native reference data (below) | CC BY 4.0 |
+| VISE, by letilav0, https://github.com/letilav0/VISE | Native names and aliases (below) | MIT |
+| gta6-hash-database, by NotHGM, https://github.com/NotHGM/gta6-hash-database | Native aliases, and some vehicle names in the game catalog | MIT |
+| DurtyFree's GTA VI data dumps, https://github.com/DurtyFree/gta-vi-data-dumps | The vehicle, weapon and ped stats in the game catalog | No license file published; used as data, with credit |
+| The fonts and libraries below | The site's look and code | Their own licenses |
 
 ## Native reference data
 
@@ -21,7 +32,8 @@ The MIT License's text is in `LICENSES/MIT.txt`; its copyright lines are the one
 
 The names and pictures of the game catalog (`content/catalog/`, `public/catalog/`) come from
 the game. They belong to their owners and are shown to help people write scripts for it; no
-license of ROME VI covers them.
+license of ROME VI covers them. The vehicle, weapon and ped stats come from DurtyFree's GTA VI
+data dumps, and some vehicle names from gta6-hash-database (MIT, Copyright (c) 2026 NotHGM).
 
 ## Fonts
 

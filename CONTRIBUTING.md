@@ -29,11 +29,17 @@ in its first lines.
 5. **Keep notices.** Do not remove or change copyright, license or credit lines. A new source
    file starts with the copyright and `SPDX-License-Identifier` lines of its path
    (`python scripts/check-licenses.py --fix` adds them).
-6. **AI-assisted code** is welcome if you have read it, understand it, and can make the
+6. **No magic numbers.** A number whose meaning is not obvious gets a named constant with a
+   short comment saying what it is (for game offsets and hashes, also where it comes from).
+   Obvious numbers (0, 1, a clear index, a loop step) can stay.
+7. **No cryptic short names.** Names say what the thing is. Do not bind a long path or value to
+   a short name to save typing (not `D = rust.machine.defines`); imports are fine, cryptic
+   aliases are not.
+8. **AI-assisted code** is welcome if you have read it, understand it, and can make the
    promises in the agreement for it.
-7. **Security problems** are reported privately, not in a public issue: through "Report a
+9. **Security problems** are reported privately, not in a public issue: through "Report a
    vulnerability" on the repository's Security tab, or the support page of the ROME VI portal.
-8. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before opening the pull request. The guides and the reference are written in the ROME VI server repository and copied here by `scripts/sync-docs.py`: change them there.
+10. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before opening the pull request. The guides and the reference are written in the ROME VI server repository and copied here by `scripts/sync-docs.py`: change them there.
 
 ## Sign-off
 
@@ -98,10 +104,9 @@ which records your account, the date and the version of the agreement.
 > License (its section 12.4).
 
 Why the Project asks for this: most of ROME VI is published under a license that does not
-allow redistribution, and some parts (networking, sign-in, the official services) are closed.
-Without the right to choose the license of contributed code, one contribution under different
-terms would block the Project from changing its own code's license or moving code between its
-open and closed parts.
+allow redistribution. Without the right to choose the license of contributed code, one
+contribution under different terms would block the Project from changing its own code's
+license or moving code between its parts.
 
 ### For people who contributed before this agreement existed
 
