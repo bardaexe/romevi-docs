@@ -13,9 +13,6 @@ export const SIDE_LABEL: Record<string, string> = {
   console: 'Console',
   resource: 'Resources',
   player: 'Players',
-  resources: 'Handed to hooks',
-  game: 'Sent to games',
-  internal: 'Internal',
 };
 
 export const CLASS_KIND: Record<string, { one: string; many: string; tone: 'accent' | 'neutral' | 'ok' }> = {

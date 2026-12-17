@@ -45,7 +45,6 @@ const KIND_WEIGHT: Record<string, number> = {
   setting: 24,
   manifest: 20,
   shape: 18,
-  event: 14,
   convar: 14,
   reason: 12,
   ace: 10,

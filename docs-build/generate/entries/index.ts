@@ -15,7 +15,6 @@ import type { Uses } from '../uses.ts';
 import { aceEntries, principalEntries } from './aces.ts';
 import { commandEntries } from './commands.ts';
 import { convarEntries } from './convars.ts';
-import { eventEntries } from './events.ts';
 import { globalEntries } from './globals.ts';
 import { manifestEntries } from './manifest.ts';
 import { reasonEntries } from './reasons.ts';
@@ -31,7 +30,6 @@ export function buildEntries(context: Context, html: ReferenceHtml, uses: Uses, 
   reference.push(
     ...reasonEntries(html, uses, api.reasons),
     ...globalEntries(html, api.globals),
-    ...eventEntries(html, api.events),
     ...commandEntries(html, context.ids, api.commands),
     ...settingEntries(html, api.settings),
     ...convarEntries(html, api.convars),

@@ -31,7 +31,6 @@ const KIND_LABEL: Record<string, string> = {
   global: 'Lua',
   shape: 'Table',
   reason: 'Reason',
-  event: 'Event',
   command: 'Command',
   setting: 'Setting',
   manifest: 'Manifest',

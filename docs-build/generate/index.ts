@@ -15,15 +15,17 @@
  * and, when a game catalog is synced, a group of files per kind (catalog-<kind>/: its pages,
  * its entries in shards, a names kind's key lookups; see `CatalogKindInfo`), plus the manifest
  * (the sidebar, the classes, the files' and groups' names) that goes into the bundle.
- * The reference is romevi-api.json of schema version 2: the API is classes and groups, each
+ * The reference is romevi-api.json of schema version 3: the API is classes and groups, each
  * with its functions, methods, properties and hooks.
  *
  * Each step is its own file and writes to the shared context (./context.ts), in this order:
- * guides, sidebar, reference, natives, catalog, search.
+ * guides, sidebar, reference, natives, catalog, search. The manifest also carries the aliases of
+ * ids that are gone (./aliases.ts).
  */
 import { join } from 'node:path';
 import type { DocsManifest } from '../../shared/types.ts';
 import { Files } from '../files.ts';
+import { checkAliases, readAliases } from './aliases.ts';
 import { generateCatalog } from './catalog.ts';
 import { createContext, type Json } from './context.ts';
 import { loadGuides, writeGuides } from './guides.ts';
@@ -33,6 +35,7 @@ import { buildNav } from './nav.ts';
 import { writeReference } from './reference.ts';
 
 export { catalogSlug, encodeName, refUrl } from '../../shared/names.ts';
+export { checkAliases, readAliases, REFERENCE_ALIASES_FILE } from './aliases.ts';
 export { catalogRow, generateCatalog, readCatalogDetails } from './catalog.ts';
 export { REPOSITORY_PATH } from './checks.ts';
 export { frontMatter, guidePath } from './guides.ts';
@@ -75,6 +78,7 @@ export function generate(contentDir: string, pagesDir: string, files = new Files
   const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), context.urls, context.search, files);
   context.urls.push('/catalog');
   context.put('search.json', context.search);
+  const aliases = checkAliases(context, readAliases(files));
 
   return {
     manifest: {
@@ -93,6 +97,7 @@ export function generate(contentDir: string, pagesDir: string, files = new Files
       },
       catalog,
       source: { commit: source.commit ?? null, date: source.commit_date ?? null },
+      aliases,
     },
     files: context.files,
     groups,

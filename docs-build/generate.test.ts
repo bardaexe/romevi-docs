@@ -7,7 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { catalogRow, encodeName, frontMatter, generateCatalog, guidePath, readCatalogDetails, REPOSITORY_PATH, refUrl } from './generate/index.ts';
+import { catalogRow, checkAliases, encodeName, frontMatter, generateCatalog, guidePath, readAliases, readCatalogDetails, REFERENCE_ALIASES_FILE, REPOSITORY_PATH, refUrl } from './generate/index.ts';
+import { createContext } from './generate/context.ts';
+import { Files } from './files.ts';
 import { renderGuide, slugify } from './markdown';
 import { build, groupHash } from './addresses.ts';
 import { generatedContent } from './testing/generated';
@@ -28,7 +30,7 @@ describe('addresses', () => {
     expect(refUrl('ref:function/Nui.Send@ingame')).toBe('/reference/class/Nui#function-Send-ingame');
     expect(refUrl('ref:page/call')).toBe('/reference/class/Nui#page-call');
     expect(refUrl('ref:shape/PlayerHit')).toBe('/reference/shape/PlayerHit');
-    expect(refUrl('ref:event/romevi:playerDied')).toBe('/reference/event/romevi:playerDied');
+    expect(refUrl('ref:command/sv_maxclients')).toBe('/reference/command/sv_maxclients');
     expect(refUrl('ref:native/SET_ENTITY_HEALTH')).toBe('/natives/SET_ENTITY_HEALTH');
     expect(refUrl('ref:principal/group.<name>')).toBe('/reference/principal/group.%3Cname%3E');
     expect(encodeName('identifier.<kind>')).toBe('identifier.%3Ckind%3E');
@@ -65,6 +67,32 @@ describe('hashes', () => {
   });
 });
 
+describe('aliases of ids that are gone', () => {
+  it('keep an alias from an id the reference lacks to one it has, and warn about the others', () => {
+    const context = createContext({}, new Set(['ref:command/sv_hostname', 'ref:hook/Player.OnSpawned', 'ref:command/ensure']));
+    const aliases = checkAliases(context, {
+      'ref:command/hostname': 'ref:command/sv_hostname',
+      'ref:event/romevi:playerSpawned': 'ref:hook/Player.OnSpawned',
+      'ref:command/ensure': 'ref:command/start',
+      'ref:command/gone': 'ref:command/nowhere',
+    });
+    expect(aliases).toEqual({ 'ref:command/hostname': 'ref:command/sv_hostname', 'ref:event/romevi:playerSpawned': 'ref:hook/Player.OnSpawned' });
+    expect(context.warnings).toEqual([
+      'The alias ref:command/ensure → ref:command/start is not used: the reference has ref:command/ensure again',
+      'The alias ref:command/gone → ref:command/nowhere leads nowhere: the reference has no ref:command/nowhere',
+    ]);
+  });
+
+  it('are read from their file, and none when there is no file', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'romevi-aliases-'));
+    const file = join(directory, 'aliases.json');
+    expect(readAliases(new Files(), file)).toEqual({});
+    writeFileSync(file, JSON.stringify({ about: 'test', aliases: { 'ref:command/hostname': 'ref:command/sv_hostname' } }));
+    expect(readAliases(new Files(), file)).toEqual({ 'ref:command/hostname': 'ref:command/sv_hostname' });
+    rmSync(directory, { recursive: true, force: true });
+  });
+});
+
 describe('guides', () => {
   const context = {
     file: 'developers/natives.md',
@@ -96,9 +124,18 @@ describe('the synced content', () => {
   const generated = generatedContent();
   const json = <T,>(name: string): T => JSON.parse(generated.files.get(name)!) as T;
 
-  it('reads the reference of schema version 2', () => {
+  it('reads the reference of schema version 3', () => {
     const api = JSON.parse(readFileSync(`${content}/romevi-api.json`, 'utf8'));
-    expect(api.schema_version).toBe(2);
+    expect(api.schema_version).toBe(3);
+  });
+
+  it('sends every old id of the aliases file to one the reference has', () => {
+    const listed = readAliases(new Files(), REFERENCE_ALIASES_FILE);
+    // Every alias holds (checkAliases warns otherwise, and the warnings are empty below).
+    expect(generated.manifest.aliases).toEqual(listed);
+    expect(generated.manifest.aliases['ref:command/maxclients']).toBe('ref:command/sv_maxclients');
+    expect(generated.manifest.aliases['ref:command/voice_radius']).toBe('ref:setting/voice_radius');
+    expect(generated.manifest.aliases['ref:event/romevi:playerSpawned']).toBe('ref:hook/Player.OnSpawned');
   });
 
   it('has every guide of the sidebar, in its order', () => {
@@ -164,7 +201,7 @@ describe('the synced content', () => {
   it('turns the other entries into pages', () => {
     const reference = json<RefEntry[]>('reference.json');
     const kinds = new Set(reference.map((entry) => entry.kind));
-    for (const kind of ['shape', 'reason', 'global', 'event', 'command', 'setting', 'convar', 'manifest', 'ace', 'principal']) expect(kinds.has(kind), kind).toBe(true);
+    for (const kind of ['shape', 'reason', 'global', 'command', 'setting', 'convar', 'manifest', 'ace', 'principal']) expect(kinds.has(kind), kind).toBe(true);
     expect(kinds.has('function')).toBe(false);
     expect(reference.find((entry) => entry.id === 'ref:setting/accounts_database')!.status).toBe('refused');
     const hit = reference.find((entry) => entry.id === 'ref:shape/PlayerHit')!;

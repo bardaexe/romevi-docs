@@ -80,7 +80,7 @@ local (stdio) servers can reach it through a bridge such as `mcp-remote`:
 | `search_docs` | Searches the guides, the classes and their members, the other reference entries and the natives: ranked results with ids, titles and snippets. `Player:GetHealth` and `GetHealth` both find the method. |
 | `get_page` | A guide's Markdown, by its path (`developers/players`). |
 | `get_reference` | Any entry by its id. A class (`ref:class/Player`) comes with all its functions, methods, properties and hooks; a member (`ref:method/Player:SetHealth`) on its own, with its parameters, results, the reasons it gives with `false`, and its example. |
-| `list_reference` | Every entry of a kind: `class`, `function`, `method`, `property`, `hook`, `shape` (a plain table), `event`, `command`, `setting`, `manifest`, `convar`, `ace`, `principal`. |
+| `list_reference` | Every entry of a kind: `class`, `function`, `method`, `property`, `hook`, `shape` (a plain table), `command`, `setting`, `manifest`, `convar`, `ace`, `principal`. |
 | `search_natives` | Natives by name, words (`entity health`) or hash, in every domain or in one. |
 | `get_native` | One native: its domain, its three call forms, its parameters and result, its hash, how sure its name is, and its example. |
 | `list_namespaces` | The natives' domains (`Entity`, `Ped`, `Vehicle`…) and how many natives each has. |

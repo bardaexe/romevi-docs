@@ -6,6 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import type { ClassInfo, RefEntry } from '@shared/types';
 import { fetchDocFile, manifest } from './files';
 
+/** The id that took the place of an id that is gone (the manifest's aliases), or undefined. */
+export function renamedTo(id: string): string | undefined {
+  return Object.hasOwn(manifest.aliases, id) ? manifest.aliases[id] : undefined;
+}
+
 /** A class or group by name, as the manifest lists them. */
 export function classByName(name: string): ClassInfo | undefined {
   return manifest.classes.find((classInfo) => classInfo.name === name);

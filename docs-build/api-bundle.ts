@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Files } from './files.ts';
+import { REFERENCE_ALIASES_FILE } from './generate/aliases.ts';
 
 const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 const pagesDir = fileURLToPath(new URL('../pages', import.meta.url));
@@ -29,11 +30,12 @@ const VERSION_DIGITS = 16;
 
 /**
  * What the portal API reads: the guides and the site's own pages as Markdown, and the sidebar,
- * the reference, the sync's record and the catalog as the files' text. `version` is the hash of
+ * the reference, the sync's record, the catalog and the reference's aliases (old id → new id,
+ * shared/reference-aliases.json) as the files' text. `version` is the hash of
  * all of it; the API polls /content/version.json and fetches the file it names when it changes.
  * `files` reads them; the build hands it the one `generate` read with.
  */
-export function apiBundle(content = contentDir, pages = pagesDir, files = new Files()) {
+export function apiBundle(content = contentDir, pages = pagesDir, files = new Files(), aliasesFile = REFERENCE_ALIASES_FILE) {
   const optional = (path: string) => files.text(path);
   const body = {
     guides: markdownFiles(files, join(content, 'site')),
@@ -44,6 +46,7 @@ export function apiBundle(content = contentDir, pages = pagesDir, files = new Fi
     catalog: optional(join(content, 'catalog', 'catalog.json')),
     objects: optional(join(content, 'catalog', 'objects.txt')),
     object_keys: optional(join(content, 'catalog', 'objects-keys.json')),
+    aliases: optional(aliasesFile),
   };
   const json = JSON.stringify(body);
   const version = createHash('sha256').update(json).digest('hex').slice(0, VERSION_DIGITS);

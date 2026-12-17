@@ -185,6 +185,8 @@ export interface DocsManifest {
   files: Record<string, string>;
   /** Group name → its address, a folder of data files (hashed together, cached for good). */
   groups: Record<string, string>;
+  /** An old reference id → the id that took its place (shared/reference-aliases.json). */
+  aliases: Record<string, string>;
 }
 
 /** Markdown fields of the reference arrive as HTML. */
@@ -214,11 +216,11 @@ export interface RefEntry {
   summary: string;
   /** Block HTML, may be empty. */
   description: string;
-  /** Where it applies: sides of a global, contexts of a command, audience of an event. */
+  /** Where it applies: sides of a global, contexts of a command. */
   sides: string[];
   /** active, ignored, refused, read; absent when it has none. */
   status?: string;
-  /** A group for the kind's index (topic, console group, audience). */
+  /** A group for the kind's index (topic, console group, status). */
   group: string;
   signature?: string;
   params: Param[];
@@ -328,7 +330,7 @@ export interface SearchDoc {
   t: string;
   /** Address. */
   u: string;
-  /** guide · section · class · method · hook · event · … */
+  /** guide · section · class · method · hook · command · … */
   k: string;
   /** A member's own name (GetHealth), so the bare name finds it too. */
   n?: string;

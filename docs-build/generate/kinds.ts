@@ -5,7 +5,7 @@
 import type { Json } from './context.ts';
 
 /** The reference's schema this generator reads. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** The kinds that have a list page, in the order of the reference's index and the sidebar. */
 export const KINDS: { kind: string; key: string; title: string; description: string }[] = [
@@ -19,7 +19,6 @@ export const KINDS: { kind: string; key: string; title: string; description: str
   { kind: 'command', key: 'commands', title: 'Commands', description: 'Console commands and server.cfg lines.' },
   { kind: 'setting', key: 'settings', title: 'Settings', description: 'The server’s own `set <name> <value>` settings.' },
   { kind: 'shape', key: 'shapes', title: 'Tables', description: 'Plain tables with named fields: what a hook hands over, options, answers.' },
-  { kind: 'event', key: 'events', title: 'Events', description: 'The messages between the server and players’ games, and those the server hands the resources’ hooks.' },
   { kind: 'reason', key: 'reasons', title: 'Reasons', description: 'The words a method gives after `false`, when it could not do what it was asked.' },
   { kind: 'global', key: 'globals', title: 'Lua globals', description: 'Lua’s own names whose behaviour ROME VI defines.' },
   { kind: 'convar', key: 'convars', title: 'Convars', description: 'Settings the server itself uses that resources read with [`Server.GetSetting`](ref:function/Server.GetSetting).' },

@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { CodeBox, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle, Prose } from '@/layout/page-parts';
 import { refUrl } from '@shared/names';
-import { classByName, useReference } from '@/data/reference';
+import { classByName, renamedTo, useReference } from '@/data/reference';
 import { useDocMeta } from '@/layout/meta';
 import { isMemberKind } from '@shared/names';
 import { kindInfo, strip } from './labels';
@@ -16,6 +16,9 @@ import { Examples, ParamTable, Returns, SeeAlso, sideBadges, statusBadge } from 
 
 export function ReferenceEntry() {
   const { kind = '', name = '' } = useParams();
+  // An id that is gone: the page of the one that took its place.
+  const renamed = renamedTo(`ref:${kind}/${name}`);
+  if (renamed) return <Navigate to={refUrl(renamed)} replace />;
   // A class's members live on its page.
   if (isMemberKind(kind) || kind === 'page') return <Navigate to={refUrl(`ref:${kind}/${name}`)} replace />;
   return <EntryView kind={kind} name={name} />;
@@ -56,13 +59,13 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
 
       {entry.params.length > 0 && (
         <>
-          <PartTitle>{kind === 'event' ? 'Arguments' : 'Parameters'}</PartTitle>
+          <PartTitle>Parameters</PartTitle>
           <ParamTable params={entry.params} kind="param" />
         </>
       )}
       {entry.fields.length > 0 && (
         <>
-          <PartTitle>{kind === 'command' ? 'Options' : kind === 'event' ? 'What it carries' : 'Fields'}</PartTitle>
+          <PartTitle>{kind === 'command' ? 'Options' : 'Fields'}</PartTitle>
           <ParamTable params={entry.fields} kind={kind === 'command' ? 'option' : 'field'} />
         </>
       )}

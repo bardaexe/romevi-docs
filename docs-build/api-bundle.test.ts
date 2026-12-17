@@ -20,13 +20,15 @@ describe('the bundle the portal API reads', () => {
     expect(bundle.file).toBe(`/content/api.${bundle.version}.json`);
     expect(JSON.parse(bundle.index)).toEqual({ version: bundle.version, file: bundle.file });
     const body = JSON.parse(bundle.json);
-    expect(Object.keys(body)).toEqual(['version', 'guides', 'pages', 'nav', 'reference', 'source', 'catalog', 'objects', 'object_keys']);
+    expect(Object.keys(body)).toEqual(['version', 'guides', 'pages', 'nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'aliases']);
     expect(body.version).toBe(bundle.version);
     for (const [path, text] of [...body.guides, ...body.pages]) {
       expect(path).toMatch(/\.md$/);
       expect(typeof text).toBe('string');
     }
-    for (const key of ['nav', 'reference', 'source', 'catalog', 'objects', 'object_keys']) expect(['string', 'object']).toContain(typeof body[key]);
+    for (const key of ['nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'aliases']) expect(['string', 'object']).toContain(typeof body[key]);
+    // The aliases are the file's text: an old reference id → the id that took its place.
+    expect(JSON.parse(body.aliases).aliases['ref:command/hostname']).toBe('ref:command/sv_hostname');
   });
 
   it('gives null for a file that is not synced, and a new version when a file changes', () => {
@@ -37,14 +39,15 @@ describe('the bundle the portal API reads', () => {
     mkdirSync(pages);
     writeFileSync(join(content, 'site', 'index.md'), '# Home\r\n');
     writeFileSync(join(content, 'nav.json'), '[]');
-    const first = apiBundle(content, pages);
+    const noAliases = join(directory, 'aliases.json');
+    const first = apiBundle(content, pages, undefined, noAliases);
     const body = JSON.parse(first.json);
     expect(body.guides).toEqual([['index.md', '# Home\n']]);
     expect(body.pages).toEqual([]);
     expect(body.nav).toBe('[]');
-    expect([body.reference, body.source, body.catalog, body.objects, body.object_keys]).toEqual([null, null, null, null, null]);
+    expect([body.reference, body.source, body.catalog, body.objects, body.object_keys, body.aliases]).toEqual([null, null, null, null, null, null]);
     writeFileSync(join(content, 'nav.json'), '[{}]');
-    expect(apiBundle(content, pages).version).not.toBe(first.version);
+    expect(apiBundle(content, pages, undefined, noAliases).version).not.toBe(first.version);
     rmSync(directory, { recursive: true, force: true });
   });
 });
