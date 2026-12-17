@@ -12,7 +12,7 @@ good (308): `https://docs.romevi.net/docs/...` to the same path without `/docs`,
 1. **Write the pages with the code.** The guides are written in the server's repository,
    romevi-server, under `docs/site/` (Markdown with front matter; `docs/site/_nav.yml` orders the
    sidebar), in the same commit as the change they describe. The reference (classes, members,
-   events, commands, settings, natives…) is generated there too:
+   commands, settings, natives…) is generated there too:
    `cargo run -p romevi-api` writes `docs/api/romevi-api.json` (then `npm run sync` in
    `tools/vscode` for the editor extension).
 2. **Copy them here**, from this repository's root, with romevi-server checked out beside it:
@@ -36,6 +36,11 @@ good (308): `https://docs.romevi.net/docs/...` to the same path without `/docs`,
    catalog search answer from the new docs without an API deploy.
 
 The site's own pages (not from romevi-server) are in `pages/`: today the **Use with AI** page.
+
+When a sync removes or renames a reference id, add the old id and the one that took its place to
+`shared/reference-aliases.json`. The site sends the old address to the new page, the portal API
+finds the old id by it (the file is in `/content/api.<hash>.json` as `aliases`), and the build
+warns about an alias whose old id is back or whose new id is missing.
 
 ## The game catalog
 
