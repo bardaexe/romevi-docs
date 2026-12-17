@@ -1,5 +1,5 @@
 {
-  "apiVersion": "41b633f0cfc1ef66",
+  "apiVersion": "a257c1bb66e3602a",
   "manifest": "557042180dfd039d6ded0e6011c62054389b554500378a715308dfb674de7e88",
   "urls": {
     "count": 10466,
@@ -80,7 +80,7 @@
     "guide/developers/telemetry.json": "6ba296abe3839f2bd4a9deaf1d6d1f3ed4039e56a5e3931e0f802989ddc04f88",
     "guide/developers/threads-and-timers.json": "9d35ab6b1ca32c5a5883611e32e6298bcf7cfbae6d71a4af695e14c726f28ec2",
     "guide/developers/vehicles.json": "a67dc1e5a8b5db55bae2d21bd17c6e2f6ca2c3b1a0947fe85268439492dd94e1",
-    "guide/index.json": "c28d3a441b07ae9b770739f571aed93e5d3e0b73db1e98021310697d02ddfc31",
+    "guide/index.json": "f9b44be18b4d18b3fe119268c3ea722e41e961e7a355138c55e08ea9cedf6ef5",
     "guide/owners.json": "cc6cc2fd4ad23d8405d4ed48ddb2d54433d3239a5ad5645d7af003fecbe00a15",
     "guide/owners/console.json": "f1a42ced3f8e7a100458a7fdb384558c0aa928ff7aca7fb5e61d34db926a33b3",
     "guide/owners/docker.json": "e0daf9d4ae1daa50b6299cc912ce43992aff7518414857873467aa6bf15defef",
@@ -162,7 +162,7 @@
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
     "reference.json": "5000011add2b507e39960a222fa414b6bb3951f150a743d799f642d19d05805e",
-    "search.json": "4e6e4df56ddf5631a7652a7cd3d8a92b480c37a93c667872fc9e60da2a3e65c4"
+    "search.json": "96e4394e9e350e7aefbd76908e66f7cb05311dafddae0c3b8b4cbe25413a6bb2"
   },
   "groups": {
     "catalog-blip_colors": {
