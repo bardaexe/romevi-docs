@@ -51,7 +51,7 @@ from romevi_hashes import joaat, model_key  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 IMAGES = ROOT / "public" / "catalog"
-API_SCHEMA_VERSION = 2  # the romevi-api.json schema_version the site reads
+API_SCHEMA_VERSION = 3  # the romevi-api.json schema_version the site reads
 # Where each field of an outfit row sits (shared/types.ts, WardrobeOutfit).
 OUTFIT_HASH, OUTFIT_NAME, OUTFIT_PICKED = 0, 1, 2
 
