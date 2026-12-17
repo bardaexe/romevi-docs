@@ -137,7 +137,8 @@
       {
         "title": "About ROME VI",
         "pages": [
-          "players/licenses.md"
+          "players/licenses.md",
+          "players/credits.md"
         ]
       }
     ]
