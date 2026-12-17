@@ -11,7 +11,8 @@
         "title": "Getting started",
         "pages": [
           "owners/index.md",
-          "owners/install.md"
+          "owners/install.md",
+          "owners/docker.md"
         ]
       },
       {
