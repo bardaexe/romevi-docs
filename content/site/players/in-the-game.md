@@ -36,9 +36,29 @@ Other players are shown as they play in their own game:
 - **Hits look like hits.** When the server takes health off a player, you see the game's own
   flinch and reaction for that weapon and that part of the body, on them and on you. Your health
   afterwards is exactly what the server says, and only the server decides that you die.
+- **Their body** moves as it does in their game: where they aim, how they lean, wave, sit or
+  turn their head. Your game shows the pose their game drew, on servers that share poses (most
+  do; a server's owner can turn it off). The nearest players are updated most often; players
+  far away move as their game's own animation would move them.
 
 How smooth this looks depends on the connection of the player you watch: what they do reaches you
 a moment after they do it.
+
+## Talking
+
+On servers with voice, you hear the players near you, from where they stand: louder when they
+are close, from the left or the right as they are around you. A server can also put you in
+channels, a radio or a call, where you hear its members from anywhere.
+
+- **Hold N to talk** (push to talk). Choose another key, or a mouse button, in the launcher's
+  **Settings › Voice**. While you talk, **MIC** shows in the bottom-left corner.
+- **Open microphone** (off unless you turn it on in **Settings › Voice**): your game sends your
+  voice whenever you speak, and **OPEN MIC** shows in the bottom-left corner the whole time. If
+  that sign cannot be shown, the microphone stays closed.
+- You never talk while the game is not in front, while the game's own menu is open or while a
+  server's page has the keyboard. A key you pressed while a page had the keyboard talks only
+  once you let it go and press it again.
+- There is no key to mute someone: a server may give you a command or a menu for it.
 
 ## Keys the game shows
 
@@ -129,3 +149,15 @@ everyone or for you alone (in a lobby, say, or while you do a job). The key that
 then does nothing. A server can also take the icons of cash machines, shops, property, stunt
 jumps, collectibles and photo ops off your map. The story's character wheel is off on most
 servers, and the game's wanted level and police are off unless the server turns them on.
+
+A server may also give you stamina that never runs out, or show money its own way: the stamina
+bar or the cash and bank then leave your HUD. Focus, which slows the world around you, cannot be
+used on any server (see [One world, one clock](#one-world-one-clock)); its bar never shows.
+
+## When a server moves you far
+
+When a server sends you somewhere far away, you rise above where you are, cross the sky to above
+the place, and go down onto it once your game has loaded the ground there. You cannot move
+during the trip, which takes a few seconds; in a car you drive, the car and everyone in it come
+along. This keeps you from landing where the ground has not loaded yet and falling through the
+map.
