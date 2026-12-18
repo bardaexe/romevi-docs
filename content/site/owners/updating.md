@@ -111,9 +111,24 @@ the phone, the weapon, emote and character wheels, the stunt jumps, the collecti
 ops' icons, the police and the rest, each a switch in `server.cfg` (see
 [Game systems](server-cfg.md#game-systems)). Their defaults keep the game as it was, except the
 story's character wheel, which is off; and `activities off` (the default) now also takes the
-activities' icons off the map. Players need a game build made for protocol 20: a game of
+activities' icons off the map. It also adds one order from the server to a player's game: write
+the flight recorder (the console's `flightrecord`, see [Testing with bots](testing-with-bots.md)).
+A player's game now also tells the server when the player crouches, so the other players see
+them crouch; other players act out what they do (their shots, punches, jumps, climbs, reloads,
+falls), and a hit looks like a hit.
+
+It also adds players' own characters: the server can make a player a person of their own (a
+face, a body, clothes), and a **character screen** is built in, where a new player chooses
+theirs before the first spawn. It is on unless you set `set character_creator off`; see
+[Players' characters](characters.md).
+
+Players need a game build made for protocol 20: a game of
 protocol 19 cannot join this server, and a protocol 20 game cannot join an older server. See
 [Which games can join which servers](#which-games-can-join-which-servers).
+
+New for testing: a **development server** (`set development_mode on`) that runs on your own PC
+without a license key, and **bots** (`romevi-server bot`), headless players that join it. See
+[Testing with bots](testing-with-bots.md). A development server never updates itself.
 
 Protocol 19, the build before, sends the server's orders to a player's game (a spawn, a
 teleport, damage, the time and weather...) in a compact form of their own instead of as named
@@ -126,7 +141,7 @@ Your files keep working:
   `set master_directory`, `sv_description` and the others): see
   [Lines that are gone](server-cfg.md#lines-that-are-gone).
 - Resources need no change: their Lua and their `manifest.lua` work as they are. Their
-  authors find the details in [Moving to protocol 19](../developers/migrating.md).
+  authors find the details in [Moving to protocol 20](../developers/migrating.md).
 - No database needs a reset.
 
 What changed for you is on the console. `server.cfg` and the console now share one list of
@@ -194,7 +209,7 @@ Before you update a server that runs resources you did not write, ask their auth
 versions written for this API. Keep the old server build and its `resources` folder until
 they are ready.
 
-This version's session protocol is 19 (see below): players need this version's game client
+This version's session protocol is 20 (see below): players need this version's game client
 to join, and a server of this version does not talk to older clients, nor this version's
 clients to older servers.
 
