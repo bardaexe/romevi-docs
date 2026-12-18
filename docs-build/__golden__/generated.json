@@ -1,6 +1,6 @@
 {
-  "apiVersion": "fd90fe38f05783fc",
-  "manifest": "8394f9456d817950033d68ecdf1d730ae0f903500b7f914f08ea67d8fccb5924",
+  "apiVersion": "ba95610a3cbab243",
+  "manifest": "17f43a4a5932951f147bf39c3fb00c2154f428c5128484cc06566d2200729a68",
   "urls": {
     "count": 10596,
     "sha256": "58a661057b7b08344092835d445ed386898666c47d1d5fbc06efc90aefc49bba"
@@ -78,7 +78,7 @@
     "guide/developers/events.json": "994e52f9d545502902998b01ef4d1b17a650ed4c659186d9a9fbb927071e9926",
     "guide/developers/example-game-mode.json": "cd3255739529837607cd9af42c134a9866f4a1f0ce2e5043b1fada450d46c6b3",
     "guide/developers/explosions-and-fire.json": "ff4221ffc5cc99aa2872b6998b7f5d4281afdf24a31cd2bf4afaf756080b64c7",
-    "guide/developers/fights.json": "928d776af67ee90974bc83e86e1181a91868889ea4f2b3b3486414ebffad2c61",
+    "guide/developers/fights.json": "d38f82bd72efa6cba8557dcda281b45f46ed39aa4ef0c2d0730894694a689c2a",
     "guide/developers/first-resource.json": "a21f995455ff6329925d91d3f4379ed644a2b0acb555608fb6f0429ee2a13cb3",
     "guide/developers/game-systems.json": "a91d95b1c50c1d62fa72a9f6ebad1fbe8a97461e730a95bf2d99609ff28f9f4c",
     "guide/developers/http.json": "0c5a381e4b49ef431b62f692a4bd7d3df13c518dab75b953067ffcebae2ab480",
@@ -124,7 +124,7 @@
     "guide/players/builds-and-channels.json": "ba90bb638bc1c529cc11e4457cff9025360c7da6f9599a6dfc36a4a8909c731f",
     "guide/players/credits.json": "8731742e4e21eff5e3e64f0a275c2e90b604809b49c4f2c0bd201edd4b968f65",
     "guide/players/developer-mode.json": "7f8f566c61a1e7a9168776cb2498a01b15a838a3dc62d798b76d287324eacc25",
-    "guide/players/in-the-game.json": "9d8bfed58e8da1dbcfa5c8ad4f69616c2e0c88c51687924cf2efa98eb7473dd8",
+    "guide/players/in-the-game.json": "5eb293bdbada7cf1a47440819c13a00c93c5c37337c93b4b01f4cdaddca5b847",
     "guide/players/joining.json": "6f82101de05d59fc718b610955a06a0b32caea34e1fca67a9b92b8683ec4f1b3",
     "guide/players/launcher.json": "5d39cc7bc55363e04e39f01cffa8bef59470fecb2733c3ee22d5b0a803b2d357",
     "guide/players/licenses.json": "d121c059a92f0c3c1d5f82ae5e783c34a3c61e81d772bee2cfae1dd582389771",
@@ -191,7 +191,7 @@
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
     "reference.json": "e0dd2f9d93f0ef53b9cd78a3c3f1f82352b2dd9130aac2ae1a2d0fdf66c47ae2",
-    "search.json": "ffcc77c5c1ea76dcef2e39742e517bdac542e74bbbcec5457c1eedad9f2f08dd"
+    "search.json": "75ae11604d4ccd6964bd93cd124b28730d8a5282ff3ae12b7ea6ed537736c038"
   },
   "groups": {
     "catalog-blip_colors": {
