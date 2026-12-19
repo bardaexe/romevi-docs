@@ -1,9 +1,9 @@
 {
-  "apiVersion": "9ba80ed5f3dfb808",
-  "manifest": "741dc5ef246abe202f5c92215a72ba0c254ae367826c084c0f5dd371545affd2",
+  "apiVersion": "0f4ae3b5aaf7806a",
+  "manifest": "f1fc2010a43aef9e32442210977668a08499d48b744d50845754c57f0ff9ed22",
   "urls": {
-    "count": 10596,
-    "sha256": "301c364b3b9f1711bb9db5d777dcc99e3869c8df6f5046de56d2224ea75c81bb"
+    "count": 10597,
+    "sha256": "4c550dc7d1f8c8c182ecce89582837d5b7c09b443498db4db46b2b1939f041aa"
   },
   "warnings": [],
   "files": {
@@ -194,6 +194,10 @@
     "search.json": "2eedb1b8cfb57c8ad98e6bad19d285ee0153857aa4fea9cc44315b25ab9da450"
   },
   "groups": {
+    "catalog-animations": {
+      "files": 1136,
+      "sha256": "677e1a5c259a3066527c18a0016444c58eba0944382e24f47c56c04eb62b2eae"
+    },
     "catalog-blip_colors": {
       "files": 273,
       "sha256": "6834f5c2db023e3cf19cc9163c1e40909d1d0e47aa0b398b1acbdcdc3dbcf75b"
