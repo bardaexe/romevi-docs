@@ -51,7 +51,7 @@ The catalog (`../romevi-catalog/catalog.json`, local and in no repository) is sy
 python scripts/sync-docs.py ../romevi-server --catalog ../romevi-catalog/catalog.json
 ```
 
-That writes `content/catalog/` (`catalog.json`, `peds-details.jsonl`, `objects.txt`) and the
+That writes `content/catalog/` (`catalog.json`, the `<kind>-details.jsonl` files, `objects.txt`) and the
 pictures to `public/catalog/<folder>/` as WebP (needs Pillow: `pip install pillow`). The scripts
 that build the catalog from the game's files and a memory dump of the running game are in
 `scripts/` too:
@@ -65,6 +65,14 @@ python -I scripts/catalog-wardrobes.py ped-kits.jsonl <ped-outfits.tsv> ../romev
 # Blips and markers: build from the exported tables, then merge into catalog.json
 python -I scripts/catalog-blips-markers.py build
 python -I scripts/catalog-blips-markers.py merge <staging.json> ../romevi-catalog/catalog.json
+# Weapon attachments and vehicle parts: read the registries from a memory dump of the running game
+python -I scripts/catalog-parts-from-dump.py <game.dmp> --catalog ../romevi-catalog/catalog.json --out <parts folder>
+python -I scripts/catalog-weapon-attachments.py build --parts <parts folder>
+python -I scripts/catalog-weapon-attachments.py merge <parts folder>/weapon-attachments.json ../romevi-catalog/catalog.json
+python -I scripts/catalog-vehicle-parts.py build --parts <parts folder>
+python -I scripts/catalog-vehicle-parts.py merge <parts folder>/vehicle-parts.json ../romevi-catalog/catalog.json
+# The performance parts each model takes, for the server's Vehicle.GetUpgrades table
+python -I scripts/catalog-vehicle-parts.py upgrades --parts <parts folder> --out vehicle-upgrades.tsv
 ```
 
 Their tests: `python -I -m unittest discover -s scripts -p "test_*.py"`.
