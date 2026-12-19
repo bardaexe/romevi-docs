@@ -16,12 +16,15 @@ What it copies, into content/ (read by the site's build, which also publishes it
   nav.json            _nav.yml as JSON, so neither the site nor the API needs a YAML parser
   romevi-api.json     docs/api/romevi-api.json: the generated reference (natives included)
   catalog/            the game catalog, when --catalog is given: catalog.json (vehicles,
-                      weapons, weapon specs, peds, clothing, blips, markers, each in the order
+                      weapons, weapon specs, peds, clothing, blips, markers, weapon
+                      attachments, vehicle parts, each in the order
                       the site lists it, and where the data comes from; what the hashes are, in
                       our words),
                       peds-details.jsonl (each ped's wardrobe in full, one line a ped: what
                       only its own page shows; catalog.json keeps its counts and its
-                      outfits' names) and
+                      outfits' names), vehicles-details.jsonl and
+                      weapon_specs-details.jsonl (a vehicle's parts and a weapon spec's
+                      attachments by slot; catalog.json keeps how many) and
                       objects.txt (every object's name, one a line: an object's keys are
                       hashes of its name, which the site and the API compute)
   SOURCE.json         where it all came from: the server commit, whether its docs had
@@ -125,6 +128,8 @@ CATALOG_LISTS = (
     "blip_colors",
     "marker_types",
     "marker_colors",
+    "weapon_attachments",
+    "vehicle_parts",
 )
 CATALOG_META = ("game_build", "generated", "sources", "counts")
 # What the hashes are, in the site's words (the catalog's own notes are not copied).
@@ -152,6 +157,15 @@ HASH_FIELDS = {
     "whose name is not known has name null. swatch = a colour's RGBA as 8 hex digits.",
     "markers": "marker_types, marker_colors: hash = the 32-bit JOAAT of the lowercase name: the keys "
     "of a marker's type and colour, both carried in the structure _CREATE_MARKER reads.",
+    "weapon_attachments": "weapon_attachments: hash = the 32-bit JOAAT of the lowercase name (weaponmod_, "
+    "weapondeco_, weaponkit_): the key the weapon object natives take (_ADD_WEAPON_OBJECT_COMPONENTS, "
+    "_REMOVE_WEAPON_OBJECT_COMPONENT, _IS_WEAPON_MOD_ON_WEAPON_OBJECT) and player:GiveWeapon's attachments. "
+    "fits = the weapon specs whose list has it.",
+    "vehicle_parts": "vehicle_parts: hash = the part key, the 32-bit JOAAT of the part's own name, without "
+    "vehiclemod_: the key VI_APPLY_VEHICLE_LOOK_RECIPE and vehicle:SetParts take. A vehiclemod_ name is the "
+    "part's shop item (stats.Item), not the part: its hash is not a part key. A part whose name is not known "
+    "has name null and is used by this hash; its display_name is a label (Unnamed <slot> part 0x...). "
+    "Vehicles carry upgrades (the performance parts by slot, lowest level first) and parts by slot.",
 }
 
 
@@ -170,11 +184,30 @@ def wardrobe_summary(wardrobe):
 # Fields only an entry's own page shows, by kind: written in full to <kind>-details.jsonl (one
 # line an entry: {"slug", field: value}, in the kind's order) and kept in catalog.json as the
 # summary the function gives.
-DETAILS = {"peds": {"wardrobe": wardrobe_summary}}
+def slots_summary(slots):
+    """What catalog.json keeps of a vehicle's parts or a weapon spec's attachments by slot: how
+    many, in how many slots."""
+    return {"parts": sum(len(names) for names in slots.values()), "slots": len(slots)}
+
+
+DETAILS = {
+    "peds": {"wardrobe": wardrobe_summary},
+    "vehicles": {"parts": slots_summary},
+    "weapon_specs": {"attachments": slots_summary},
+}
 # Kinds listed by name alone, the entries known by their key only last in the file's own order;
 # the others put those with a picture first, then those with a display name, then the rest, each
 # by name.
-CATALOG_BY_NAME = ("clothing", "blip_styles", "blip_modifiers", "blip_colors", "marker_types", "marker_colors")
+CATALOG_BY_NAME = (
+    "clothing",
+    "blip_styles",
+    "blip_modifiers",
+    "blip_colors",
+    "marker_types",
+    "marker_colors",
+    "weapon_attachments",
+    "vehicle_parts",
+)
 
 
 def catalog_order(kind, entries):
