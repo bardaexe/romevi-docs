@@ -1,6 +1,6 @@
 {
-  "apiVersion": "39fa0ed813405506",
-  "manifest": "750108570bc29d106d32d27ba205620ac6544bb571a7d51814c58bbb9186f6be",
+  "apiVersion": "ece0c99da0b61ada",
+  "manifest": "297212e92d76973e87ecc0507188bca48fcbb22944fb7e7bf1f682a450757621",
   "urls": {
     "count": 10604,
     "sha256": "4859334504dac2bbfdbe77e53c79be389ddae14aba1dfea84e6e4bfec04ead9c"
@@ -113,13 +113,13 @@
     "guide/owners/characters.json": "21ab5575a3bffc4f59ac21667abec7c3afca03eb91fc94beb9b990c8a9f48ba3",
     "guide/owners/console.json": "383c11be74eb32fa570f683aa2f6c1971341bed283ff930a8bed353d354f0c2f",
     "guide/owners/docker.json": "95bc63fd04ad5fc8c504e479797b5197056446d13ea96f0457963da7fb1f4013",
-    "guide/owners/install.json": "310b6287ed543c87dc944760cd2c8c29756969115c1a20e36012cdc66ad44a6e",
+    "guide/owners/install.json": "abd26b8af37602d48cf6cd3b15d5663bdd9fd90d28d325740ad5f90ad70bc194",
     "guide/owners/moderation.json": "efa34a700973a84040ee43c6dfea46a2aec18860306afac2fe3f6c1ded27eed4",
     "guide/owners/permissions.json": "e3af36ffb5cb78e44384e36f76df3d6adcddb022844a8ee2cb131d43b66692c5",
-    "guide/owners/resources.json": "caa1b91a9ab8af3e5205322ca520d30143308ef2e8bddbd26ef38fd6d2edbd67",
-    "guide/owners/server-cfg.json": "ccfcc082599b7361dbc3e4f6a0aaa5575c7d3c44d2b21f687c1f2510ca5d42f2",
-    "guide/owners/testing-with-bots.json": "c10e9801dad9e168f06f479235f3fe46fa84b5ad5d1667dfa0e9454f225aa173",
-    "guide/owners/troubleshooting.json": "03fe4702990be69ad4112cd21ce9f78260d2e8fcfb1d4e6dacbcad3cb990e067",
+    "guide/owners/resources.json": "ba9a1a237ec7df89428f25224fe3a065dbdc9478d22f3875fd739604ead11c37",
+    "guide/owners/server-cfg.json": "ecb6ca9148fea8bc8577673c6802870022412ea1f1de2abfe7d35ac08ee573ab",
+    "guide/owners/testing-with-bots.json": "c4e738890107dca49091c53648ba1e1aa79718b0b1d0b838b07027c63b40e6a3",
+    "guide/owners/troubleshooting.json": "8eee7e1211b800cc5be9c9b1c5d39739ca62499f639ffdb0d1505a9485db0189",
     "guide/owners/updating.json": "f95d2c1c0a3381a9bee24f7875fe6cc2e5ea2b12cbe8aafb702d75423eade2f5",
     "guide/players.json": "0df470cf25a0d91c3aedff0494238c6f8c2c026e6931852c145ac780f9961a78",
     "guide/players/builds-and-channels.json": "ba90bb638bc1c529cc11e4457cff9025360c7da6f9599a6dfc36a4a8909c731f",
@@ -191,8 +191,8 @@
     "natives/Volume.json": "d9ac2f4a08be2678fd47ae437dcb83cbdeb6de1a91d83bd816ba7f267a2dbd7d",
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
-    "reference.json": "eb8ea303e885331e463337098a5e7ba7740d8ad2e50685821c2c769f8017c635",
-    "search.json": "7fb0b6c1173ead4db172c6e059ab69dfb473015914ff40ecfe9464b9fb86a2c9"
+    "reference.json": "cba2c3cb55408185bbaa3fe29b8aaa1e110d84b4014a8154bff88c55d4ad2024",
+    "search.json": "3d6fb3fca1cdcfe262f56d292a293819821c6a3e81a897527884df72b0e5e6f1"
   },
   "groups": {
     "catalog-animations": {
