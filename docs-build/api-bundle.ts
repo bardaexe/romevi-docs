@@ -46,6 +46,7 @@ export function apiBundle(content = contentDir, pages = pagesDir, files = new Fi
     catalog: optional(join(content, 'catalog', 'catalog.json')),
     objects: optional(join(content, 'catalog', 'objects.txt')),
     object_keys: optional(join(content, 'catalog', 'objects-keys.json')),
+    animations: optional(join(content, 'catalog', 'animations.txt')),
     aliases: optional(aliasesFile),
   };
   const json = JSON.stringify(body);

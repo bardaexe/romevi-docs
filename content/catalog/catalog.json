@@ -15,7 +15,8 @@
   "blip_modifiers": "The game's blip modifiers: the BLIP_MODIFIER_ keys of the same style table, entries without a parent that change a blip they are added to (hidden, flashing, half alpha, an overlay, a colour). BLIP_ADD_MODIFIER(blip, hash) and BLIP_REMOVE_MODIFIER take the hash, the 32-bit JOAAT of the name. Names from a word search over the game's own words, kept when the hash is a key of the table. With the colour and overlays each one carries; what the others do is said by their names only.",
   "blip_colors": "The game's named colours: every entry of its colour table (data/ui/loose/main_colortable), a 32-bit key and four RGBA colours. The first is the colour (a live blip showed it); the other three are the alternatives the game keeps beside it (assumed: its colour-blind settings). Blip styles and modifiers name their colour by this key, and so do markers. Names: the game's own text, or a word search whose hash is a key of the table; the RGBA agrees with each name.",
   "marker_types": "The game's three marker types: the keys of data/effects/markers, each with the model it draws (prop_am_ic_cr_*: cylinder, ring, arrow, by the table's own link from type to model). The names are proven by their hashes. A marker is made by _CREATE_MARKER from a structure (type key, position, colour key, rotation in radians, scale, a float 1.0), which a script cannot build.",
-  "marker_colors": "The colours the game's own scripts give markers: keys of the same colour table as the blip colours."
+  "marker_colors": "The colours the game's own scripts give markers: keys of the same colour table as the blip colours.",
+  "animations": "The game's 62,384 clip dictionaries (.zcd in its animation archives), each named in the archive index with both of its hashes proven, and their clips' names as the dictionaries list them (446,628 clips; 1597 dictionaries whose clips were not read). A dictionary and a clip go by the 32-bit JOAAT of their names. 144 dictionaries are named by the game's own scripts. A list that reached the index's 400 labels is marked as having more clips than listed. Names only: no lengths, tracks or props."
  },
  "counts": {
   "vehicles": 327,
@@ -44,7 +45,11 @@
   "marker_types": 3,
   "marker_types_named": 3,
   "marker_colors": 3,
-  "marker_colors_named": 3
+  "marker_colors_named": 3,
+  "animations": 62384,
+  "animations_clips": 446628,
+  "animations_in_scripts": 144,
+  "animations_without_clips": 1597
  },
  "hash_fields": {
   "models": "vehicles, peds, objects: hash = the 64-bit model key that model natives take (REQUEST_MODEL, IS_MODEL_VALID, CREATE_VEHICLE, GET_ENTITY_MODEL read a full qword): MurmurHash3_x64_128 of the lowercase ASCII name, seed 0, its first 64-bit half. joaat = the 32-bit JOAAT of the lowercase name (Hash.Of in a script); the game stores it next to the key as the name hash, but model natives do not take it.",

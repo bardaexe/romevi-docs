@@ -4,7 +4,7 @@
   "commit_date": "2026-12-19T18:26:30+00:00",
   "branch": "main",
   "docs_modified": false,
-  "synced_at": "2026-12-19T18:26:58+00:00",
+  "synced_at": "2026-12-19T19:31:12+00:00",
   "guides": 66,
   "reference": {
     "aces": 34,
@@ -35,7 +35,8 @@
       "blip_colors": 1010,
       "marker_types": 3,
       "marker_colors": 3,
-      "objects": 240802
+      "objects": 240802,
+      "animations": 62384
     },
     "details": {
       "peds": 2713,

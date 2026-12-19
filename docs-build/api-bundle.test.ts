@@ -20,13 +20,13 @@ describe('the bundle the portal API reads', () => {
     expect(bundle.file).toBe(`/content/api.${bundle.version}.json`);
     expect(JSON.parse(bundle.index)).toEqual({ version: bundle.version, file: bundle.file });
     const body = JSON.parse(bundle.json);
-    expect(Object.keys(body)).toEqual(['version', 'guides', 'pages', 'nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'aliases']);
+    expect(Object.keys(body)).toEqual(['version', 'guides', 'pages', 'nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'animations', 'aliases']);
     expect(body.version).toBe(bundle.version);
     for (const [path, text] of [...body.guides, ...body.pages]) {
       expect(path).toMatch(/\.md$/);
       expect(typeof text).toBe('string');
     }
-    for (const key of ['nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'aliases']) expect(['string', 'object']).toContain(typeof body[key]);
+    for (const key of ['nav', 'reference', 'source', 'catalog', 'objects', 'object_keys', 'animations', 'aliases']) expect(['string', 'object']).toContain(typeof body[key]);
     // The aliases are the file's text: an old reference id → the id that took its place.
     expect(JSON.parse(body.aliases).aliases['ref:command/hostname']).toBe('ref:command/sv_hostname');
   });
@@ -45,7 +45,7 @@ describe('the bundle the portal API reads', () => {
     expect(body.guides).toEqual([['index.md', '# Home\n']]);
     expect(body.pages).toEqual([]);
     expect(body.nav).toBe('[]');
-    expect([body.reference, body.source, body.catalog, body.objects, body.object_keys, body.aliases]).toEqual([null, null, null, null, null, null]);
+    expect([body.reference, body.source, body.catalog, body.objects, body.object_keys, body.animations, body.aliases]).toEqual([null, null, null, null, null, null, null]);
     writeFileSync(join(content, 'nav.json'), '[{}]');
     expect(apiBundle(content, pages, undefined, noAliases).version).not.toBe(first.version);
     rmSync(directory, { recursive: true, force: true });

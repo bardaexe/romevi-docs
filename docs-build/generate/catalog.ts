@@ -11,7 +11,9 @@ import { joaat, modelKey } from '../../shared/hashes.ts';
 import { catalogSlug } from '../../shared/names.ts';
 import type {
   CatalogCount,
+  CatalogDictionaryRow,
   CatalogEntry,
+  CatalogItem,
   CatalogInfo,
   CatalogKindInfo,
   CatalogPageFile,
@@ -95,8 +97,38 @@ function counts(values: (string | undefined)[]): CatalogCount[] {
 type KindInfo = Omit<CatalogKindInfo, keyof CatalogKindSpec | 'count' | 'pages' | 'group'>;
 type Put = (name: string, value: unknown) => void;
 interface Listed {
-  items: (CatalogRow | string)[];
+  items: CatalogItem[];
   info: KindInfo;
+}
+
+/** The marks after a dictionary's clips in a names file. */
+const IN_SCRIPTS_MARK = '*';
+const MORE_CLIPS_MARK = '+';
+
+/** A dictionaries file's line: its name, a tab, its clips, a tab, its marks; empty fields at the end left out. */
+function dictionaryLine(line: string): CatalogDictionaryRow {
+  const [name = '', clips = '', marks = ''] = line.split('\t');
+  const row: CatalogDictionaryRow = { name, clips: clips.split(' ').filter(Boolean) };
+  if (marks.includes(IN_SCRIPTS_MARK)) row.scripts = true;
+  if (marks.includes(MORE_CLIPS_MARK)) row.more = true;
+  return row;
+}
+
+/** A kind of dictionaries: their rows, and a lookup file per JOAAT prefix to the whole row (they have no model key). */
+function dictionariesKind(lines: string[], put: Put): Listed {
+  const dictionaries = lines.map(dictionaryLine);
+  const byJoaat = new Map<string, Record<string, CatalogDictionaryRow>>();
+  for (const row of dictionaries) {
+    const hash = joaat(row.name);
+    const prefix = hashShard(hash);
+    if (!byJoaat.has(prefix)) byJoaat.set(prefix, {});
+    byJoaat.get(prefix)![hash] = row;
+  }
+  for (const prefix of HEX_PREFIXES) {
+    put(`k/${prefix}.json`, {});
+    put(`j/${prefix}.json`, byJoaat.get(prefix) ?? {});
+  }
+  return { items: dictionaries, info: { named: dictionaries.length, images: 0, entries: 'none', classes: [], characters: [] } };
 }
 
 /** A names kind (`<kind>.txt`): the names, and a lookup file per hash prefix for each kind of key. */
@@ -104,8 +136,10 @@ function namesKind(files: Files, directory: string, kind: string, put: Put): Lis
   const list = files
     .read(join(directory, `${kind}.txt`))
     .split('\n')
-    .map((name) => name.trim())
+    .map((line) => line.trim())
     .filter(Boolean);
+  // A file whose lines carry clips after a tab is a kind of dictionaries.
+  if (list.some((line) => line.includes('\t'))) return dictionariesKind(list, put);
   // Keys are hashes of the names, worked out in the browser; the few that are not are kept.
   const odd: Record<string, [string, string | null]> = files.exists(join(directory, `${kind}-keys.json`)) ? readJson(files, join(directory, `${kind}-keys.json`)) : {};
   const byKey = new Map<string, Record<string, string>>();

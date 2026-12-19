@@ -21,9 +21,12 @@ What it copies, into content/ (read by the site's build, which also publishes it
                       our words),
                       peds-details.jsonl (each ped's wardrobe in full, one line a ped: what
                       only its own page shows; catalog.json keeps its counts and its
-                      outfits' names) and
+                      outfits' names),
                       objects.txt (every object's name, one a line: an object's keys are
-                      hashes of its name, which the site and the API compute)
+                      hashes of its name, which the site and the API compute) and
+                      animations.txt (every clip dictionary, one a line: its name, a tab and
+                      its clips' names; scripts/catalog-animations.py writes it beside
+                      catalog.json)
   SOURCE.json         where it all came from: the server commit, whether its docs had
                       uncommitted changes, the catalog's counts, and when the copy was made
 
@@ -126,6 +129,8 @@ CATALOG_LISTS = (
     "marker_types",
     "marker_colors",
 )
+# Names files beside catalog.json, copied as they are: one entry a line, its name first.
+CATALOG_NAMES_FILES = ("animations",)
 CATALOG_META = ("game_build", "generated", "sources", "counts")
 # What the hashes are, in the site's words (the catalog's own notes are not copied).
 HASH_FIELDS = {
@@ -246,6 +251,13 @@ def copy_catalog(path):
         (target / "objects-keys.json").write_text(json.dumps(odd, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"note: {len(odd)} objects whose keys are not their names' hashes; kept in objects-keys.json")
     kinds = {kind: len(summary[kind]) for kind in CATALOG_LISTS} | {"objects": len(names)}
+
+    # Names files the catalog keeps as they are (animations.txt from catalog-animations.py).
+    for kind in CATALOG_NAMES_FILES:
+        source = path.parent / f"{kind}.txt"
+        if source.is_file():
+            shutil.copyfile(source, target / source.name)
+            kinds[kind] = sum(1 for line in source.read_text(encoding="utf-8").splitlines() if line.strip())
     return kinds, details, len(images), sum(images.values())
 
 
