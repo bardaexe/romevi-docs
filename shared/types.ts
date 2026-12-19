@@ -82,8 +82,9 @@ export interface CatalogCount {
  *   p/<n>.json     page n (1-based), `CatalogPageFile`
  *   e/<xx>.json    full entries by the first two hex digits of their slug's JOAAT, or e/all.json
  *                  (`entries: 'all'`); none for a kind of names alone (`entries: 'none'`)
- *   k/<xx>.json    names alone: model key → name, by the key's first two hex digits
- *   j/<xx>.json    names alone: JOAAT → name, the same way
+ *   k/<xx>.json    names alone: model key → name, by the key's first two hex digits (empty for a
+ *                  kind of dictionaries, which go by their JOAAT only)
+ *   j/<xx>.json    names alone: JOAAT → name (a dictionary's row), the same way
  */
 export interface CatalogKindInfo extends CatalogKindSpec {
   count: number;
@@ -156,14 +157,29 @@ export interface CatalogRow {
   swatch?: string;
 }
 
+/**
+ * A line of a names kind that holds more than a name (`animations.txt`): a clip dictionary, its
+ * clips' names, `scripts` when the game's own scripts name it, `more` when it has more clips than
+ * the list holds.
+ */
+export interface CatalogDictionaryRow {
+  name: string;
+  clips: string[];
+  scripts?: true;
+  more?: true;
+}
+
+/** An item of a list: an entry's row, a dictionary, or for a names kind a name. */
+export type CatalogItem = CatalogRow | CatalogDictionaryRow | string;
+
 /** A page file: rows, or for a names kind its names. */
 export interface CatalogPageFile {
-  items: (CatalogRow | string)[];
+  items: CatalogItem[];
 }
 
 /** A page as a list shows it, from a page file or from the search API. */
 export interface CatalogPage {
-  items: (CatalogRow | string)[];
+  items: CatalogItem[];
   total: number;
   page: number;
   pages: number;

@@ -163,7 +163,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
             value={text}
             onChange={(e) => type(e.target.value)}
             maxLength={QUERY_MAX_LENGTH}
-            placeholder={info.entries === 'none' ? 'A name (chair, barrier…) or a key (0x…)' : 'Name, class or hash (0x…)'}
+            placeholder={info.placeholder ?? (info.entries === 'none' ? 'A name (chair, barrier…) or a key (0x…)' : 'Name, class or hash (0x…)')}
             aria-label={`Search ${noun}`}
             className="pl-9"
           />

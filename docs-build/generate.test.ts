@@ -13,7 +13,7 @@ import { Files } from './files.ts';
 import { renderGuide, slugify } from './markdown';
 import { build, groupHash } from './addresses.ts';
 import { generatedContent } from './testing/generated';
-import { CATALOG_ONE_FILE, catalogShard } from '../shared/catalog-kinds';
+import { CATALOG_ONE_FILE, catalogShard, hashShard } from '../shared/catalog-kinds';
 import { joaat, modelKey } from '../shared/hashes';
 import { memberOf, nativeName, refLabel } from '../shared/names';
 import type { CatalogEntry, CatalogPageFile, CatalogRow, CatalogWardrobe, ClassPage, GuideData, Native, NativesIndex, RefEntry, SearchDoc } from '../shared/types';
@@ -259,7 +259,7 @@ describe('the synced content', () => {
       expect(pages.at(-1)!.length).toBe(kindInfo.count - (kindInfo.pages - 1) * kindInfo.pageSize);
       expect(group.has(`p/${kindInfo.pages + 1}.json`)).toBe(false);
       // Every entry on exactly one page, in the data's order.
-      const listed = pages.flat().map((item) => (typeof item === 'string' ? item : (item.name ?? item.hash)));
+      const listed = pages.flat().map((item) => (typeof item === 'string' ? item : 'clips' in item ? item.name : (item.name ?? item.hash)));
       expect(new Set(listed).size, kindInfo.kind).toBe(kindInfo.count);
       if (kindInfo.entries === 'none') continue;
       const entries = data[kindInfo.kind] as CatalogEntry[];
@@ -416,6 +416,7 @@ describe('a catalog of any kind', () => {
     writeFileSync(join(directory, 'catalog.json'), JSON.stringify(catalog));
     writeFileSync(join(directory, 'objects.txt'), names.join('\n') + '\n');
     writeFileSync(join(directory, 'widgets.txt'), 'widget_a\nwidget_b\n');
+    writeFileSync(join(directory, 'animations.txt'), 'a@wave\tbase wave_a\t*\nb@sit\tidle\t+\nc@unread\n');
   };
   write({ game_build: 'test', blip_icons: blips, clothing, gizmos: [entry('gizmo_a')] });
   const urls: string[] = [];
@@ -423,7 +424,7 @@ describe('a catalog of any kind', () => {
   const { catalog, groups } = generateCatalog(directory, urls, search);
 
   it('takes every list and names file, the known kinds in their order', () => {
-    expect(catalog!.kinds.map((kindInfo) => kindInfo.kind)).toEqual(['clothing', 'objects', 'blip_icons', 'gizmos', 'widgets']);
+    expect(catalog!.kinds.map((kindInfo) => kindInfo.kind)).toEqual(['clothing', 'objects', 'animations', 'blip_icons', 'gizmos', 'widgets']);
     const blipKind = catalog!.kinds.find((kindInfo) => kindInfo.kind === 'blip_icons')!;
     expect(blipKind).toMatchObject({ title: 'Blip icons', picture: 'glyph', section: 'blips', rows: 'cards', count: 130, pages: 3, images: 130, entries: 'all' });
     expect(blipKind.classes).toEqual([
@@ -444,6 +445,18 @@ describe('a catalog of any kind', () => {
     expect(page('clothing', 2).at(-1)).toMatchObject({ name: null, hash: '0x05A365A9' });
     expect([page('objects', 1).length, page('objects', 2).length, page('objects', 3).length]).toEqual([100, 100, 50]);
     expect(page('objects', 3).at(-1)).toBe('prop_test_249');
+  });
+
+  it('lists dictionaries with their clips and marks, and looks them up by JOAAT to their rows', () => {
+    const kind = catalog!.kinds.find((kindInfo) => kindInfo.kind === 'animations')!;
+    expect(kind).toMatchObject({ rows: 'names', count: 3, named: 3, entries: 'none' });
+    const group = groups.get('catalog-animations')!;
+    const wave = { name: 'a@wave', clips: ['base', 'wave_a'], scripts: true };
+    expect((JSON.parse(group.get('p/1.json')!) as CatalogPageFile).items).toEqual([wave, { name: 'b@sit', clips: ['idle'], more: true }, { name: 'c@unread', clips: [] }]);
+    const hash = joaat('a@wave');
+    expect(JSON.parse(group.get(`j/${hashShard(hash)}.json`)!)[hash]).toEqual(wave);
+    // Dictionaries go by their JOAAT only: the model key files are there, and empty.
+    expect(group.get('k/00.json')).toBe('{}');
   });
 
   it('lists clothing as rows, counts its characters for its second filter, and leaves it out of search', () => {

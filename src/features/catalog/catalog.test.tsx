@@ -13,6 +13,7 @@ import { joaat } from '@shared/hashes';
 import type { CatalogKindInfo } from '@shared/types';
 import { CatalogKindPage } from './kind-page';
 import { typingIn, useFieldText } from './list';
+import { playLine } from './dictionaries';
 import { swatchColour } from './rows';
 import { flatten, statLinks } from './stats';
 
@@ -55,6 +56,7 @@ vi.mock('virtual:docs', () => ({
       'catalog-peds': '/docs-data/catalog-peds.0123456789',
       'catalog-objects': '/docs-data/catalog-objects.0123456789',
       'catalog-clothing': '/docs-data/catalog-clothing.0123456789',
+      'catalog-animations': '/docs-data/catalog-animations.0123456789',
     },
     catalog: {
       gameBuild: 'test',
@@ -73,6 +75,10 @@ vi.mock('virtual:docs', () => ({
           count: 150, named: 100, pages: 2, images: 0, group: 'catalog-clothing', entries: 'shards',
           classes: [{ value: 'Tops', count: 100 }, { value: 'Headwear', count: 50 }],
           characters: [{ value: 'Lucia', count: 60 }, { value: 'Unknown', count: 50 }, { value: 'Jason', count: 40 }],
+        },
+        {
+          kind: 'animations', title: 'Animations', singular: 'clip dictionary', rows: 'names', pageSize: 100, note: 'hash', use: null, picture: 'photo', search: false, section: 'game',
+          count: 2, named: 2, pages: 1, images: 0, group: 'catalog-animations', entries: 'none', classes: [], characters: [],
         },
       ],
     },
@@ -201,6 +207,9 @@ const rows = (page: number, size = 60, total = 2714) =>
 
 let requests: string[] = [];
 
+/** A dictionary the game's scripts name, with more clips than a closed row shows. */
+const WAVE = { name: 'a@wave', clips: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'wave_hello'], scripts: true as const };
+
 function respond(url: string): Response {
   const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const page = /\/docs-data\/catalog-peds\.\w+\/p\/(\d+)\.json$/.exec(url);
@@ -219,6 +228,8 @@ function respond(url: string): Response {
   if (url.startsWith('/api/v1/catalog/clothing?')) {
     return json({ kind: 'clothing', total: 1, page: 1, pages: 1, size: 100, items: [{ name: null, hash: '0x05A365A9', display_name: 'Unnamed tshirts 0x05A365A9', class: 'Tops', character: 'Unknown' }] });
   }
+  if (/\/docs-data\/catalog-animations\.\w+\/p\/1\.json$/.test(url)) return json({ items: [WAVE, { name: 'b@unread', clips: [] }] });
+  if (/\/docs-data\/catalog-animations\.\w+\/j\/\w\w\.json$/.test(url)) return json({ [joaat(WAVE.name)]: WAVE });
   const lookup = /\/docs-data\/catalog-objects\.\w+\/j\/(\w\w)\.json$/.exec(url);
   if (lookup) return json({ [joaat('prop_chair')]: 'prop_chair' });
   if (url.startsWith('/api/v1/catalog/peds?')) {
@@ -357,6 +368,26 @@ describe('a catalog list', () => {
     });
     expect(await screen.findByText('prop_chair', undefined, { timeout: 5000 })).toBeTruthy();
     expect(requests).toContain(`/docs-data/catalog-objects.0123456789/j/${key.slice(2, 4).toLowerCase()}.json`);
+    expect(requests.some((url) => url.startsWith('/api/'))).toBe(false);
+  });
+
+  it('lists dictionaries with a few clips, opens the rest with the line that plays each, and looks a hash up to its row', async () => {
+    renderList('/catalog/animations');
+    expect(await screen.findByText('a@wave')).toBeTruthy();
+    expect(screen.getByText('In the game’s scripts')).toBeTruthy();
+    expect(screen.getByText('Its clips were not read.')).toBeTruthy();
+    expect(screen.queryByText('wave_hello')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the 7 clips' }));
+    expect(screen.getByText('wave_hello')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy the line that plays wave_hello' })).toBeTruthy();
+    expect(playLine('a@wave', 'wave_hello')).toBe("player:PlayAnimation('a@wave', 'wave_hello')");
+    const hash = joaat('a@wave');
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('Search animations'), { target: { value: hash } });
+    });
+    await waitFor(() => expect(requests).toContain(`/docs-data/catalog-animations.0123456789/j/${hash.slice(2, 4).toLowerCase()}.json`));
+    await waitFor(() => expect(screen.queryByText('b@unread')).toBeNull());
+    expect(screen.getByText('a@wave')).toBeTruthy();
     expect(requests.some((url) => url.startsWith('/api/'))).toBe(false);
   });
 

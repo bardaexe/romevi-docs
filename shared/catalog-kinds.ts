@@ -68,6 +68,8 @@ export interface CatalogKindSpec {
   takes?: string[];
   /** What it is, a few sentences under the title of its page. */
   about?: string;
+  /** The search field's hint, where the one for its rows does not fit. */
+  placeholder?: string;
 }
 
 /** Entries a page of a kind shown as picture cards. */
@@ -104,6 +106,18 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
   { ...DEFAULTS, kind: 'peds', title: 'Peds', singular: 'ped', note: 'model', use: { kind: 'create', class: 'Ped' }, search: true },
   { ...DEFAULTS, kind: 'clothing', title: 'Clothing', singular: 'garment', rows: 'names', pageSize: CATALOG_NAMES_PAGE },
   { ...DEFAULTS, kind: 'objects', title: 'Objects', singular: 'object', rows: 'names', pageSize: CATALOG_NAMES_PAGE, note: 'model', use: { kind: 'create', class: 'Object' } },
+  {
+    ...DEFAULTS,
+    kind: 'animations',
+    title: 'Animations',
+    singular: 'clip dictionary',
+    rows: 'names',
+    pageSize: CATALOG_NAMES_PAGE,
+    use: null,
+    placeholder: 'Part of a dictionary’s or a clip’s name (wave, sit@ground…), or a hash (0x…)',
+    about:
+      'The game’s clip dictionaries and the clips each holds. player:PlayAnimation and ped:PlayAnimation take a dictionary’s name and one of its clips’ names; the copy button beside a clip gives the line that plays it. Search by a part of a dictionary’s or a clip’s name. A dictionary the game’s own scripts name is marked; the others the game plays by itself, or not at all.',
+  },
   {
     ...DEFAULTS,
     kind: 'blip_icons',

@@ -11,7 +11,8 @@ import { CopyValue } from '@/layout/page-parts';
 import { type CatalogKindSpec } from '@shared/catalog-kinds';
 import { catalogSlug } from '@shared/names';
 import { joaat, modelKey } from '@shared/hashes';
-import type { CatalogKindInfo, CatalogRow } from '@shared/types';
+import type { CatalogKindInfo, CatalogItem, CatalogRow } from '@shared/types';
+import { DictionaryRow } from './dictionaries';
 import { characterLabel, entryTitle, ICONS, prettyClass } from './labels';
 
 /** `ff74a6ff` → `#ff74a6ff`, or nothing for a value that is not 8 hex digits. */
@@ -64,12 +65,14 @@ export function Cards({ info, items }: { info: CatalogKindInfo; items: CatalogRo
   );
 }
 
-export function NameRows({ info, items }: { info: CatalogKindInfo; items: (CatalogRow | string)[] }) {
+export function NameRows({ info, items }: { info: CatalogKindInfo; items: CatalogItem[] }) {
   return (
     <ul className="divide-y divide-line rounded-lg border border-line">
       {items.map((item) =>
         typeof item === 'string' ? (
           <NameRow key={item} name={item} />
+        ) : 'clips' in item ? (
+          <DictionaryRow key={item.name} row={item} />
         ) : info.entries !== 'none' ? (
           <EntryRow key={item.name ?? item.hash} info={info} entry={item} />
         ) : (

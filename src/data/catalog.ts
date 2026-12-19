@@ -5,7 +5,7 @@
 import { api } from '@/lib/api';
 import { catalogShard, SHARD_DIGITS } from '@shared/catalog-kinds';
 import { joaat } from '@shared/hashes';
-import type { CatalogEntry, CatalogKindInfo, CatalogPage, CatalogPageFile, DocsManifest } from '@shared/types';
+import type { CatalogDictionaryRow, CatalogEntry, CatalogKindInfo, CatalogPage, CatalogPageFile, DocsManifest } from '@shared/types';
 import { manifest } from './files';
 
 export function catalogKind(kind: string): CatalogKindInfo | undefined {
@@ -75,11 +75,11 @@ export function searchCatalog(info: CatalogKindInfo, filters: CatalogFilters, pa
 const MODEL_KEY_DIGITS = 16;
 
 /**
- * A kind of names alone (objects): an exact key's lookup (`0x` and 8 or 16 hex digits), from its
- * static lookup files: the name, or null. Undefined when the query is not a key or the kind has
- * no lookups (a kind of full entries, whose search the API does).
+ * A kind of names alone (objects, animations): an exact key's lookup (`0x` and 8 or 16 hex digits),
+ * from its static lookup files: the name (a dictionary's row), or null. Undefined when the query
+ * is not a key or the kind has no lookups (a kind of full entries, whose search the API does).
  */
-export async function lookupCatalogKey(info: CatalogKindInfo, query: string, signal?: AbortSignal): Promise<string | null | undefined> {
+export async function lookupCatalogKey(info: CatalogKindInfo, query: string, signal?: AbortSignal): Promise<string | CatalogDictionaryRow | null | undefined> {
   const match = /^0x([0-9a-f]{8}|[0-9a-f]{16})$/i.exec(query.trim());
   if (!match || info.entries !== 'none') return undefined;
   const hex = match[1]!.toUpperCase();
@@ -87,6 +87,6 @@ export async function lookupCatalogKey(info: CatalogKindInfo, query: string, sig
   const response = await fetch(catalogFileUrl(info, path), { signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Loading ${info.title.toLowerCase()} failed (${response.status})`);
-  const map = (await response.json()) as Record<string, string>;
+  const map = (await response.json()) as Record<string, string | CatalogDictionaryRow>;
   return map[`0x${hex}`] ?? null;
 }
