@@ -28,7 +28,7 @@
     "convars": 85,
     "globals": 2,
     "manifest": 12,
-    "members": 583,
+    "members": 586,
     "natives": 6829,
     "page": 4,
     "principals": 7,
@@ -143,7 +143,7 @@
           "see": [],
           "examples": [
             {
-              "title": "A round safe zone around a hospital door",
+              "title": "A round area around a hospital door that heals",
               "lua": "local hospital = Area.CreateSphere(Vector3(-990.0, -2700.0, 20.0), 25.0)\n\nArea.OnEntered(function(area, player)\n    if area == hospital then\n        player:SetHealth(200)\n    end\nend)\n"
             }
           ],
@@ -4162,6 +4162,28 @@
             }
           ],
           "defined_in": "crates/romevi-script/src/api/event.api.toml"
+        },
+        {
+          "id": "ref:function/Event.Cancel",
+          "name": "Cancel",
+          "sides": [
+            "server"
+          ],
+          "summary": "Cancels the hook or the event whose handler calls it.",
+          "description": "Called in a handler, before it first waits. In a hook that asks (`Player.OnDamaged`,\n`Vehicle.OnEntering`...) it refuses, as returning `false` does: one refusal is enough, and the\nother handlers still run. In a handler of a resource's own event (`Event.On`), the event goes to no\nhandler after this one, in this resource or the ones started after it. Anywhere else, in a hook\nthat does not ask, or after the handler waited, it is an error.",
+          "params": [],
+          "returns": [],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Stop players from hurting each other at the spawn",
+              "lua": "local spawn = Vector3(-990.0, -2700.0, 20.0)\n\nPlayer.OnDamaged(function(player, hit)\n    if Player.Is(hit.attacker) and player:GetPosition():Distance(spawn) < 30.0 then\n        Event.Cancel()\n    end\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/event.api.toml"
         }
       ],
       "methods": [],
@@ -4264,90 +4286,6 @@
             {
               "title": "Forbid players of the same team to hurt each other",
               "lua": "Fight.SetFriendlyFire(false)\nPlayer.OnSpawned(function(player)\n    player:SetTeam('blue')\nend)\n"
-            }
-          ],
-          "defined_in": "crates/romevi-script/src/api/fight.api.toml"
-        },
-        {
-          "id": "ref:function/Fight.AddSafeZone",
-          "name": "AddSafeZone",
-          "sides": [
-            "server"
-          ],
-          "summary": "A place where nobody is hurt.",
-          "description": "A circle on the ground around the position, at any height. The same name again moves it.",
-          "params": [
-            {
-              "name": "name",
-              "type": "string",
-              "optional": false,
-              "variadic": false,
-              "doc": "1 to 64 bytes."
-            },
-            {
-              "name": "position",
-              "type": "Vector3|Vector4|table",
-              "optional": false,
-              "variadic": false,
-              "doc": "Its centre, on the map."
-            },
-            {
-              "name": "radius",
-              "type": "number",
-              "optional": false,
-              "variadic": false,
-              "doc": "In metres, up to 10000."
-            }
-          ],
-          "returns": [
-            {
-              "type": "boolean",
-              "doc": ""
-            }
-          ],
-          "reasons": [],
-          "waits": false,
-          "since": null,
-          "see": [],
-          "examples": [
-            {
-              "title": "Make a safe zone where nobody is hurt",
-              "lua": "Resource.OnStarted(function(name)\n    Fight.AddSafeZone('spawn', Vector3(-990.0, -2700.0, 20.0), 50.0)\n    print('Safe zone added')\nend)\n"
-            }
-          ],
-          "defined_in": "crates/romevi-script/src/api/fight.api.toml"
-        },
-        {
-          "id": "ref:function/Fight.RemoveSafeZone",
-          "name": "RemoveSafeZone",
-          "sides": [
-            "server"
-          ],
-          "summary": "Removes a safe zone this resource added.",
-          "description": "",
-          "params": [
-            {
-              "name": "name",
-              "type": "string",
-              "optional": false,
-              "variadic": false,
-              "doc": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "boolean",
-              "doc": "False when this resource had no zone of this name."
-            }
-          ],
-          "reasons": [],
-          "waits": false,
-          "since": null,
-          "see": [],
-          "examples": [
-            {
-              "title": "Remove the safe zone with a command",
-              "lua": "Fight.AddSafeZone('spawn', Vector3(-990.0, -2700.0, 20.0), 50.0)\nCommand.Register('unsafe', function()\n    print('Removed:', Fight.RemoveSafeZone('spawn'))\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/fight.api.toml"
@@ -12986,6 +12924,33 @@
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
         },
         {
+          "id": "ref:method/Player:GetTimeOnline",
+          "name": "GetTimeOnline",
+          "sides": [
+            "server"
+          ],
+          "summary": "How long they have been on the server, in whole seconds.",
+          "description": "Counted from when their game joined. A game that takes its seat back after a dropped connection\nkeeps its time. Reading it sends nothing.",
+          "params": [],
+          "returns": [
+            {
+              "type": "integer?",
+              "doc": "Nil once they left, and while their game is reconnecting."
+            }
+          ],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Tell a player how long they have played",
+              "lua": "Command.Register('playtime', function(player)\n    if not player then return end\n    local seconds = player:GetTimeOnline() or 0\n    print(player.Name, 'has played for', seconds // 60, 'minutes')\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/player.api.toml"
+        },
+        {
           "id": "ref:method/Player:IsAdmin",
           "name": "IsAdmin",
           "sides": [
@@ -13236,6 +13201,87 @@
             {
               "title": "Print where the player who runs a command is",
               "lua": "Command.Register('where', function(player)\n    if not player then return end\n    local position = player:GetPosition()\n    if position then print(position.x, position.y, position.z) end\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/player.api.toml"
+        },
+        {
+          "id": "ref:method/Player:GetHeading",
+          "name": "GetHeading",
+          "sides": [
+            "server"
+          ],
+          "summary": "Which way they face, in degrees.",
+          "description": "As their game last reported it and the server accepted it: at least 0 and less than 360.",
+          "params": [],
+          "returns": [
+            {
+              "type": "number?",
+              "doc": "Nil before their game reported, and once they left."
+            }
+          ],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Print which way the player who runs a command faces",
+              "lua": "Command.Register('facing', function(player)\n    if not player then return end\n    local heading = player:GetHeading()\n    if heading then print(player.Name, 'faces', math.floor(heading), 'degrees') end\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/player.api.toml"
+        },
+        {
+          "id": "ref:method/Player:GetVelocity",
+          "name": "GetVelocity",
+          "sides": [
+            "server"
+          ],
+          "summary": "How they move, in metres per second.",
+          "description": "Their vehicle's velocity while they ride one. As their game last reported it and the server accepted it.",
+          "params": [],
+          "returns": [
+            {
+              "type": "Vector3?",
+              "doc": "Nil before their game reported, and once they left."
+            }
+          ],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Print how fast a player climbs or falls",
+              "lua": "Command.Register('climb', function(player)\n    if not player then return end\n    local velocity = player:GetVelocity()\n    if velocity then print(player.Name, 'climbs at', velocity.z, 'm/s') end\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/player.api.toml"
+        },
+        {
+          "id": "ref:method/Player:GetSpeed",
+          "name": "GetSpeed",
+          "sides": [
+            "server"
+          ],
+          "summary": "How fast they move, in metres per second.",
+          "description": "The length of `player:GetVelocity()`: their vehicle's speed while they ride one.",
+          "params": [],
+          "returns": [
+            {
+              "type": "number?",
+              "doc": "Nil before their game reported, and once they left."
+            }
+          ],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Say who moves faster than a limit",
+              "lua": "local LIMIT = 60 -- metres per second\n\nCommand.Register('speeders', function()\n    for _, player in ipairs(Player.All()) do\n        local speed = player:GetSpeed()\n        if speed and speed > LIMIT then\n            print(player.Name, 'moves at', math.floor(speed), 'm/s, heading', math.floor(player:GetHeading()))\n        end\n    end\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
@@ -15263,9 +15309,9 @@
               "doc": ""
             }
           ],
-          "asks": false,
-          "summary": "The server lowered a player's health.",
-          "description": "",
+          "asks": true,
+          "summary": "A player is about to be hurt.",
+          "description": "Asked before the server lowers their health, for every hit, explosion and fire. Return `false`,\nor call `Event.Cancel()`, to refuse it: their health stays, and no game shows the damage. One\nrefusal is enough; every handler still runs. A handler that waits before it answers has allowed.\n`hit.health` is what their health will be if the hit stands.",
           "since": null,
           "see": [],
           "examples": [
@@ -23447,7 +23493,7 @@
     {
       "id": "ref:shape/PlayerHit",
       "name": "PlayerHit",
-      "summary": "What `Player.OnDamaged` hands over about one hit.",
+      "summary": "What `Player.OnDamaged` hands over about one hit, before it is taken.",
       "description": "",
       "fields": [
         {
@@ -23472,7 +23518,7 @@
           "name": "health",
           "type": "number",
           "optional": false,
-          "doc": "Their health after it."
+          "doc": "Their health after it, if it stands."
         },
         {
           "name": "bone",
