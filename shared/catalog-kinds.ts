@@ -194,6 +194,45 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
   },
 ];
 
+/** The weapon spec an attachment's example gives when no spec lists the attachment. */
+export const EXAMPLE_WEAPON_SPEC = 'weaponspec_autorifle_assault_default';
+
+/** The weapon attachments and vehicle parts: name rows, under the game's own heading. */
+export const PARTS_KIND_SPECS: CatalogKindSpec[] = [
+  {
+    ...DEFAULTS,
+    kind: 'weapon_attachments',
+    title: 'Weapon attachments',
+    singular: 'weapon attachment',
+    rows: 'names',
+    pageSize: CATALOG_NAMES_PAGE,
+    takes: ['_ADD_WEAPON_OBJECT_COMPONENTS', '_REMOVE_WEAPON_OBJECT_COMPONENT', '_IS_WEAPON_MOD_ON_WEAPON_OBJECT'],
+    about:
+      'What the game puts on a weapon: parts (weaponmod_: sights, muzzles, stocks, magazines), decorations (weapondeco_: tints, finishes, patterns and one-off skins) and kits (weaponkit_, a set of them). Each is in a slot, the list’s filter. A page lists the weapon specs that take it; decorations in no list may still fit through a group the game names by hash only. What a part changes is not read from the game.',
+    use: {
+      kind: 'code',
+      code: "Command.Register('fitted', function(player)\n    if not player then return end\n    player:GiveWeapon('{fits}', { attachments = { {key} } })\nend)",
+      note: 'Gives the player the weapon with this attachment: the server keeps it with the weapon and every game puts it on, the player’s own and their stand-in elsewhere. The game skips an attachment the weapon does not take. Tints and kits are not tried in the game yet.',
+    },
+  },
+  {
+    ...DEFAULTS,
+    kind: 'vehicle_parts',
+    title: 'Vehicle parts',
+    singular: 'vehicle part',
+    rows: 'names',
+    pageSize: CATALOG_NAMES_PAGE,
+    takes: ['VI_APPLY_VEHICLE_LOOK_RECIPE', 'VI_REMOVE_VEHICLE_LOOK_RECIPE'],
+    about:
+      'Every part a vehicle of the game carries: paint, liveries, wheels, body parts and the performance parts (engine, transmission, induction, intakes, brakes, with numbered levels). The slot is the list’s filter. A part’s key is the hash of its own name without vehiclemod_ (that name is its shop item). Parts known by their key only have no name the game holds; a vehicle’s page lists every part it carries by slot, and its upgrades.',
+    use: {
+      kind: 'code',
+      code: "Command.Register('part', function(player)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    if not vehicle then return end\n    local now = vehicle:GetParts() or {}\n    local parts = now.parts or {}\n    parts[#parts + 1] = {key}\n    vehicle:SetParts({ preset = now.preset, parts = parts })\nend)",
+      note: 'Adds this part to the shared vehicle the player is in, keeping the parts it has: SetParts replaces the list, and every game fits it once the car stands still and empty. A part the vehicle does not take is skipped.',
+    },
+  },
+];
+
 /** `weapon_specs` → Weapon specs. */
 function words(kind: string) {
   const spaced = kind.replace(/_/g, ' ');
@@ -202,7 +241,7 @@ function words(kind: string) {
 
 /** A kind's spec: its entry above, or the defaults for a kind the data has and this file not. */
 export function catalogKindSpec(kind: string): CatalogKindSpec {
-  const known = CATALOG_KIND_SPECS.find((spec) => spec.kind === kind);
+  const known = [...CATALOG_KIND_SPECS, ...PARTS_KIND_SPECS].find((spec) => spec.kind === kind);
   if (known) return known;
   const title = words(kind);
   return { ...DEFAULTS, kind, title, singular: title.toLowerCase().replace(/s$/, '') };

@@ -385,4 +385,26 @@ export interface CatalogEntry {
    * per value, in the same order); `objects?q=<name>` for an object.
    */
   links?: Record<string, string | string[]>;
+  /** Weapon attachments: the weapon specs whose list has it. Vehicle parts: the models that carry it, when few. */
+  fits?: string[];
+  /** A weapon kit: the attachments it puts on. */
+  contents?: string[];
+  /** Vehicles: the performance parts by slot, lowest level first. */
+  upgrades?: CatalogUpgrades;
+  /** Vehicles: every part its specs carry by slot (on its page; the lists and the API have the counts). */
+  parts?: CatalogSlots | CatalogSlotsCount;
+  /** Weapon specs: the attachments its list has by slot (on its page; the lists and the API have the counts). */
+  attachments?: CatalogSlots | CatalogSlotsCount;
 }
+
+/** Names (or 0x keys) by slot. */
+export type CatalogSlots = Record<string, string[]>;
+
+/** What the lists keep of `CatalogSlots`: how many, in how many slots. */
+export interface CatalogSlotsCount {
+  parts: number;
+  slots: number;
+}
+
+/** A vehicle's performance parts: a slot of one list, or of families (turbo or supercharger). */
+export type CatalogUpgrades = Record<string, string[] | Record<string, string[]>>;

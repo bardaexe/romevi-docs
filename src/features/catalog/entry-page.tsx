@@ -9,10 +9,11 @@ import { Link, useParams } from 'react-router';
 import { Badge } from '@/ui/badge';
 import { classNames } from '@/lib/class-names';
 import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle } from '@/layout/page-parts';
-import { type CatalogKindSpec } from '@shared/catalog-kinds';
+import { type CatalogKindSpec, EXAMPLE_WEAPON_SPEC } from '@shared/catalog-kinds';
 import { catalogKind, fetchCatalogEntry } from '@/data/catalog';
 import { useDocMeta } from '@/layout/meta';
 import type { CatalogEntry } from '@shared/types';
+import { EntryParts } from './parts';
 import { Wardrobe, WornBy } from './wardrobe';
 import { characterLabel, entryTitle, prettyClass } from './labels';
 import { Credits, HashNote } from './notes';
@@ -44,7 +45,9 @@ function usage(info: CatalogKindSpec, entry: CatalogEntry): { code: string; note
   if (use.kind === 'code') {
     // A name is passed as it is (natives hash it); one known by its key only, as its hash.
     const key = entry.name ? `'${entry.name}'` : entry.hash;
-    return { code: use.code.replaceAll('{key}', key), note: entry.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
+    // An attachment's example gives a weapon spec that takes it.
+    const code = use.code.replaceAll('{key}', key).replaceAll('{fits}', entry.fits?.[0] ?? EXAMPLE_WEAPON_SPEC);
+    return { code, note: entry.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
   }
   if (!entry.name) {
     // Known by its key only: a kind used by hash still is.
@@ -131,6 +134,7 @@ export function CatalogEntryPage() {
       )}
       {entry.wardrobe && Array.isArray(entry.wardrobe.outfits) && <Wardrobe wardrobe={entry.wardrobe} />}
       <WornBy entry={entry} />
+      <EntryParts kind={kind} entry={entry} />
       {stats.length > 0 && (
         <>
           <PartTitle>Data</PartTitle>

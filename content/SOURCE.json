@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
   "commit": "476bded735e8224d06cd27fc1925353900f0978a",
-  "commit_date": "2026-12-19T18:26:30+00:00",
-  "branch": "main",
+  "commit_date": "2026-12-19T18:26:30Z",
+  "branch": "HEAD",
   "docs_modified": false,
-  "synced_at": "2026-12-19T19:31:12+00:00",
+  "synced_at": "2026-12-19T19:51:03+00:00",
   "guides": 66,
   "reference": {
     "aces": 34,
@@ -35,11 +35,15 @@
       "blip_colors": 1010,
       "marker_types": 3,
       "marker_colors": 3,
+      "weapon_attachments": 3338,
+      "vehicle_parts": 41469,
       "objects": 240802,
       "animations": 62384
     },
     "details": {
       "peds": 2713,
+      "vehicles": 327,
+      "weapon_specs": 70,
       "wardrobes": {
         "peds": 2713,
         "outfits": 33684

@@ -281,10 +281,11 @@ describe('the synced content', () => {
       const first = pages[0]![0] as CatalogRow;
       expect(first).toEqual(catalogRow(entries[0]!));
       expect('stats' in first).toBe(false);
-      // Pictured first, then those with a display name, then by name; clothing and the blip and
-      // marker kinds but the icons by name alone, those known by their key only last
+      // Pictured first, then those with a display name, then by name; clothing, the blip and
+      // marker kinds but the icons, and the weapon attachments and vehicle parts by name alone,
+      // those known by their key only last
       // (scripts/sync-docs.py's order).
-      const byName = ['clothing', 'blip_styles', 'blip_modifiers', 'blip_colors', 'marker_types', 'marker_colors'].includes(kindInfo.kind);
+      const byName = ['clothing', 'blip_styles', 'blip_modifiers', 'blip_colors', 'marker_types', 'marker_colors', 'weapon_attachments', 'vehicle_parts'].includes(kindInfo.kind);
       const rank = (entry: CatalogEntry) => (byName ? 0 : (entry.image ? 0 : 2) + (entry.display_name ? 0 : 1));
       for (let i = 1; i < entries.length; i++) {
         const [previous, current] = [entries[i - 1]!, entries[i]!];
