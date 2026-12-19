@@ -202,9 +202,11 @@ ordered to the player's game at once, and again after every spawn the game confi
 | --- | --- |
 | [`player:SetArmour(armour)`](ref:method/Player:SetArmour) | Sets their armour, 0 to 100, rounded to a whole number. `true`, or `false` and [`'dead'`](ref:reason/dead) or [`'gone'`](ref:reason/gone). |
 | [`player:GetArmour()`](ref:method/Player:GetArmour) | Their armour as resources set it: 0 until one does. |
-| [`player:GiveWeapon(weapon)`](ref:method/Player:GiveWeapon) | Puts this weapon in their hands, by its `WEAPONSPEC_` name or its 32-bit hash, or a weapon of your own ([`Weapon.Define`](ref:function/Weapon.Define), see [Fights](fights.md#your-own-weapons)). Another call replaces it. `true`, or `false` and [`'dead'`](ref:reason/dead) or [`'gone'`](ref:reason/gone). |
+| [`player:GiveWeapon(weapon, options?)`](ref:method/Player:GiveWeapon) | Puts this weapon in their hands, by its `WEAPONSPEC_` name or its 32-bit hash, or a weapon of your own ([`Weapon.Define`](ref:function/Weapon.Define), see [Fights](fights.md#your-own-weapons)). `options.attachments` is a list of attachments to put on it (see below). Another call replaces both. `true`, or `false` and [`'dead'`](ref:reason/dead) or [`'gone'`](ref:reason/gone). |
 | [`player:GetWeapon()`](ref:method/Player:GetWeapon) | The 32-bit hash of the weapon the server gave (the `Weapon` when it is one of your own), or nil. |
-| [`player:RemoveWeapon()`](ref:method/Player:RemoveWeapon) | Makes the server forget the weapon it gave. |
+| [`player:RemoveWeapon()`](ref:method/Player:RemoveWeapon) | Makes the server forget the weapon it gave, and its attachments. |
+| [`player:SetWeaponAttachments(attachments)`](ref:method/Player:SetWeaponAttachments) | Replaces the attachments on the weapon the server gave; `{}` takes them all off. `true`, or `false` and [`'unarmed'`](ref:reason/unarmed) when the server gave no weapon, or [`'gone'`](ref:reason/gone). |
+| [`player:GetWeaponAttachments()`](ref:method/Player:GetWeaponAttachments) | The 32-bit hashes of the attachments on it, in the order given; `{}` when none. |
 
 - **A death takes the armour**: it is 0 afterwards until a resource sets it again.
 - The weapon stays through deaths and spawns, until `player:RemoveWeapon()` or the player leaves.
@@ -213,12 +215,45 @@ ordered to the player's game at once, and again after every spawn the game confi
 
 ```lua
 Player.OnJoining(function(player)
-    player:GiveWeapon('WEAPONSPEC_PISTOL_SERVICE_DEFAULT')
+    player:GiveWeapon('WEAPONSPEC_PISTOL_SERVICE_DEFAULT', {
+        attachments = { 'weaponmod_pistol_service_muzzle_suppressor_01' },
+    })
 end)
 
 Player.OnSpawned(function(player)
     -- A death takes the armour, so give it at every spawn.
     player:SetArmour(100)
+end)
+```
+
+### Weapon attachments
+
+Attachments are what the game puts on a weapon: **parts** (`weaponmod_` names: sights, muzzles,
+magazines, stocks), **decorations** (`weapondeco_`: tints, finishes, patterns) and **kits**
+(`weaponkit_`, a set of them). The [weapon attachments](/catalog/weapon_attachments) list of the
+game catalog has every one, with the weapon specs that take it; a weapon spec's page lists the
+attachments it takes, by slot.
+
+- Give them by name or by 32-bit hash, at most 40, each once. A list that breaks these rules
+  raises an error and changes nothing.
+- The server keeps them with the weapon and tells every game: each puts them on that player's
+  weapon in hand, their own game and everyone else's (their stand-in), and puts one back when
+  the game dropped it (a weapon drawn again, a respawn) within half a second.
+- An attachment the weapon does not take (a part of another weapon) is skipped: each game tries
+  it five times and gives it up. What the game does with two parts of one slot is not checked in
+  the game yet: give one a slot.
+- Only the server's weapon has them: a weapon the player picked up has none, and the list is
+  forgotten with the weapon (`RemoveWeapon`, a new `GiveWeapon`, the player leaving).
+- Not yet checked in the game: whether a decoration's tint and a kit's parts show the same way as
+  a part.
+
+```lua
+Command.Register('scope', function(player)
+    if not player then return end
+    local attachments = player:GetWeaponAttachments()
+    attachments[#attachments + 1] = 'weaponmod_pistol_service_sight_mdot_01'
+    local ok, why = player:SetWeaponAttachments(attachments)
+    if not ok then print('no scope:', why) end
 end)
 ```
 
@@ -245,7 +280,8 @@ end)
 | `duration` | Stop after this many milliseconds (1 to 3600000); the clip's own length if left out. |
 | `rate` | How fast: -10 to 10 times the clip's own speed, not 0. |
 | `startPhase` | Where in the clip it starts, 0 to 1. |
-| `flags`, `aiFlags` | The game's own animation flags and animation task flags, passed as they are. |
+| `flags`, `aiFlags`, `ikFlags` | The game's own animation flags, animation task flags and IK flags, passed as they are. `aiFlags = 1` plays the clip beside what the player does, so the legs keep moving; `ikFlags = 0x8000` is the game's upper-body flag. |
+| `blendInDuration`, `blendOutDuration` | How long the clip takes to blend in, and to blend out when it ends: 0 to 10000 milliseconds, 125 each if left out (what the game's own scripts use most). 0 starts or ends it at once. |
 
 - One animation a player: another call replaces it. It ends with
   [`player:StopAnimation()`](ref:method/Player:StopAnimation), when its `duration` passed, when the
@@ -256,7 +292,10 @@ end)
   [Custom assets](custom-assets.md)) is named by its file's name without `.zcd`.
 - A game that starts showing an animation late starts it from `startPhase`, not where the
   player's own game is in it.
+- Dictionary and clip names are 1 to 128 characters: the game's longest dictionary name is 120.
 - Peds have their own: [`ped:PlayAnimation`](ref:method/Ped:PlayAnimation).
+- [Emotes and item animations](emotes-and-item-animations.md) lists ready clips of the game's:
+  gestures, poses to hold, and healing, armour and adrenaline clips.
 
 ## Money
 
@@ -296,6 +335,43 @@ Player.OnJoining(function(player)
     print(player.Name, 'plays for', player:GetTeam())
 end)
 ```
+
+## Passing through other players
+
+[`player:SetCollidesWith(other, false)`](ref:method/Player:SetCollidesWith) makes two players
+pass through each other, on foot and in their cars; `true` lets go.
+[`player:SetCollidesWithPlayers(false)`](ref:method/Player:SetCollidesWithPlayers) makes a player
+pass through every other player, those who join later too.
+[`player:HasCollisionWith(other)`](ref:method/Player:HasCollisionWith) and
+[`player:HasCollisionWithPlayers()`](ref:method/Player:HasCollisionWithPlayers) read it.
+
+- The server keeps it and tells every game, and a game whose player spawns later is told then.
+- Each resource holds its own: two players collide again once every resource that made them pass
+  let go, stopped, or one of them left. A server holds at most 4,096 pairs.
+- The game keeps a short list (20 entries) of what one body passes through. Each game applies it
+  to the **nine nearest** players it should pass through, with their cars; players further away
+  collide until they come closer.
+- Only touching is changed. Bullets and blows still hurt: use [`Fight`](fights.md) rules (teams,
+  friendly fire) to stop players hurting each other.
+
+A safe zone where players pass through each other, built from an [area](areas.md):
+
+```lua
+local zone = Area.CreateSphere(Vector3(120.0, -1300.0, 29.0), 80.0)
+
+Area.OnEntered(function(area, player)
+    if area == zone then player:SetCollidesWithPlayers(false) end
+end)
+
+Area.OnLeft(function(area, player)
+    if area == zone then player:SetCollidesWithPlayers(true) end
+end)
+```
+
+To move a player out of sight while the screen is dark, fade it out first in their game: see
+[Natives](natives.md#fading-the-screen).
+
+This is built on the server and in the game client, and **not tried in the game yet**.
 
 ## Vehicles
 

@@ -204,6 +204,8 @@ has every argument and result.
 | `SetPedIntoVehicle` on a player's ped | [`player:PutInVehicle(vehicle, seat?)`](ref:method/Player:PutInVehicle) | |
 | `TaskLeaveVehicle` on a player's ped | [`player:LeaveVehicle()`](ref:method/Player:LeaveVehicle) | |
 | `GetPlayerRoutingBucket`, `SetPlayerRoutingBucket` | [`player:GetBucket()`](ref:method/Player:GetBucket), [`player:SetBucket(bucket)`](ref:method/Player:SetBucket) | A `Bucket`, or its number. |
+| `SetLocalPlayerAsGhost`, `SetEntityNoCollisionEntity` between players | [`player:SetCollidesWithPlayers(false)`](ref:method/Player:SetCollidesWithPlayers), [`player:SetCollidesWith(other, false)`](ref:method/Player:SetCollidesWith) | Kept by the server and shown in every game; the nine nearest players at a time. Damage is a `Fight` rule. |
+| `DoScreenFadeOut`, `DoScreenFadeIn` | [`_INITIATE_SCREEN_FADE_OUT`](ref:native/_INITIATE_SCREEN_FADE_OUT) and [`_REVOKE_SCREEN_FADE_OUT`](ref:native/_REVOKE_SCREEN_FADE_OUT) in an in-game function | A request with an owner of your choosing; revoke it with the same owner. |
 
 ### Commands and keys
 
@@ -259,7 +261,7 @@ has every argument and result.
 | `TaskGoToEntity` | [`ped:Follow(target, distance?, speed?)`](ref:method/Ped:Follow) | |
 | `TaskFollowToOffsetOfEntity` | [`ped:FollowAtOffset(target, offset, speed?)`](ref:method/Ped:FollowAtOffset) | |
 | `TaskCombatPed` | [`ped:Attack(target)`](ref:method/Ped:Attack) | A player or another ped. |
-| `TaskPlayAnim(ped, dictionary, name, ...)` | [`ped:PlayAnimation(dictionary, name, options?)`](ref:method/Ped:PlayAnimation) | `options = { duration, flags, aiFlags }`, the game's own flags. |
+| `TaskPlayAnim(ped, dictionary, name, ...)` | [`ped:PlayAnimation(dictionary, name, options?)`](ref:method/Ped:PlayAnimation) | `options = { duration, flags, aiFlags, ikFlags, blendInDuration, blendOutDuration }`, the game's own flags. The blends are durations in milliseconds, not the old blend speeds. |
 | `TaskStandStill`, `TaskWanderStandard` | [`ped:StandStill()`](ref:method/Ped:StandStill), [`ped:Wander()`](ref:method/Ped:Wander) | |
 | `ClearPedTasks`, `ClearPedTasksImmediately`, `ClearPedSecondaryTask` | [`ped:ClearTask()`](ref:method/Ped:ClearTask) | |
 | `AddRelationshipGroup(name)` | [`RelationshipGroup.Create(name)`](ref:function/RelationshipGroup.Create) | Returns the group. |
@@ -277,6 +279,9 @@ has every argument and result.
 | `DoorSystemSetDoorState`, `DoorSystemGetDoorState` | [`door:SetLocked(locked)`](ref:method/Door:SetLocked), [`door:IsLocked()`](ref:method/Door:IsLocked) | A boolean. |
 | `IsDoorRegisteredWithSystem(hash)` | `Door.Get(name) ~= nil` | |
 | `RemoveDoorFromSystem(hash)` | [`door:Remove()`](ref:method/Door:Remove) | |
+| `AddBlipForCoord`, `AddBlipForRadius`, `AddBlipForEntity` | [`Blip.Create(target, options)`](ref:function/Blip.Create) | Made on the server, for everyone or `visibleTo`. |
+| `BeginTextCommandSetBlipName` and `EndTextCommandSetBlipName` | The blip's `label`, [`blip:SetLabel(label)`](ref:method/Blip:SetLabel) | Plain words, 1 to 64 bytes. |
+| `SetBlipColour` | The blip's `colour`, [`blip:SetColour(colour)`](ref:method/Blip:SetColour) | `red`, `green`, `blue`, `yellow` or `white`, not a number. |
 
 ### Routing buckets
 
@@ -554,7 +559,9 @@ Nothing translates GTA V's names or hashes:
   not exist in GTA VI. Weapons are `WEAPONSPEC_` names (`'WEAPONSPEC_PISTOL_SERVICE_DEFAULT'`);
   vehicles are GTA VI's (`'airbus'`).
 - A model is its name or its 64-bit key (`Hash.Model`), never a 32-bit hash.
-- Animation flags are GTA VI's own and passed as they are.
+- Animation flags are GTA VI's own and passed as they are. Clip names are never carried over:
+  pick them from [Emotes and item animations](emotes-and-item-animations.md) or [the catalog's
+  animations](/catalog/animations). A blend is a duration in milliseconds (`blendInDuration`), not a blend speed.
 - Coordinates from GTA V's map mean nothing in GTA VI's.
 
 Replace each name with GTA VI's. Where GTA VI's is not known, leave the feature out and say so.
