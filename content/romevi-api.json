@@ -28,7 +28,7 @@
     "convars": 85,
     "globals": 2,
     "manifest": 12,
-    "members": 586,
+    "members": 587,
     "natives": 6829,
     "page": 4,
     "principals": 7,
@@ -12543,7 +12543,7 @@
           "sides": [
             "server"
           ],
-          "summary": "Their portal account (`account:3f2a-77`): the same on every server and across name changes.",
+          "summary": "Their portal account (`account:3f2a-77`): the same id on every server and across name changes; what a server keeps under it is that server's own.",
           "description": "Save a player's data under it. Nil only for a player who joined without signing in, which a\nserver that requires the portal does not allow.",
           "since": null,
           "see": [],
@@ -12755,7 +12755,7 @@
           "sides": [
             "server"
           ],
-          "summary": "The cash and bank of a portal account, connected or not.",
+          "summary": "The cash and bank this server keeps for a portal account, connected or not.",
           "description": "For an account whose player is not here: a shop that pays out later, a leaderboard. For a player who is here, `player:GetCash()` and `player:GetBank()` say the same.",
           "params": [
             {
@@ -12790,7 +12790,7 @@
           "sides": [
             "server"
           ],
-          "summary": "Sets the cash and bank of a portal account, connected or not.",
+          "summary": "Sets the cash and bank this server keeps for a portal account, connected or not.",
           "description": "Both at once, in one change. An account the server never saw is kept from now on with these balances. When its player is here, `Player.OnMoneyChanged` follows for each balance that changed, with cause `script`.",
           "params": [
             {
@@ -14011,7 +14011,7 @@
             "server"
           ],
           "summary": "The cash they carry, as the server keeps it.",
-          "description": "The server keeps it for their portal account, across visits and restarts. A player the server sees for the first time starts with `money_start_cash`. 0 for a player without a portal account, and once they left.",
+          "description": "This server keeps it in its own database under their portal account, across visits and restarts; another server has its own. A player the server sees for the first time starts with `money_start_cash`. 0 for a player without a portal account, and once they left.",
           "params": [],
           "returns": [
             {
@@ -14170,7 +14170,7 @@
             "server"
           ],
           "summary": "Their bank balance, as the server keeps it.",
-          "description": "The server keeps it for their portal account, across visits and restarts. A player the server sees for the first time starts with `money_start_bank`. 0 for a player without a portal account, and once they left.",
+          "description": "This server keeps it in its own database under their portal account, across visits and restarts; another server has its own. A player the server sees for the first time starts with `money_start_bank`. 0 for a player without a portal account, and once they left.",
           "params": [],
           "returns": [
             {
@@ -14413,17 +14413,17 @@
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
         },
         {
-          "id": "ref:method/Player:SetLook",
-          "name": "SetLook",
+          "id": "ref:method/Player:SetSkin",
+          "name": "SetSkin",
           "sides": [
             "server"
           ],
-          "summary": "Makes them this person, in their game and for everyone; kept for their account once made.",
-          "description": "Their game makes a person of the look's model where they stand, dressed in its pieces, and they\nplay as that person. The promise resolves once their game made it, with what it refused. Once\nmade, every other player sees them as that person, and the look is kept for their portal account:\nat their next join on this server it is made again before they spawn. A player without a portal\naccount keeps it for this visit only. Two changes are at least 8 seconds apart in their game; a\nnewer look replaces one not made yet (the older one resolves with `made = false`).\nRaises when the look is no look (no model, more than 64 pieces, a piece 0 or twice).",
+          "summary": "Makes them this person, in their game and for everyone; this server keeps it for their account once made.",
+          "description": "Their game makes a person of the skin's model where they stand, dressed in its pieces, and they\nplay as that person. The promise resolves once their game made it, with what it refused. Once\nmade, every other player sees them as that person, and this server keeps the skin in its own\ndatabase under their account: at their next join on this server it is made again before they\nspawn. Skins belong to the server: another server never sees this one's, and the portal keeps\nnone. A player without a portal account keeps it for this visit only. Two changes are at least\n8 seconds apart in their game; a newer skin replaces one not made yet (the older one resolves\nwith `made = false`). Raises when the skin is no skin (no model, more than 64 pieces, a piece 0\nor twice).",
           "params": [
             {
-              "name": "look",
-              "type": "Look",
+              "name": "skin",
+              "type": "Skin",
               "optional": false,
               "variadic": false,
               "doc": ""
@@ -14432,7 +14432,7 @@
           "returns": [
             {
               "type": "Promise",
-              "doc": "Resolves with a `LookResult`; rejects with `'gone'` when they leave first, `'timeout'` when their game does not answer in 60 seconds."
+              "doc": "Resolves with a `SkinResult`; rejects with `'gone'` when they leave first, `'timeout'` when their game does not answer in 60 seconds."
             }
           ],
           "reasons": [
@@ -14445,23 +14445,23 @@
           "examples": [
             {
               "title": "Make every joining player the same street person",
-              "lua": "-- A street people's male body, and a head with its eyes, teeth, eye caps and body skin.\nlocal PERSON = { model = 0xF696E2E66386F821,\n    pieces = { 0xE90B86E6, 0x9656D27C, 0x9BB292B4, 0xBF43D9DD, 0x50D6B36C, 0xC9161533 } }\n\nPlayer.OnJoining(function(player)\n    if player:GetLook() then return end\n    player:SetLook(PERSON):Then(function(result)\n        print(player.Name, 'made:', result.made, 'pieces refused:', #result.missing)\n    end, function(why)\n        print('no look for', player.Name, why)\n    end)\nend)\n"
+              "lua": "-- A street people's male body, and a head with its eyes, teeth, eye caps and body skin.\nlocal PERSON = { model = 0xF696E2E66386F821,\n    pieces = { 0xE90B86E6, 0x9656D27C, 0x9BB292B4, 0xBF43D9DD, 0x50D6B36C, 0xC9161533 } }\n\nPlayer.OnJoining(function(player)\n    if player:GetSkin() then return end\n    player:SetSkin(PERSON):Then(function(result)\n        print(player.Name, 'made:', result.made, 'pieces refused:', #result.missing)\n    end, function(why)\n        print('no skin for', player.Name, why)\n    end)\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
         },
         {
-          "id": "ref:method/Player:GetLook",
-          "name": "GetLook",
+          "id": "ref:method/Player:GetSkin",
+          "name": "GetSkin",
           "sides": [
             "server"
           ],
-          "summary": "The look they have: the one made last, or the one kept for their account from the moment they join.",
+          "summary": "The skin they have: the one made last, or the one this server keeps for their account from the moment they join.",
           "description": "",
           "params": [],
           "returns": [
             {
-              "type": "Look?",
+              "type": "Skin?",
               "doc": "Nil for the game's own character, and once they left."
             }
           ],
@@ -14471,25 +14471,25 @@
           "see": [],
           "examples": [
             {
-              "title": "Say who has a look of their own",
-              "lua": "Command.Register('looks', function()\n    for _, player in ipairs(Player.All()) do\n        local look = player:GetLook()\n        if look then\n            print(player.Name, 'model', string.format('%016X', look.model), #look.pieces, 'pieces')\n        else\n            print(player.Name, 'is the game\\'s own character')\n        end\n    end\nend)\n"
+              "title": "Say who has a skin of their own",
+              "lua": "Command.Register('skins', function()\n    for _, player in ipairs(Player.All()) do\n        local skin = player:GetSkin()\n        if skin then\n            print(player.Name, 'model', string.format('%016X', skin.model), #skin.pieces, 'pieces')\n        else\n            print(player.Name, 'is the game\\'s own character')\n        end\n    end\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
         },
         {
-          "id": "ref:method/Player:ClearLook",
-          "name": "ClearLook",
+          "id": "ref:method/Player:ClearSkin",
+          "name": "ClearSkin",
           "sides": [
             "server"
           ],
-          "summary": "Back to the game's own character; the look kept for their account is removed.",
+          "summary": "Back to the game's own character; the skin this server keeps for their account is removed.",
           "description": "",
           "params": [],
           "returns": [
             {
               "type": "Promise",
-              "doc": "Resolves with a `LookResult`; rejects with `'gone'` or `'timeout'` as `SetLook` does."
+              "doc": "Resolves with a `SkinResult`; rejects with `'gone'` or `'timeout'` as `SetSkin` does."
             }
           ],
           "reasons": [
@@ -14502,14 +14502,14 @@
           "examples": [
             {
               "title": "A command that puts a player back to the game's own character",
-              "lua": "Command.Register('plainlook', function(_, args)\n    local player = Player.Get(tonumber(args[1] or '') or 0)\n    if not player then return 'no such player' end\n    player:ClearLook():Then(function()\n        print(player.Name, 'is the game\\'s own character again')\n    end)\nend)\n"
+              "lua": "Command.Register('plainskin', function(_, args)\n    local player = Player.Get(tonumber(args[1] or '') or 0)\n    if not player then return 'no such player' end\n    player:ClearSkin():Then(function()\n        print(player.Name, 'is the game\\'s own character again')\n    end)\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
         },
         {
-          "id": "ref:method/Player:PreviewLook",
-          "name": "PreviewLook",
+          "id": "ref:method/Player:PreviewSkin",
+          "name": "PreviewSkin",
           "sides": [
             "server"
           ],
@@ -14517,8 +14517,8 @@
           "description": "One a player: a new one replaces the one before (the new person is made before the old one goes).\nIt stays until replaced, removed with nil, or the resource stops. Others never see it.",
           "params": [
             {
-              "name": "look",
-              "type": "Look",
+              "name": "skin",
+              "type": "Skin",
               "optional": true,
               "variadic": false,
               "doc": "Nil removes the person shown."
@@ -14541,7 +14541,7 @@
           "returns": [
             {
               "type": "Promise",
-              "doc": "Resolves with a `LookResult`; rejects with `'gone'` or `'timeout'` as `SetLook` does."
+              "doc": "Resolves with a `SkinResult`; rejects with `'gone'` or `'timeout'` as `SetSkin` does."
             }
           ],
           "reasons": [
@@ -14554,7 +14554,7 @@
           "examples": [
             {
               "title": "Show a player a person beside them for ten seconds",
-              "lua": "local PERSON = { model = 0xF696E2E66386F821,\n    pieces = { 0xE90B86E6, 0x9656D27C, 0x9BB292B4, 0xBF43D9DD, 0x50D6B36C, 0xC9161533 } }\n\nCommand.Register('preview', function(player)\n    local at = player and player:GetPosition()\n    if not at then return end\n    player:PreviewLook(PERSON, at + Vector3(1.5, 0.0, 0.0), 270.0)\n    Thread.Wait(10000)\n    player:PreviewLook(nil)\nend)\n"
+              "lua": "local PERSON = { model = 0xF696E2E66386F821,\n    pieces = { 0xE90B86E6, 0x9656D27C, 0x9BB292B4, 0xBF43D9DD, 0x50D6B36C, 0xC9161533 } }\n\nCommand.Register('preview', function(player)\n    local at = player and player:GetPosition()\n    if not at then return end\n    player:PreviewSkin(PERSON, at + Vector3(1.5, 0.0, 0.0), 270.0)\n    Thread.Wait(10000)\n    player:PreviewSkin(nil)\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/player.api.toml"
@@ -14601,7 +14601,7 @@
             "server"
           ],
           "summary": "Keeps a value on the player, by key, for every resource to read.",
-          "description": "Every resource of the server reads it with `player:GetData`, and `Player.OnDataChanged` tells\neach of them, shortly after the call. A value is a string, a number, a boolean or a table, kept as\nJSON (as `Storage` keeps it): a list stays a list, a vector becomes a table with `x`, `y` and `z`,\nand an API object, a function or a table that holds itself raises. Nil clears the key, as\n`player:ClearData(key)` does.\n\nWith `{ persist = true }` the entry is saved for their portal account in the server's world file\n(`db/world.sqlite`), and is there again when they next join, before `Player.OnJoining`. The latest\n`SetData` of a key decides: setting it again without `persist` keeps it for this visit only and\nforgets the saved copy. Without it, an entry lasts until they leave. Their game never sees it;\nsend a page what it needs with `Nui.Send`.\n\nA player has at most 256 keys. It raises when the server's database fails.",
+          "description": "Every resource of the server reads it with `player:GetData`, and `Player.OnDataChanged` tells\neach of them, shortly after the call. A value is a string, a number, a boolean or a table, kept as\nJSON (as `Storage` keeps it): a list stays a list, a vector becomes a table with `x`, `y` and `z`,\nand an API object, a function or a table that holds itself raises. Nil clears the key, as\n`player:ClearData(key)` does.\n\nWith `{ persist = true }` the entry is saved by this server, under their portal account, in its world file\n(`db/world.sqlite`), and is there again when they next join, before `Player.OnJoining`. The latest\n`SetData` of a key decides: setting it again without `persist` keeps it for this visit only and\nforgets the saved copy. Without it, an entry lasts until they leave. Their game never sees it;\nsend a page what it needs with `Nui.Send`.\n\nA player has at most 256 keys. It raises when the server's database fails.",
           "params": [
             {
               "name": "key",
@@ -16944,7 +16944,7 @@
       ],
       "extends": null,
       "global": true,
-      "summary": "The server's settings and its tick; in an in-game function, the way to and from the server.",
+      "summary": "The server's settings, codes nobody can guess and its tick; in an in-game function, the way to and from the server.",
       "description": "In an in-game function `Server.Report` and `Server.OnMessage` are there, and nothing else: they\ncarry values between the run in the player's game and its `Task` on the server.",
       "call": null,
       "operators": [],
@@ -16988,6 +16988,41 @@
             {
               "title": "Read the number of player slots as a number",
               "lua": "Command.Register('slots', function()\n    local slots = Server.GetSetting('sv_maxclients', 0)\n    print('Slots:', slots)\nend)\n"
+            }
+          ],
+          "defined_in": "crates/romevi-script/src/api/server.api.toml"
+        },
+        {
+          "id": "ref:function/Server.RandomToken",
+          "name": "RandomToken",
+          "sides": [
+            "server"
+          ],
+          "summary": "A code nobody can guess: random bytes from the system's secure source, as hex text.",
+          "description": "Use it, not `math.random`, for anything a player must not guess: a one-time code, an invite or\nlink code, the `state` of a sign-in with another site. `math.random` follows a sequence that can\nbe worked out from a few of its numbers; this asks the operating system each time.\n\nThe text is lower-case hex, two characters a byte: 32 characters for the 16 bytes given by\ndefault. Only on the server: a player's game can't keep a secret. A count that is not a whole\nnumber from 1 to 64, or a system that gives no random numbers, raises.",
+          "params": [
+            {
+              "name": "bytes",
+              "type": "integer",
+              "optional": true,
+              "variadic": false,
+              "doc": "1 to 64; 16 when left out."
+            }
+          ],
+          "returns": [
+            {
+              "type": "string",
+              "doc": ""
+            }
+          ],
+          "reasons": [],
+          "waits": false,
+          "since": null,
+          "see": [],
+          "examples": [
+            {
+              "title": "Give a player a one-time invite code nobody can guess",
+              "lua": "Command.Register('invite', function(player)\n    if not player then return end\n    local code = Server.RandomToken(4)\n    Storage.Set('invite:' .. code, player.Name)\n    print(player.Name, 'made the invite code', code)\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/server.api.toml"
@@ -19818,17 +19853,17 @@
           "defined_in": "crates/romevi-script/src/api/vehicle.api.toml"
         },
         {
-          "id": "ref:method/Vehicle:SetLook",
-          "name": "SetLook",
+          "id": "ref:method/Vehicle:SetParts",
+          "name": "SetParts",
           "sides": [
             "server"
           ],
-          "summary": "Gives it a look: a version of its model and the parts fitted on it, in every game.",
-          "description": "A version (`preset`) is one of the game's own versions of a model, which brings its own kit (a\npolice or a taxi version, for example); it goes on first. The parts are the game's own vehicle\nparts, by name or hash: paint, liveries, wheels, body parts. Each game fits the look on its copy\nof the vehicle when the car stands still with nobody in it, and fits only the parts the game\nknows for that model: a part of another model, or one the game does not have, is left out. A\npart already on stays on; parts are never taken off. Every game that sees the vehicle later is\ngiven the look too. The look goes with the vehicle.",
+          "summary": "Gives it parts: a version of its model and the parts fitted on it, in every game.",
+          "description": "A version (`preset`) is one of the game's own versions of a model, which brings its own kit (a\npolice or a taxi version, for example); it goes on first. The parts are the game's own vehicle\nparts, by name or hash: paint, liveries, wheels, body parts. Each game fits them on its copy\nof the vehicle when the car stands still with nobody in it, and fits only the parts the game\nknows for that model: a part of another model, or one the game does not have, is left out. A\npart already on stays on; parts are never taken off. Every game that sees the vehicle later is\ngiven them too. They go with the vehicle.",
           "params": [
             {
-              "name": "look",
-              "type": "VehicleLook",
+              "name": "parts",
+              "type": "VehicleParts",
               "optional": false,
               "variadic": false,
               "doc": ""
@@ -19853,23 +19888,23 @@
           "examples": [
             {
               "title": "Give the car a player sits in the version and parts named after /dress",
-              "lua": "Command.Register('dress', function(player, args)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    if not vehicle then return print('Not in a vehicle') end\n    local parts = {}\n    for i = 2, #args do parts[#parts + 1] = tonumber(args[i]) or args[i] end\n    print(vehicle:SetLook({ preset = tonumber(args[1]) or args[1], parts = parts }))\nend)\n"
+              "lua": "Command.Register('dress', function(player, args)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    if not vehicle then return print('Not in a vehicle') end\n    local parts = {}\n    for i = 2, #args do parts[#parts + 1] = tonumber(args[i]) or args[i] end\n    print(vehicle:SetParts({ preset = tonumber(args[1]) or args[1], parts = parts }))\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/vehicle.api.toml"
         },
         {
-          "id": "ref:method/Vehicle:GetLook",
-          "name": "GetLook",
+          "id": "ref:method/Vehicle:GetParts",
+          "name": "GetParts",
           "sides": [
             "server"
           ],
-          "summary": "The look a resource gave it.",
+          "summary": "The parts a resource gave it.",
           "description": "",
           "params": [],
           "returns": [
             {
-              "type": "VehicleLook?",
+              "type": "VehicleParts?",
               "doc": "Nil when it has none. Names come back as their hashes."
             }
           ],
@@ -19880,18 +19915,18 @@
           "examples": [
             {
               "title": "Print the parts a resource gave a vehicle",
-              "lua": "Command.Register('look', function(player)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    local look = vehicle and vehicle:GetLook()\n    if not look then return print('No look') end\n    print('Version', look.preset, 'with', #look.parts, 'parts')\nend)\n"
+              "lua": "Command.Register('parts', function(player)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    local given = vehicle and vehicle:GetParts()\n    if not given then return print('No parts given') end\n    print('Version', given.preset, 'with', #given.parts, 'parts')\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/vehicle.api.toml"
         },
         {
-          "id": "ref:method/Vehicle:ClearLook",
-          "name": "ClearLook",
+          "id": "ref:method/Vehicle:ClearParts",
+          "name": "ClearParts",
           "sides": [
             "server"
           ],
-          "summary": "Takes its look away: games keep what they fitted, and a new copy of it is the model's own.",
+          "summary": "Takes its parts away: games keep what they fitted, and a new copy of it is the model's own.",
           "description": "",
           "params": [],
           "returns": [
@@ -19912,8 +19947,8 @@
           "see": [],
           "examples": [
             {
-              "title": "Take a vehicle's look away",
-              "lua": "Command.Register('plain', function(player)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    if vehicle then print(vehicle:ClearLook()) end\nend)\n"
+              "title": "Take a vehicle's parts away",
+              "lua": "Command.Register('plain', function(player)\n    if not player then return end\n    local vehicle = player:GetVehicle()\n    if vehicle then print(vehicle:ClearParts()) end\nend)\n"
             }
           ],
           "defined_in": "crates/romevi-script/src/api/vehicle.api.toml"
@@ -22329,7 +22364,7 @@
           "name": "persisted",
           "type": "boolean",
           "optional": false,
-          "doc": "Whether the value now is saved for their account."
+          "doc": "Whether this server now keeps the value saved for their account."
         },
         {
           "name": "resource",
@@ -22651,52 +22686,6 @@
       "since": null,
       "see": [],
       "defined_in": "crates/romevi-script/src/api/interaction.api.toml"
-    },
-    {
-      "id": "ref:shape/Look",
-      "name": "Look",
-      "summary": "A person: a model and the pieces of its own wardrobe put on it.",
-      "description": "",
-      "fields": [
-        {
-          "name": "model",
-          "type": "string|integer",
-          "optional": false,
-          "doc": "A ped model's name or its 64-bit key (`Hash.Model(name)`)."
-        },
-        {
-          "name": "pieces",
-          "type": "(string|integer)[]",
-          "optional": true,
-          "doc": "Up to 64 pieces: the 32-bit hashes (or names) of the model's own wardrobe items, in the order they are put on. Each once; none 0."
-        }
-      ],
-      "since": null,
-      "see": [],
-      "defined_in": "crates/romevi-script/src/api/player.api.toml"
-    },
-    {
-      "id": "ref:shape/LookResult",
-      "name": "LookResult",
-      "summary": "What a player's game made of a look.",
-      "description": "",
-      "fields": [
-        {
-          "name": "made",
-          "type": "boolean",
-          "optional": false,
-          "doc": "Whether the person stands made (false: the game could not make the model, or a newer look replaced this one first)."
-        },
-        {
-          "name": "missing",
-          "type": "integer[]",
-          "optional": false,
-          "doc": "The pieces the game refused; the person is made without them."
-        }
-      ],
-      "since": null,
-      "see": [],
-      "defined_in": "crates/romevi-script/src/api/player.api.toml"
     },
     {
       "id": "ref:shape/MarkerOptions",
@@ -23448,7 +23437,7 @@
           "name": "persist",
           "type": "boolean",
           "optional": true,
-          "doc": "Save it for their portal account, to come back when they join again. False when left out."
+          "doc": "Save it on this server under their portal account, to come back when they join it again. False when left out."
         }
       ],
       "since": null,
@@ -23602,6 +23591,52 @@
       "defined_in": "crates/romevi-script/src/api/profile.api.toml"
     },
     {
+      "id": "ref:shape/Skin",
+      "name": "Skin",
+      "summary": "A person: a model and the pieces of its own wardrobe put on it.",
+      "description": "",
+      "fields": [
+        {
+          "name": "model",
+          "type": "string|integer",
+          "optional": false,
+          "doc": "A ped model's name or its 64-bit key (`Hash.Model(name)`)."
+        },
+        {
+          "name": "pieces",
+          "type": "(string|integer)[]",
+          "optional": true,
+          "doc": "Up to 64 pieces: the 32-bit hashes (or names) of the model's own wardrobe items, in the order they are put on. Each once; none 0."
+        }
+      ],
+      "since": null,
+      "see": [],
+      "defined_in": "crates/romevi-script/src/api/player.api.toml"
+    },
+    {
+      "id": "ref:shape/SkinResult",
+      "name": "SkinResult",
+      "summary": "What a player's game made of a skin.",
+      "description": "",
+      "fields": [
+        {
+          "name": "made",
+          "type": "boolean",
+          "optional": false,
+          "doc": "Whether the person stands made (false: the game could not make the model, or a newer skin replaced this one first)."
+        },
+        {
+          "name": "missing",
+          "type": "integer[]",
+          "optional": false,
+          "doc": "The pieces the game refused; the person is made without them."
+        }
+      ],
+      "since": null,
+      "see": [],
+      "defined_in": "crates/romevi-script/src/api/player.api.toml"
+    },
+    {
       "id": "ref:shape/StreetProposal",
       "name": "StreetProposal",
       "summary": "What `Streets.OnProposed` hands over about one proposal.",
@@ -23643,9 +23678,9 @@
       "defined_in": "crates/romevi-script/src/api/streets.api.toml"
     },
     {
-      "id": "ref:shape/VehicleLook",
-      "name": "VehicleLook",
-      "summary": "What `vehicle:SetLook` takes and `vehicle:GetLook` gives.",
+      "id": "ref:shape/VehicleParts",
+      "name": "VehicleParts",
+      "summary": "What `vehicle:SetParts` takes and `vehicle:GetParts` gives.",
       "description": "",
       "fields": [
         {
@@ -24642,37 +24677,6 @@
       "defined_in": "crates/romevi-server/src/console/commands/permissions.rs"
     },
     {
-      "id": "ref:command/look_clear",
-      "name": "look_clear",
-      "aliases": [],
-      "contexts": [
-        "console",
-        "resource"
-      ],
-      "group": "Players",
-      "summary": "Remove the look kept for a player's account, or every kept look",
-      "description": "",
-      "usage": "look_clear <player>",
-      "params": [
-        {
-          "name": "player",
-          "type": "string",
-          "optional": false,
-          "choices": [],
-          "doc": "A player's id (players lists them), or all"
-        }
-      ],
-      "options": [],
-      "ace": "command.look_clear",
-      "status": "active",
-      "default": null,
-      "live": true,
-      "console": null,
-      "example": null,
-      "see": [],
-      "defined_in": "crates/romevi-server/src/console/commands/players.rs"
-    },
-    {
       "id": "ref:command/money",
       "name": "money",
       "aliases": [],
@@ -24927,7 +24931,7 @@
         "resource"
       ],
       "group": "Resources",
-      "summary": "Every resource, running or not",
+      "summary": "Every resource, running or not, with its script time",
       "description": "",
       "usage": "resources",
       "params": [],
@@ -25052,6 +25056,37 @@
       "example": "sets tags \"roleplay\"",
       "see": [],
       "defined_in": "crates/romevi-server/src/config.api.toml"
+    },
+    {
+      "id": "ref:command/skin_clear",
+      "name": "skin_clear",
+      "aliases": [],
+      "contexts": [
+        "console",
+        "resource"
+      ],
+      "group": "Players",
+      "summary": "Remove the skin this server keeps for a player's account, or every kept skin",
+      "description": "",
+      "usage": "skin_clear <player>",
+      "params": [
+        {
+          "name": "player",
+          "type": "string",
+          "optional": false,
+          "choices": [],
+          "doc": "A player's id (players lists them), or all"
+        }
+      ],
+      "options": [],
+      "ace": "command.skin_clear",
+      "status": "active",
+      "default": null,
+      "live": true,
+      "console": null,
+      "example": null,
+      "see": [],
+      "defined_in": "crates/romevi-server/src/console/commands/players.rs"
     },
     {
       "id": "ref:command/start",
@@ -25696,7 +25731,7 @@
       "id": "ref:setting/character_creator",
       "name": "character_creator",
       "summary": "Whether the server's built-in character screen runs: a new player chooses a face, a body and clothes before their first spawn.",
-      "description": "On when not set. The screen is a resource of the server's own, `character`, started first of all; a resource of that name in the resources folder or from the portal runs in its place (`romevi-server export-resource character` writes it out). Off: new players start as the game's story character, or as your resources make them; looks kept for accounts are still made when their players come back (`look_clear` removes them). Read at start.",
+      "description": "On when not set. The screen is a resource of the server's own, `character`, started first of all; a resource of that name in the resources folder or from the portal runs in its place (`romevi-server export-resource character` writes it out). Off: new players start as the game's story character, or as your resources make them; skins kept for accounts are still made when their players come back (`skin_clear` removes them). Read at start.",
       "type": "text",
       "takes": "text",
       "range": null,
@@ -25707,9 +25742,9 @@
       "status": "active",
       "example": "set character_creator \"off\"",
       "see": [
-        "ref:method/Player:SetLook",
+        "ref:method/Player:SetSkin",
         "ref:method/Player:SetSpawnHold",
-        "ref:command/look_clear"
+        "ref:command/skin_clear"
       ],
       "defined_in": "crates/romevi-server/src/config.api.toml"
     },
@@ -28470,13 +28505,6 @@
       "command": "ref:command/list_principals"
     },
     {
-      "id": "ref:ace/command.look_clear",
-      "object": "command.look_clear",
-      "summary": "Run the console command `look_clear` from a resource's `Command.Run`.",
-      "allowed_by_default": [],
-      "command": "ref:command/look_clear"
-    },
-    {
       "id": "ref:ace/command.money",
       "object": "command.money",
       "summary": "Run the console command `money` from a resource's `Command.Run`, or as a player.",
@@ -28545,6 +28573,13 @@
       "summary": "Run the console command `set` from a resource's `Command.Run`.",
       "allowed_by_default": [],
       "command": "ref:command/set"
+    },
+    {
+      "id": "ref:ace/command.skin_clear",
+      "object": "command.skin_clear",
+      "summary": "Run the console command `skin_clear` from a resource's `Command.Run`.",
+      "allowed_by_default": [],
+      "command": "ref:command/skin_clear"
     },
     {
       "id": "ref:ace/command.start",

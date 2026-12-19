@@ -45,7 +45,7 @@ A line is the time, the topic, then the message. Errors start with `error:`, war
 | `admins`, `admin add\|remove <account>` | List admins, or add and remove one until the server restarts |
 | `flightrecord [player]` | Ask a player's game (or every game) to write its flight recorder: see [Testing with bots](testing-with-bots.md#the-flight-recorder) |
 | [`money <player> [cash\|bank set\|add\|remove <amount>]`](ref:command/money) | A player's cash and bank, or change one (see below) |
-| [`look_clear <player>\|all`](ref:command/look_clear) | Remove the look kept for a player's account, or every one: [Players' characters](characters.md#removing-kept-looks) |
+| [`skin_clear <player>\|all`](ref:command/skin_clear) | Remove the skin this server keeps for a player's account, or every one: [Players' characters](characters.md#removing-kept-skins) |
 | `add_ace`, `remove_ace`, `add_principal`, `remove_principal` | [Permissions](permissions.md), until the server stops |
 | `list_aces`, `list_principals`, `test_ace <principal> <object>` | What the permissions are, and whether one is allowed |
 | `sv_hostname [name]`, `sv_maxclients [slots]` | Show or change these settings live, by their server.cfg names (`set voice_radius [metres]` for voice) |
@@ -78,7 +78,15 @@ Each takes a resource's name or a `[category]`. See [Resources](resources.md).
 | [`stop <resource>`](ref:command/stop) | Stop a resource, or every resource in a `[category]` |
 | [`restart <resource>`](ref:command/restart) | Stop a resource (or a `[category]`) and start it again from its files |
 | [`refresh`](ref:command/refresh) | Restart every resource from its files |
-| [`resources`](ref:command/resources) (`res`) | Every resource, running or not, and why one failed |
+| [`resources`](ref:command/resources) (`res`) | Every resource, running or not, why one failed, and each running one's script time |
+
+### Which resource costs what
+
+`resources` shows beside each running resource how long its scripts ran per second of real time
+over the last two seconds or more, as `scripts 1.2 ms/s`: its events, timers, threads and
+commands together. The server runs every resource's scripts on one thread, so these figures add
+up to how busy that thread is. A resource at hundreds of ms/s slows every other one down. A
+resource shows no figure in its first two seconds.
 
 Resources add their own commands with [`Command.Register`](ref:function/Command.Register).
 They show in `help` with the arguments and `--options` their resource describes, and

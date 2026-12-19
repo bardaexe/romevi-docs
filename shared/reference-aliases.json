@@ -5,6 +5,7 @@
     "ref:ace/command.maxclients": "ref:ace/command.sv_maxclients",
     "ref:ace/command.voice_radius": "ref:ace/command.set",
     "ref:command/hostname": "ref:command/sv_hostname",
+    "ref:command/look_clear": "ref:command/skin_clear",
     "ref:command/maxclients": "ref:command/sv_maxclients",
     "ref:command/voice_radius": "ref:setting/voice_radius",
     "ref:event/romevi:dialogAnswered": "ref:function/Dialog.Ask",
@@ -30,6 +31,16 @@
     "ref:event/romevi:streetEntity": "ref:hook/Streets.OnProposed",
     "ref:event/romevi:vehicleDestroyed": "ref:hook/Vehicle.OnDestroyed",
     "ref:event/romevi:vehicleProposed": "ref:hook/Vehicle.OnProposed",
-    "ref:event/routingBucketClosed": "ref:hook/Bucket.OnClosed"
+    "ref:event/routingBucketClosed": "ref:hook/Bucket.OnClosed",
+    "ref:method/Player:ClearLook": "ref:method/Player:ClearSkin",
+    "ref:method/Player:GetLook": "ref:method/Player:GetSkin",
+    "ref:method/Player:PreviewLook": "ref:method/Player:PreviewSkin",
+    "ref:method/Player:SetLook": "ref:method/Player:SetSkin",
+    "ref:method/Vehicle:ClearLook": "ref:method/Vehicle:ClearParts",
+    "ref:method/Vehicle:GetLook": "ref:method/Vehicle:GetParts",
+    "ref:method/Vehicle:SetLook": "ref:method/Vehicle:SetParts",
+    "ref:shape/Look": "ref:shape/Skin",
+    "ref:shape/LookResult": "ref:shape/SkinResult",
+    "ref:shape/VehicleLook": "ref:shape/VehicleParts"
   }
 }
