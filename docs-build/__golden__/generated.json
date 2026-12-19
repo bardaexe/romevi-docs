@@ -1,9 +1,9 @@
 {
-  "apiVersion": "8243c00157005a2b",
-  "manifest": "741dc5ef246abe202f5c92215a72ba0c254ae367826c084c0f5dd371545affd2",
+  "apiVersion": "d13d06c67b4559de",
+  "manifest": "b09dfd3be016102185cea8351a5be9ffd2541625418068bfb02ffcbf246001a5",
   "urls": {
-    "count": 10596,
-    "sha256": "301c364b3b9f1711bb9db5d777dcc99e3869c8df6f5046de56d2224ea75c81bb"
+    "count": 10598,
+    "sha256": "ebb6d68eda1cf3055810e307c00059a59285053b31dd6349970f7cea3d127883"
   },
   "warnings": [],
   "files": {
@@ -230,13 +230,21 @@
       "files": 302,
       "sha256": "11d9c2729e8126edb35a7771342921bbb599257d346d18aa2a9968746c8319e2"
     },
+    "catalog-vehicle_parts": {
+      "files": 671,
+      "sha256": "a14acf5cea9137dbe353217352ac7fd3080eedc4a7ee5ba7b56706a0e0752019"
+    },
     "catalog-vehicles": {
       "files": 7,
-      "sha256": "ebd2251a88683fa42f239b0c91aaf358a640d0977efa30e7e5811ff3be89a158"
+      "sha256": "fad1632d4618d04fb40bd08aef6af93945b3c5137f80ae261e4eadd178d29e91"
+    },
+    "catalog-weapon_attachments": {
+      "files": 290,
+      "sha256": "f8fc214b29a7e9432fb7d8c0fa6fef1735735425ce0eb1d8ce8747eea2e353de"
     },
     "catalog-weapon_specs": {
       "files": 3,
-      "sha256": "e2ba2385bbdccfa62392db9aeae08c682812bc0272b7f210287c6e42e0abc689"
+      "sha256": "8607feb14635934d4c89864733c3c977c8fd555ec680109e28ce07048f058e12"
     },
     "catalog-weapons": {
       "files": 3,
