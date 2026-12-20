@@ -1,6 +1,6 @@
 {
-  "apiVersion": "ee8d7da0aecfb17b",
-  "manifest": "f74df99a3e67c7ec3ae65727a55a69443578f50b3b013effc4d993222004c8ca",
+  "apiVersion": "1fabfb5f5574c084",
+  "manifest": "12194dc686d8f789129825099647153494aa3f619bcfc3360250f368e3234e4f",
   "urls": {
     "count": 10604,
     "sha256": "4859334504dac2bbfdbe77e53c79be389ddae14aba1dfea84e6e4bfec04ead9c"
@@ -127,11 +127,11 @@
     "guide/players/developer-mode.json": "7f8f566c61a1e7a9168776cb2498a01b15a838a3dc62d798b76d287324eacc25",
     "guide/players/in-the-game.json": "5eb293bdbada7cf1a47440819c13a00c93c5c37337c93b4b01f4cdaddca5b847",
     "guide/players/joining.json": "6f82101de05d59fc718b610955a06a0b32caea34e1fca67a9b92b8683ec4f1b3",
-    "guide/players/launcher.json": "5d39cc7bc55363e04e39f01cffa8bef59470fecb2733c3ee22d5b0a803b2d357",
+    "guide/players/launcher.json": "df9d5f4c0d98c563328c1fa185ee65d029d6f0265c955d77adea147e20a732ad",
     "guide/players/licenses.json": "d121c059a92f0c3c1d5f82ae5e783c34a3c61e81d772bee2cfae1dd582389771",
     "guide/players/privacy.json": "aac02f18179138c799782f227efee47e88d49ab17340b9bc8c6f7b21de4d2027",
     "guide/players/settings.json": "c44a669861f957f0b340798bbda46e9678d6cc607311688472196cb7f1b51d4a",
-    "guide/players/troubleshooting.json": "d2a8516e9ef5429af900e98bfa56526d9dbbe6d75be0eb7a2bbc666a66e9c449",
+    "guide/players/troubleshooting.json": "2a5b580ce47ed4576abebf993ef3969fcd5fe7409cb0390d07edf95d0c1b8f3b",
     "natives-index.json": "a6b7c41a958c1bd3d7e43945588a86961960d988971b75520093f65de8979bff",
     "natives/Aicoverpoint.json": "0a9263c24ea5104669d80814610639c0de4822a41902f93c84fc028fe3724692",
     "natives/Aitransport.json": "fd3e447040716494991d506c97c97efe9573d89f093dfe013c3974cb769a1b74",
@@ -192,7 +192,7 @@
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
     "reference.json": "e8bb16a9ce9c5cd7c184c42f71a4932ae4affe90c52ca0251d255b67ee6795e5",
-    "search.json": "151348e092cfd640899c46b0744dc4870bc91d907601b86c2c14665c77a9db98"
+    "search.json": "51fab77c1df9bf2207a5477be0b191f579e95fbb49dd231271b38037d4e1167c"
   },
   "groups": {
     "catalog-animations": {
