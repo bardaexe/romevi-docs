@@ -1,6 +1,6 @@
 {
-  "apiVersion": "9ae9a54d6854d77a",
-  "manifest": "9a93d39b7c0517c7bd1fed1acbdde7df2a79b28f2103b555bee4b12058c731bb",
+  "apiVersion": "866524ba1bebb1d0",
+  "manifest": "c7d83f03e9669e84e607aab8e212e9c7bc2c321196eae5277e59051b644e953b",
   "urls": {
     "count": 10605,
     "sha256": "6cb8071eb0404ef42f5914ad17b8ace29c7eefa35a45c8b40620a5ccac45ab51"
@@ -46,7 +46,7 @@
     "class/PhoneMessages.json": "e148df0135ddfe97624a453753318e459590acbbb2d2da499c6bed0bcc9f3b8e",
     "class/PhoneNews.json": "bcbc143f275962e4ff9da0c155fa4f4e3501b0672571827a786efe615edb6a8b",
     "class/Pickup.json": "f33745edcb96b082b56e50da6aff2967828ae423b4303f862d7f0716c393b36a",
-    "class/Player.json": "6ee8e41aa369bea7d76387da4223b866bbf077214b9f5713ecf86ed5b03f44e4",
+    "class/Player.json": "b9b9c77be4dc1ba1d385c0281839dfcf835885b3474f0887a95b3edaa6dd4d19",
     "class/PlayerPhone.json": "d3ee1c811a3555628167de00ff8e9d6edf93007b0749bc4dcbf262ead7b74ea8",
     "class/Promise.json": "a21d17d8a712c555009df800daf6acd743d560ccdede59669f37e76ae099d6a9",
     "class/RelationshipGroup.json": "a2aa93e1cf06494fafacf65f3f281e1968c41e97ad6bf9784a2760a3f0e23421",
@@ -70,7 +70,7 @@
     "guide/developers/api-overview.json": "4a36955b720c342b0e1a8d2145ee9d0fffba1c74f157a7cf2cc0b9d0846e8a0e",
     "guide/developers/areas.json": "596cdc122c00304311adda16473d661c87f35ca9c215f76f4c3fbe78c5a009a1",
     "guide/developers/blips-and-markers.json": "89eed8b2533d9564b1cda37140f2e66db745d1cec373c5a31d0f9dcc21c45410",
-    "guide/developers/characters.json": "3b17fbac90f8428299240f66d4138f55a56b5c1a8cdfac23406bdeda18188e98",
+    "guide/developers/characters.json": "9138b8e93168f22339a6606217f8eadb80d5455e2fde55ff18f45c911f06c62e",
     "guide/developers/commands.json": "85bdce0578f5a011851fd8fa2a80bff216fb7531edba736267dd94de38675cad",
     "guide/developers/custom-assets.json": "dda6981f16571c15dcc5fd1dc99a0043038a0a11f28a2f4a50ce525b5d1a365b",
     "guide/developers/debugging.json": "65e17eaa0685e76724443f1d87b11749e4d9631b13d53f7554f909271f6c8e6e",
@@ -191,8 +191,8 @@
     "natives/Volume.json": "d9ac2f4a08be2678fd47ae437dcb83cbdeb6de1a91d83bd816ba7f267a2dbd7d",
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
-    "reference.json": "54a254068986c9b122cd99bbd65e7ff01bbde18b12fd49d9a38d6e4124329003",
-    "search.json": "a531bef01c2c51d425e0392195cb35ef3574e970e792eb90161f84f7a5e94339"
+    "reference.json": "f27f9804d22ceb4205c11afa8fdd09a8981d8553896500702fa3f4789426f371",
+    "search.json": "5f87ffbb5a741d60613d7148eb2bee3f383b856969cd297d8bec0417e527d502"
   },
   "groups": {
     "catalog-animations": {
