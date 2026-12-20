@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
-  "commit": "8991cdc29e92d8b8a0a4a94cb42fe15e7bb6842f",
-  "commit_date": "2026-12-20T10:25:20+02:00",
+  "commit": "ef87309d8290eca262361ff720f2cae3e0a7f1ff",
+  "commit_date": "2026-12-20T13:20:23+02:00",
   "branch": "main",
   "docs_modified": false,
-  "synced_at": "2026-12-20T08:25:48+00:00",
+  "synced_at": "2026-12-20T11:22:00+00:00",
   "guides": 67,
   "reference": {
     "aces": 34,
@@ -13,7 +13,7 @@
     "convars": 85,
     "globals": 2,
     "manifest": 12,
-    "members": 603,
+    "members": 604,
     "natives": 6829,
     "page": 4,
     "principals": 7,
