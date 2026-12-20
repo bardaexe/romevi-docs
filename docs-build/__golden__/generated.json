@@ -1,9 +1,9 @@
 {
-  "apiVersion": "9c12ff2a181752e9",
-  "manifest": "028d381fd54568d2ac3bd2d53f74a23e4f24cc9a5b6b4a28334bf109882b2260",
+  "apiVersion": "7e03732b35dd08a5",
+  "manifest": "aa655942e4613b53c08d2b28357c80708710736f61a2c18dafebc9e5332d7584",
   "urls": {
-    "count": 10605,
-    "sha256": "6cb8071eb0404ef42f5914ad17b8ace29c7eefa35a45c8b40620a5ccac45ab51"
+    "count": 10609,
+    "sha256": "0bd36e929384dbbf7926fe11d256055c9eaeaee4aa637567da91c338aea0fa46"
   },
   "warnings": [],
   "files": {
@@ -63,6 +63,7 @@
     "class/Vector4.json": "afb342ea49e8ef34b78465b871859dd211b589fff13c19c0304a1c06414d74a5",
     "class/Vehicle.json": "ab89170a7be6e8d0edaa3104b339c3a85fb86dd6009eefb5a8d47a9e90faf085",
     "class/Voice.json": "21a1e895e2f8d462c27ee142098afe416e0e0cc86d121e7f03b74bce47d077e2",
+    "class/Wardrobe.json": "6d4260a6dd3a8566d335e17a634c3eaf95a7da258d8ef4616fc91505779b36ff",
     "class/Weapon.json": "9df3bdfc502566032d25e20f5348944a5cf652837dcc5420335006fdb2a28692",
     "class/World.json": "023cdf9ba086ba3b4785a6c6dfb9e58229533e4d9dc48c84ea72ffa06fab637b",
     "guide/ai.json": "41b88577a9f4ccb67e8bfd2c246190a7ee534a2eb3695fcfa03fce6d0cdd4c89",
@@ -70,7 +71,7 @@
     "guide/developers/api-overview.json": "4a36955b720c342b0e1a8d2145ee9d0fffba1c74f157a7cf2cc0b9d0846e8a0e",
     "guide/developers/areas.json": "596cdc122c00304311adda16473d661c87f35ca9c215f76f4c3fbe78c5a009a1",
     "guide/developers/blips-and-markers.json": "89eed8b2533d9564b1cda37140f2e66db745d1cec373c5a31d0f9dcc21c45410",
-    "guide/developers/characters.json": "9138b8e93168f22339a6606217f8eadb80d5455e2fde55ff18f45c911f06c62e",
+    "guide/developers/characters.json": "42e8e925a3d22f4c68a76911228246973c6f7887967c1141ff9e8431ed572a90",
     "guide/developers/commands.json": "85bdce0578f5a011851fd8fa2a80bff216fb7531edba736267dd94de38675cad",
     "guide/developers/custom-assets.json": "dda6981f16571c15dcc5fd1dc99a0043038a0a11f28a2f4a50ce525b5d1a365b",
     "guide/developers/debugging.json": "0bd787b039a49b2ca457cda79615276480b229c91d7af4d8e477729711007381",
@@ -95,8 +96,8 @@
     "guide/developers/phone.json": "a7a6111359fd661ec5bc41e3338e6b5407cb3d3e151bb91ccd2cb5e3a1d95bb8",
     "guide/developers/player-data.json": "85aa6d82303e56e5884dd1ae1c267d1df1629b7da8ff24c9c06893107a23bad8",
     "guide/developers/player-profiles.json": "812f267a4aacad26426733954ee761d00d6a74d048addb2ac9e6b5189cb666d2",
-    "guide/developers/players.json": "4ba12c4051052a63f9ea43750e4035f78116dd18fbff5d2a487e318df237b72c",
-    "guide/developers/porting.json": "6ff14b697e036c4081780a461d09738f4d94517178a71c2ef559e99a3163ff76",
+    "guide/developers/players.json": "213ba553031b233155bb0a3aa7a977838d4c3614e6b3f8cf854301b881ff1572",
+    "guide/developers/porting.json": "dd483bb2d40f25cb22d6922d55cfcc8c3d63c8325cc6907edc3fff213d929bfb",
     "guide/developers/resources-together.json": "cb8e17531bfbab0b002fd104497ac167bd176cc09404c5cdd40d7dc5ed2bfa92",
     "guide/developers/routing-buckets.json": "eaf7770da8350bc077a45c104d88f7e97420faaea36e1485eede73d086b27919",
     "guide/developers/security.json": "a1014ff120b5bc4dba218857bebd2344e700060bf5adba709dd32a89b5a726bf",
@@ -132,7 +133,7 @@
     "guide/players/privacy.json": "aac02f18179138c799782f227efee47e88d49ab17340b9bc8c6f7b21de4d2027",
     "guide/players/settings.json": "c44a669861f957f0b340798bbda46e9678d6cc607311688472196cb7f1b51d4a",
     "guide/players/troubleshooting.json": "2a5b580ce47ed4576abebf993ef3969fcd5fe7409cb0390d07edf95d0c1b8f3b",
-    "natives-index.json": "c56458a313de9b7f573496939c9f587642fbc47571533adb9e96044715c7c750",
+    "natives-index.json": "78658d519523a04d685107dd405f90f3123afbe1de68dbbdb2f927bee73b30d6",
     "natives/Aicoverpoint.json": "0a9263c24ea5104669d80814610639c0de4822a41902f93c84fc028fe3724692",
     "natives/Aitransport.json": "fd3e447040716494991d506c97c97efe9573d89f093dfe013c3974cb769a1b74",
     "natives/Animscene.json": "37192224f358b4fa23b28142f4ec5562fc0ed629fb5b7e5199f6bf429b4a3d67",
@@ -157,13 +158,13 @@
     "natives/Hud.json": "bf0ca529b564c6029a6b96918504e8db90b2adc1fb87739d465847a3f2aac01f",
     "natives/Ik.json": "bf58ea3501ab60fe856f8b631c1b6fb8ec52e918887bd564f5346010c977bbc8",
     "natives/Interior.json": "1c59eb7c5a388d224b3547ca998728814e097ff3f30d9bc36c39044f2f03bcc8",
-    "natives/Inventory.json": "c7681dfab67bd684e0bd4f3e00f8bc57155d81d62bb415126db2d37da8c82e8b",
+    "natives/Inventory.json": "f2e1705af47adafcd66e32a7636f09e486ae0ef84b80e7a3b875f3eaa6564c5f",
     "natives/Itemdatabase.json": "de7c35af02e7c0e2330f6f80d74e41b3aaaaaa85604b3f9d299d53e9eea88294",
     "natives/Itemset.json": "579f48360f0895091f0abd3fbf4888a3af5f1e49360a31106527001b163bec0c",
     "natives/Law.json": "d2e8a07d857a5904c6217c497b57f48413b2e835b52dc5bfd215490964b96036",
     "natives/Localization.json": "3157a162c541a10a24316a14a70198cd8478a7143b4d001a1898cb1b9b404c6d",
     "natives/Map.json": "fc9945d509379192b22dc46da7bd13a29051311ce9c1277cd2d171936bdd54bc",
-    "natives/Misc.json": "485861b0f213209eae0916f28dc6268a8c078c407d13060145f2c68b234f5b5b",
+    "natives/Misc.json": "a62a25c220336892e7077052e9074297d2ce58eca66bbb2f2e1ef5631695cc1f",
     "natives/Mobile.json": "8153342a1a45b8d6c7192741701c8fc371480f1dcef70bbcabb294f8218b2f4c",
     "natives/Network.json": "1e3d1eb96b800d32d438155c91ab161710f759d56273f1523468075cc43e29a2",
     "natives/Object.json": "502121aba51754b435d97d26ee83e8f3745fc313ab1c2acc53dbb527bc3afcca",
@@ -191,8 +192,8 @@
     "natives/Volume.json": "d9ac2f4a08be2678fd47ae437dcb83cbdeb6de1a91d83bd816ba7f267a2dbd7d",
     "natives/Water.json": "11aeb34bb1b1c3ea0f83b614ec535076e7d6182e4b54f17d263e1629af4c2bb3",
     "natives/Weapon.json": "4682564797d272f8e06cd9ffe81d58a148b39ce1c9537360cb168cd9aedab5c3",
-    "reference.json": "f27f9804d22ceb4205c11afa8fdd09a8981d8553896500702fa3f4789426f371",
-    "search.json": "5f87ffbb5a741d60613d7148eb2bee3f383b856969cd297d8bec0417e527d502"
+    "reference.json": "f9fa15e0de7d7cb54f392536d57df1b86804fe9ff775d86d778326f8c92cd576",
+    "search.json": "13388689191f3a44541864197dc059585d609ce1f954e74416cf7702509a215c"
   },
   "groups": {
     "catalog-animations": {
