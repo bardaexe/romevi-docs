@@ -343,6 +343,13 @@ errors you may see:
   `_CLEAR_PED_MELEE_ACTION_DISABLE_FLAGS`, `_CLEAR_PED_TARGET_ACTION_DISABLE_MULTIPLE_FLAGS` and
   `_SET_PED_TARGET_ACTION_DISABLE_MASK` are refused outright: they take every flag of an array
   unchecked. Use the one-flag natives instead.
+- **Lists in the game's own form are refused.** Natives that take a list as the game's script
+  arrays hold it (its length, the size of each item, then the items) read as many items as the
+  list says, so a list made by a resource could send the game anywhere in memory. They are
+  refused, among them the vehicle tag checks (`_DOES_VEHICLE_HAVE_ALL_TAGS`,
+  `_DOES_VEHICLE_HAVE_ANY_TAG`), `_REMOVE_WEAPON_OBJECT_COMPONENTS`, the
+  `_ENABLE_PED_CONVERSE_` area and volume lists and the texture dictionary requests that take a
+  list.
 - **A handle must be one the game gave.** Volumes, item sets, prompts, interactions, cover
   points, scenario blocking areas, looped particle effects, shape tests, interiors, script
   instances, localized texts and the other numbered handles are found by the game in its own
