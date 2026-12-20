@@ -29593,9 +29593,9 @@
   "natives": {
     "source": "crates/romevi-natives/data/natives.tsv",
     "count": 6829,
-    "callable": 6787,
+    "callable": 6764,
     "fully_documented_rule": "The name is `traced`, `corroborated`, `verified-high` or `verified-medium`, the native runs (named, not refused), and every parameter and the result have a known type (no `Any`) and a real name (not a placeholder such as `p3`, `any0`, `b1` or `entity2`).",
-    "fully_documented": 4013,
+    "fully_documented": 4078,
     "refused_names": [
       {
         "name": "GET_VEHICLE_COLOURS",
@@ -32062,6 +32062,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flag` less than 0: the game only checks that an audio flag is not too high, and writes the bit of a negative one far outside its flags.",
         "fully_documented": true,
         "docs_page": "docs/natives/AUDIO.md",
         "examples": []
@@ -37960,7 +37961,7 @@
             "type": "Hash32"
           },
           {
-            "name": "p1",
+            "name": "active",
             "type": "BOOL"
           }
         ],
@@ -37996,7 +37997,7 @@
             "type": "float"
           },
           {
-            "name": "p8",
+            "name": "active",
             "type": "BOOL"
           },
           {
@@ -38008,7 +38009,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/CAM.md",
         "examples": []
       },
@@ -43181,11 +43182,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43213,7 +43214,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
@@ -43229,7 +43230,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43245,11 +43246,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43261,7 +43262,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43277,11 +43278,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43293,7 +43294,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43309,11 +43310,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43325,7 +43326,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43341,15 +43342,15 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
-            "name": "i3",
+            "name": "index",
             "type": "int"
           },
           {
@@ -43361,7 +43362,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43377,11 +43378,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43393,7 +43394,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43409,11 +43410,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43425,7 +43426,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43441,11 +43442,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43457,7 +43458,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43655,7 +43656,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "subcategory",
             "type": "int"
           }
         ],
@@ -43663,7 +43664,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -43935,7 +43936,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "field",
             "type": "int"
           },
           {
@@ -43947,7 +43948,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/COLLECTABLE.md",
         "examples": []
       },
@@ -44791,15 +44792,15 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
-            "name": "ref2",
+            "name": "outNode",
             "type": "int*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -44807,7 +44808,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -44823,7 +44824,7 @@
             "type": "int"
           },
           {
-            "name": "p1",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -44831,7 +44832,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -44847,7 +44848,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "node",
             "type": "int"
           },
           {
@@ -44927,7 +44928,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -44935,7 +44936,7 @@
             "type": "Any*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -44959,7 +44960,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -44967,7 +44968,7 @@
             "type": "BOOL*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -44975,7 +44976,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -44991,7 +44992,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -44999,7 +45000,7 @@
             "type": "float*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -45007,7 +45008,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -45023,15 +45024,15 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
             "name": "outValue",
-            "type": "Any"
+            "type": "Any*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -45055,7 +45056,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -45063,7 +45064,7 @@
             "type": "int*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -45071,7 +45072,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -45087,7 +45088,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -45095,7 +45096,7 @@
             "type": "int*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -45103,7 +45104,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/DATAFILE.md",
         "examples": []
       },
@@ -45119,7 +45120,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -45127,7 +45128,7 @@
             "type": "Any*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -45151,7 +45152,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "key",
             "type": "int"
           },
           {
@@ -45159,7 +45160,7 @@
             "type": "Any*"
           },
           {
-            "name": "i3",
+            "name": "node",
             "type": "int"
           }
         ],
@@ -46470,6 +46471,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -46567,6 +46569,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -47337,6 +47340,7 @@
         "confidence": "corroborated",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused. `itemSet` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -48655,6 +48659,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -48679,6 +48684,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -48703,6 +48709,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -50158,6 +50165,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -50186,6 +50194,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -50959,6 +50968,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -51057,6 +51067,7 @@
           "_GET_ENTITY_ALL_IN_VOLUME"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused. `itemSet` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -51089,6 +51100,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemSet` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -52396,6 +52408,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemSet` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -53068,6 +53081,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -54330,7 +54344,7 @@
             "type": "int"
           },
           {
-            "name": "unused1",
+            "name": "index",
             "type": "int"
           },
           {
@@ -54342,6 +54356,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0 or more than 3: the parameter is a vector of four floats, and the game writes the one given into a copy on its own stack without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -54370,6 +54385,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flag` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -54663,6 +54679,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/ENTITY.md",
         "examples": []
@@ -58117,6 +58134,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/FIRE.md",
         "examples": []
@@ -58715,6 +58733,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -58797,6 +58816,7 @@
           "DRAW_RECT_RT"
         ],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59328,6 +59348,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59481,6 +59502,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59693,6 +59715,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59729,6 +59752,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59757,6 +59781,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59789,6 +59814,7 @@
         "confidence": "guide-order-conflict",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59813,6 +59839,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59841,6 +59868,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -59865,6 +59893,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -60184,6 +60213,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -60208,6 +60238,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -60769,6 +60800,7 @@
           "_ADD_OWNED_ENTITY_VOLUME_RESOURCE"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -60981,6 +61013,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -62526,6 +62559,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `binkMovie` less than -1: the game reads the movie from a table and lets values below -1 through.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -62612,6 +62646,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `i0` less than 0 or more than 7: there are eight movie display slots, and the game writes the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -63243,6 +63278,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`ptfxHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -63672,6 +63708,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `bit` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -63860,6 +63897,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flag` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/GRAPHICS.md",
         "examples": []
@@ -65472,6 +65510,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -65496,6 +65535,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -65520,6 +65560,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -65544,6 +65585,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -65568,6 +65610,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -65761,6 +65804,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`value` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -66373,6 +66417,7 @@
         "confidence": "vise:proposed",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `i1` less than 0 or more than 49: the message history counts 49 kinds, and the game adds to the count of the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68107,6 +68152,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68131,6 +68177,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68155,6 +68202,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused. `volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68181,6 +68229,7 @@
           "_UI_PROMPT_CONTEXT_SET_ENTITY"
         ],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68201,6 +68250,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68236,6 +68286,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68258,6 +68309,7 @@
           "_UI_PROMPT_IS_PROMPT_ENABLED"
         ],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68278,6 +68330,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68298,6 +68351,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68318,6 +68372,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68355,6 +68410,7 @@
           "_UI_PROMPT_END_REGISTRATION"
         ],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68379,6 +68435,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68407,6 +68464,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `attribute` less than 0 or more than 127: a prompt has 128 attribute bits, and the game changes the one given without checking it. `prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68431,6 +68489,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68455,6 +68514,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68483,6 +68543,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68503,6 +68564,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68531,6 +68593,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68551,6 +68614,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68587,6 +68651,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68611,6 +68676,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68635,6 +68701,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68659,6 +68726,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68683,6 +68751,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68715,6 +68784,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68739,6 +68809,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68763,6 +68834,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68806,6 +68878,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68830,6 +68903,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68854,6 +68928,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68878,6 +68953,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `type` less than 0 or more than 31: a prompt's types are one 32-bit word, and the game sets the bit given without checking it. `prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68902,6 +68978,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -68926,6 +69003,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`prompt` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/HUD.md",
         "examples": []
@@ -69260,6 +69338,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69313,6 +69392,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69337,6 +69417,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69365,6 +69446,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69512,6 +69594,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69631,6 +69714,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69651,6 +69735,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69698,6 +69783,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69723,6 +69809,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69752,6 +69839,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69781,6 +69869,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69801,6 +69890,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": [
@@ -69850,6 +69940,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -69874,6 +69965,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interior` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/INTERIOR.md",
         "examples": []
@@ -70018,7 +70110,7 @@
             "guid": true
           },
           {
-            "name": "p2",
+            "name": "item",
             "type": "Hash"
           },
           {
@@ -70335,12 +70427,12 @@
         "hash": "0xF130826A5222E183",
         "params": [
           {
-            "name": "i0",
+            "name": "inventoryId",
             "type": "int"
           },
           {
-            "name": "inventoryId",
-            "type": "int"
+            "name": "item",
+            "type": "Hash"
           },
           {
             "name": "eRoleMaxLevel",
@@ -70353,7 +70445,7 @@
           "_INVENTORY_GET_ITEM_QUANTITY_IN_PATHSET"
         ],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/INVENTORY.md",
         "examples": []
       },
@@ -70365,8 +70457,8 @@
         "hash": "0x1D895AB517F1AF41",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
             "name": "provision",
@@ -70383,7 +70475,7 @@
           "_ITEMDATABASE_GET_ITEM_MAX_COUNT_IN_SLOT"
         ],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/INVENTORY.md",
         "examples": []
       },
@@ -70913,6 +71005,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `slotId` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/INVENTORY.md",
         "examples": []
@@ -72288,11 +72381,11 @@
         "hash": "0x7145869C1D7EF209",
         "params": [
           {
-            "name": "i0",
+            "name": "inventoryId",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "otherInventoryId",
             "type": "int"
           },
           {
@@ -72316,8 +72409,8 @@
             "type": "int"
           },
           {
-            "name": "ref6",
-            "type": "Any*"
+            "name": "outGuid",
+            "type": "InventoryGuid*"
           }
         ],
         "returns": "BOOL",
@@ -72836,6 +72929,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -72891,6 +72985,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -72911,6 +73006,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -72931,6 +73027,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -72951,6 +73048,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -72971,6 +73069,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -73183,10 +73282,6 @@
         "hash": "0xA88BD51A7A9006D3",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "key",
             "type": "Hash"
           },
@@ -73197,13 +73292,17 @@
           {
             "name": "slotId",
             "type": "Hash"
+          },
+          {
+            "name": "unused3",
+            "type": "int"
           }
         ],
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -73275,16 +73374,20 @@
         "hash": "0x3B4847F6025E2FB2",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
-            "name": "entity",
-            "type": "Entity"
+            "name": "key",
+            "type": "Hash"
           },
           {
             "name": "tags",
             "type": "Any*"
+          },
+          {
+            "name": "tagCount",
+            "type": "int"
+          },
+          {
+            "name": "outIndex",
+            "type": "int*"
           },
           {
             "name": "unused4",
@@ -73294,7 +73397,7 @@
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
+        "refused": "crash",
         "fully_documented": false,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -73633,19 +73736,19 @@
         "hash": "0x6D2FBEBBFE02252C",
         "params": [
           {
-            "name": "i0",
+            "name": "key",
             "type": "Hash"
           },
           {
-            "name": "key",
-            "type": "Hash"
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "Hash",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -73739,11 +73842,11 @@
         "hash": "0x8F4C0D000EAB7E44",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "pool",
+            "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "index",
             "type": "int"
           },
           {
@@ -73755,7 +73858,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -73767,11 +73870,11 @@
         "hash": "0xCBAAABFE40F0766F",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "pool",
+            "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -73779,7 +73882,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -73849,19 +73952,19 @@
         "hash": "0x96D4162485CA58D5",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "bundle",
             "type": "Hash"
+          },
+          {
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "Hash",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -73873,19 +73976,19 @@
         "hash": "0xF494897576E5BA69",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "bundle",
             "type": "Hash"
+          },
+          {
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "int",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74073,19 +74176,19 @@
         "hash": "0x403064B9D68F2E29",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "category",
             "type": "Hash"
+          },
+          {
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "Hash",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74129,19 +74232,19 @@
         "hash": "0xA86288EFBB6EAF97",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "category",
             "type": "Hash"
+          },
+          {
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "Hash",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74185,16 +74288,16 @@
         "hash": "0xCEE738C70BBAD317",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "key",
             "type": "Hash"
           },
           {
-            "name": "defaultPathset",
-            "type": "Hash"
+            "name": "i1",
+            "type": "int"
+          },
+          {
+            "name": "unused2",
+            "type": "int"
           }
         ],
         "returns": "int",
@@ -74337,11 +74440,11 @@
         "hash": "0x007D089A5F4A8CBA",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -74349,7 +74452,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74361,11 +74464,11 @@
         "hash": "0xF1F90ECDD790EABF",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "index",
             "type": "int"
           },
           {
@@ -74381,6 +74484,7 @@
         "confidence": "vise:proposed",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
@@ -74583,7 +74687,7 @@
             "type": "Hash"
           },
           {
-            "name": "mode",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -74603,19 +74707,19 @@
         "hash": "0x5F9C66A1CC80771C",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
             "name": "key",
             "type": "Hash"
+          },
+          {
+            "name": "unused1",
+            "type": "int"
           }
         ],
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74627,15 +74731,15 @@
         "hash": "0x5244C93E0454924A",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           }
         ],
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74651,7 +74755,7 @@
             "type": "Hash"
           },
           {
-            "name": "mode",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -74707,11 +74811,11 @@
         "hash": "0x76EFB79531395BE1",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
-            "name": "p0",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -74719,7 +74823,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74731,11 +74835,11 @@
         "hash": "0x5EC11515B677A27D",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
-            "name": "p0",
+            "name": "labelType",
             "type": "int"
           },
           {
@@ -74747,7 +74851,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74759,11 +74863,11 @@
         "hash": "0x2FF8C2B53540A2BE",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
+            "name": "key",
+            "type": "Hash"
           },
           {
-            "name": "p0",
+            "name": "index",
             "type": "int"
           },
           {
@@ -74775,7 +74879,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74787,16 +74891,16 @@
         "hash": "0x23129158651A9EF0",
         "params": [
           {
-            "name": "i0",
-            "type": "int"
-          },
-          {
-            "name": "p0",
-            "type": "int"
-          },
-          {
-            "name": "label",
+            "name": "key",
             "type": "Hash"
+          },
+          {
+            "name": "labelType",
+            "type": "int"
+          },
+          {
+            "name": "index",
+            "type": "int"
           },
           {
             "name": "unused3",
@@ -74807,7 +74911,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/ITEMDATABASE.md",
         "examples": []
       },
@@ -74867,6 +74971,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": [
@@ -74896,6 +75001,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": []
@@ -74916,6 +75022,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": []
@@ -74936,6 +75043,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": [
@@ -74965,6 +75073,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused. `itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": []
@@ -74985,6 +75094,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/ITEMSET.md",
         "examples": []
@@ -75537,6 +75647,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/LAW.md",
         "examples": []
@@ -75581,6 +75692,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`i3` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/LAW.md",
         "examples": []
@@ -75737,6 +75849,7 @@
           "_CREATE_INCIDENT_WITH_ENTITY"
         ],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/LAW.md",
         "examples": []
@@ -75805,6 +75918,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/LAW.md",
         "examples": []
@@ -76053,6 +76167,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/LAW.md",
         "examples": []
@@ -78571,6 +78686,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/MAP.md",
         "examples": []
@@ -81494,6 +81610,7 @@
           "_INSERT_DISPATCH_BLOCKING_VOLUME"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -82259,6 +82376,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `scriptSet` less than 0 or more than 6: there are seven global script sets, and the game clears the one given, calling through what it holds, without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -82504,6 +82622,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `tagBit` less than 0 or more than 63: a location group has 64 tag bits, and the game changes the one given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -82574,6 +82693,7 @@
         "confidence": "guide",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -82814,11 +82934,11 @@
         "hash": "0x18F2B7D8F3B285A6",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "condition",
             "type": "int"
           },
           {
@@ -82830,7 +82950,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -82842,11 +82962,11 @@
         "hash": "0x161F03958F48C2E0",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "outcome",
             "type": "int"
           },
           {
@@ -83299,6 +83419,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83367,6 +83488,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `floor` less than 0 or more than 31: an elevator's floors are a bit set the game sizes at run time, and it changes the bit given without checking it; the first 32 are always there.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83431,6 +83553,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83606,6 +83729,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `floor` less than 0 or more than 31: an elevator's floors are a bit set the game sizes at run time, and it changes the bit given without checking it; the first 32 are always there.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83630,6 +83754,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `curve` less than 0 or more than 41: there are 42 easing curves, and the game calls the code of the one given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83662,6 +83787,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `curve` less than 0 or more than 41: there are 42 easing curves, and the game calls the code of the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -83702,6 +83828,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `curve` less than 0 or more than 41: there are 42 easing curves, and the game calls the code of the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -84974,11 +85101,11 @@
         "hash": "0x8456A4A63BF91AF7",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           },
           {
@@ -85002,7 +85129,7 @@
         "hash": "0x6C2973E1EC132C3D",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
@@ -85038,7 +85165,7 @@
         "hash": "0x06453B8AE7AE3E39",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
@@ -85880,6 +86007,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -86052,6 +86180,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -86076,6 +86205,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`i0` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -86096,6 +86226,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -86874,6 +87005,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -86951,6 +87083,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`handle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -87255,6 +87388,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -87443,11 +87577,11 @@
         "hash": "0xB92F90AC7F21B6AD",
         "params": [
           {
-            "name": "ball",
+            "name": "table",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           }
         ],
@@ -87455,7 +87589,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -87467,11 +87601,11 @@
         "hash": "0x8BAC713CC3A0E4B8",
         "params": [
           {
-            "name": "ball",
+            "name": "table",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           }
         ],
@@ -87479,7 +87613,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -87519,11 +87653,11 @@
         "hash": "0x767DF28F7ACBEBBB",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           },
           {
@@ -87611,7 +87745,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "linkType",
             "type": "int"
           }
         ],
@@ -87619,7 +87753,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -87635,7 +87769,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "linkType",
             "type": "int"
           }
         ],
@@ -87643,7 +87777,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -87753,6 +87887,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -87892,6 +88027,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -87932,6 +88068,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -89039,6 +89176,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`item` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -89290,7 +89428,7 @@
         "hash": "0xB26F723EC6E0F618",
         "params": [
           {
-            "name": "i0",
+            "name": "thread",
             "type": "int"
           }
         ],
@@ -89298,7 +89436,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -89373,7 +89511,7 @@
         "hash": "0x18CF65CAE4C1D544",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
@@ -90261,6 +90399,7 @@
           "_IS_SCRIPT_FLAG_OF_COMPOUND_SET"
         ],
         "refused": null,
+        "limit": "A resource may not give `i1` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -90300,6 +90439,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `i1` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -90940,11 +91080,11 @@
         "hash": "0x46CAAF7F04EBA75E",
         "params": [
           {
-            "name": "i0",
+            "name": "group",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "flag",
             "type": "int"
           }
         ],
@@ -90952,7 +91092,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `flag` less than 0 or more than 63: a content location group has 64 flag bits, and the game changes the one given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91248,7 +91389,7 @@
         "hash": "0x0C684A9E1350568E",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
@@ -91340,11 +91481,11 @@
         "hash": "0x53DA6DDBC0DADAA4",
         "params": [
           {
-            "name": "vec0",
+            "name": "vectorA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "vectorB",
             "type": "Vector3"
           }
         ],
@@ -91352,7 +91493,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91472,31 +91613,32 @@
         "hash": "0x61E0D6465AD78AFB",
         "params": [
           {
-            "name": "entity",
-            "type": "Entity"
+            "name": "target",
+            "type": "Vector3"
           },
           {
-            "name": "entity2",
-            "type": "Entity"
+            "name": "position",
+            "type": "Vector3"
           },
           {
-            "name": "i2",
+            "name": "forwardAxis",
             "type": "int"
           },
           {
-            "name": "i3",
+            "name": "upAxis",
             "type": "int"
           },
           {
-            "name": "entity3",
-            "type": "Entity"
+            "name": "upPoint",
+            "type": "Vector3"
           }
         ],
-        "returns": "Entity",
+        "returns": "Vector3",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `forwardAxis` less than 0 or more than 5: the game reads the axis from a table of six without checking it. A resource may not give `upAxis` less than 0 or more than 5: the game reads the axis from a table of six without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91508,27 +91650,27 @@
         "hash": "0x7640533B8ABF1655",
         "params": [
           {
-            "name": "entity",
-            "type": "Entity"
-          },
-          {
-            "name": "vec1",
+            "name": "target",
             "type": "Vector3"
           },
           {
-            "name": "entity2",
-            "type": "Entity"
+            "name": "quaternion",
+            "type": "Vector3"
           },
           {
-            "name": "i3",
+            "name": "position",
+            "type": "Vector3"
+          },
+          {
+            "name": "forwardAxis",
             "type": "int"
           },
           {
-            "name": "i4",
+            "name": "quaternionAxis",
             "type": "int"
           },
           {
-            "name": "i5",
+            "name": "upAxis",
             "type": "int"
           }
         ],
@@ -91536,7 +91678,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `forwardAxis` less than 0 or more than 5: the game reads the axis from a table of six without checking it. A resource may not give `quaternionAxis` less than 0 or more than 5: the game reads the axis from a table of six without checking it. A resource may not give `upAxis` less than 0 or more than 5: the game reads the axis from a table of six without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91548,11 +91691,11 @@
         "hash": "0xE3C343F66DED7D96",
         "params": [
           {
-            "name": "vec0",
+            "name": "quaternionA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "quaternionB",
             "type": "Vector3"
           }
         ],
@@ -91560,7 +91703,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91572,15 +91715,15 @@
         "hash": "0xAE4D2A87E110B846",
         "params": [
           {
-            "name": "f0",
+            "name": "fraction",
             "type": "float"
           },
           {
-            "name": "vec1",
+            "name": "from",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "to",
             "type": "Vector3"
           }
         ],
@@ -91588,7 +91731,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91624,15 +91767,15 @@
         "hash": "0x94B7B94C14707DBF",
         "params": [
           {
-            "name": "f0",
+            "name": "fraction",
             "type": "float"
           },
           {
-            "name": "vec1",
+            "name": "from",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "to",
             "type": "Vector3"
           }
         ],
@@ -91640,7 +91783,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -91774,11 +91917,11 @@
         "hash": "0xDC95BE71AF6F1D75",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "outcome",
             "type": "int"
           }
         ],
@@ -91786,7 +91929,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -92146,7 +92289,7 @@
         "hash": "0x5620AB87BC663474",
         "params": [
           {
-            "name": "i0",
+            "name": "area",
             "type": "int"
           }
         ],
@@ -92154,7 +92297,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -92772,11 +92915,11 @@
         "hash": "0x558F3B7015323155",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "expiryTime",
             "type": "int"
           }
         ],
@@ -92784,7 +92927,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -93076,6 +93219,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flagIndex` less than 0 or more than 31: each flag set of a compound is one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -93147,11 +93291,11 @@
         "hash": "0x70B8F3167CBC667E",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           },
           {
@@ -93163,6 +93307,7 @@
         "confidence": "vise:proposed",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `ball` less than 0 or more than 15: a pool table has sixteen balls, and the game writes the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -93199,7 +93344,7 @@
         "hash": "0xFBEE0B72DA4A38F0",
         "params": [
           {
-            "name": "i0",
+            "name": "table",
             "type": "int"
           },
           {
@@ -93227,11 +93372,11 @@
             "type": "Object"
           },
           {
-            "name": "i1",
+            "name": "ball",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "table",
             "type": "int"
           }
         ],
@@ -93239,7 +93384,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `ball` less than 0 or more than 15: a pool table has sixteen balls, and the game writes the one given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -93279,7 +93425,7 @@
             "type": "Entity"
           },
           {
-            "name": "i1",
+            "name": "table",
             "type": "int"
           }
         ],
@@ -93287,7 +93433,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -93690,6 +93836,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `tagBit` less than 0 or more than 63: a location group has 64 tag bits, and the game changes the one given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
@@ -95356,19 +95503,19 @@
         "hash": "0x7E150FA21ADC5E1F",
         "params": [
           {
-            "name": "vec0",
+            "name": "rotation",
             "type": "Vector3"
           },
           {
-            "name": "entity",
-            "type": "Entity"
+            "name": "translation",
+            "type": "Vector3"
           }
         ],
         "returns": "Vector3/4",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -95380,19 +95527,19 @@
         "hash": "0xD48FDE10275D4C71",
         "params": [
           {
-            "name": "vec0",
+            "name": "rotation",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "translation",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "rotation2",
             "type": "Vector3"
           },
           {
-            "name": "vec3",
+            "name": "translation2",
             "type": "Vector3"
           }
         ],
@@ -95400,7 +95547,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -95412,19 +95559,19 @@
         "hash": "0xC6DF776D9053B4A3",
         "params": [
           {
-            "name": "vec0",
+            "name": "rotation",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "translation",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "rotation2",
             "type": "Vector3"
           },
           {
-            "name": "vec3",
+            "name": "translation2",
             "type": "Vector3"
           }
         ],
@@ -95432,7 +95579,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -95444,15 +95591,15 @@
         "hash": "0x16DA34BADFD445EB",
         "params": [
           {
-            "name": "vec0",
+            "name": "rotation",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "translation",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "point",
             "type": "Vector3"
           }
         ],
@@ -95460,7 +95607,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -95472,15 +95619,15 @@
         "hash": "0x74B68D0A64C21EB3",
         "params": [
           {
-            "name": "vec0",
+            "name": "rotation",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "translation",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "point",
             "type": "Vector3"
           }
         ],
@@ -95488,7 +95635,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -95652,7 +95799,7 @@
         "hash": "0xF26BBB12D65832CF",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
@@ -96180,7 +96327,7 @@
         "hash": "0xF99B968CFED35C94",
         "params": [
           {
-            "name": "i0",
+            "name": "cooldown",
             "type": "int"
           },
           {
@@ -96192,7 +96339,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96243,11 +96390,11 @@
         "hash": "0xAE2AA13AB3174218",
         "params": [
           {
-            "name": "i0",
+            "name": "group",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "flag",
             "type": "int"
           }
         ],
@@ -96255,7 +96402,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `flag` less than 0 or more than 63: a content location group has 64 flag bits, and the game changes the one given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96395,11 +96543,11 @@
         "hash": "0x1D0555307B605F8A",
         "params": [
           {
-            "name": "vec0",
+            "name": "vectorA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "vectorB",
             "type": "Vector3"
           },
           {
@@ -96411,7 +96559,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96423,11 +96571,11 @@
         "hash": "0x7C8AC0F560017D7F",
         "params": [
           {
-            "name": "vec0",
+            "name": "vectorA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "vectorB",
             "type": "Vector3"
           }
         ],
@@ -96435,7 +96583,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96447,11 +96595,11 @@
         "hash": "0x06F98A13115019C0",
         "params": [
           {
-            "name": "vec0",
+            "name": "vectorA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "vectorB",
             "type": "Vector3"
           }
         ],
@@ -96459,7 +96607,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96471,11 +96619,11 @@
         "hash": "0x4449261FC4102397",
         "params": [
           {
-            "name": "vec0",
+            "name": "from",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "to",
             "type": "Vector3"
           }
         ],
@@ -96483,7 +96631,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96495,11 +96643,11 @@
         "hash": "0xABF30063C8C9F685",
         "params": [
           {
-            "name": "vec0",
+            "name": "vectorA",
             "type": "Vector3"
           },
           {
-            "name": "vec1",
+            "name": "vectorB",
             "type": "Vector3"
           }
         ],
@@ -96507,7 +96655,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -96519,15 +96667,15 @@
         "hash": "0x41BD4E31917C5AEF",
         "params": [
           {
-            "name": "f0",
+            "name": "fraction",
             "type": "float"
           },
           {
-            "name": "vec1",
+            "name": "from",
             "type": "Vector3"
           },
           {
-            "name": "vec2",
+            "name": "to",
             "type": "Vector3"
           }
         ],
@@ -96535,7 +96683,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/MISC.md",
         "examples": []
       },
@@ -97472,15 +97620,15 @@
             "type": "ScriptString"
           },
           {
-            "name": "gamerHandleSize",
-            "type": "int"
+            "name": "gamerHandle",
+            "type": "Any*"
           }
         ],
         "returns": "void",
         "confidence": "corroborated",
         "aliases": [],
         "refused": null,
-        "fully_documented": true,
+        "fully_documented": false,
         "docs_page": "docs/natives/NETWORK.md",
         "examples": []
       },
@@ -97544,15 +97692,15 @@
             "type": "ScriptString"
           },
           {
-            "name": "gamerHandleSize",
-            "type": "int"
+            "name": "gamerHandle",
+            "type": "Any*"
           }
         ],
         "returns": "void",
         "confidence": "corroborated",
         "aliases": [],
         "refused": null,
-        "fully_documented": true,
+        "fully_documented": false,
         "docs_page": "docs/natives/NETWORK.md",
         "examples": []
       },
@@ -98798,6 +98946,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/NETWORK.md",
         "examples": []
@@ -98834,6 +98983,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/NETWORK.md",
         "examples": []
@@ -98984,6 +99134,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/NETWORK.md",
         "examples": []
@@ -101074,6 +101225,7 @@
           "_DAMAGE_OBJECT_FRAGMENT_CHILD"
         ],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0: the game only checks that the fragment is below the object's count, and a negative one reads far past its fragments.",
         "fully_documented": true,
         "docs_page": "docs/natives/OBJECT.md",
         "examples": []
@@ -102817,6 +102969,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/OBJECT.md",
         "examples": []
@@ -104602,7 +104755,7 @@
         "hash": "0xDE33FBD1D032C36C",
         "params": [
           {
-            "name": "i0",
+            "name": "area",
             "type": "int"
           },
           {
@@ -104673,7 +104826,7 @@
         "returns": "Hash",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
+        "refused": "crash",
         "fully_documented": false,
         "docs_page": "docs/natives/PATH.md",
         "examples": []
@@ -105124,7 +105277,7 @@
         "hash": "0x289C5B70BC28D030",
         "params": [
           {
-            "name": "i0",
+            "name": "area",
             "type": "int"
           }
         ],
@@ -105132,7 +105285,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PATH.md",
         "examples": []
       },
@@ -106181,6 +106334,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PATHFIND.md",
         "examples": []
@@ -106890,6 +107044,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PATHFIND.md",
         "examples": []
@@ -107787,6 +107942,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -109495,15 +109651,15 @@
             "type": "Ped"
           },
           {
-            "name": "p1",
-            "type": "int"
+            "name": "weaponHash",
+            "type": "Hash"
           }
         ],
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
       },
@@ -111479,6 +111635,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`blockingArea` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -112920,6 +113077,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -113484,6 +113642,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -114275,26 +114434,27 @@
         "hash": "0x380A916FD7F381C5",
         "params": [
           {
-            "name": "randomInt",
+            "name": "index",
             "type": "int"
           },
           {
             "name": "x",
-            "type": "Vector3*"
+            "type": "float*"
           },
           {
             "name": "y",
-            "type": "Vector3*"
+            "type": "float*"
           },
           {
             "name": "z",
-            "type": "Vector3*"
+            "type": "float*"
           }
         ],
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": [
@@ -114632,6 +114792,7 @@
           "_SET_PED_ARMOUR_ZONE_HEALTH"
         ],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0: the game only checks that the index is not too high, and changes an entry before the array for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -114910,6 +115071,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -115006,6 +115168,7 @@
           "_CLEAR_GENERATED_SCENARIOS_IN_VOLUME"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -115231,6 +115394,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -117043,6 +117207,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -117489,6 +117654,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `bodyPart` less than 0: the game only checks that the index is not too high, and changes an entry before the array for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -118680,7 +118846,7 @@
             "type": "Ped"
           },
           {
-            "name": "b1",
+            "name": "useSecondaryArea",
             "type": "BOOL"
           }
         ],
@@ -118688,7 +118854,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
       },
@@ -118704,7 +118870,7 @@
             "type": "Ped"
           },
           {
-            "name": "p1",
+            "name": "useSecondaryArea",
             "type": "BOOL"
           }
         ],
@@ -118712,7 +118878,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
       },
@@ -119625,6 +119791,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemset` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -121587,6 +121754,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`blockingArea` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -123365,6 +123533,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PED.md",
         "examples": []
@@ -131261,7 +131430,8 @@
           },
           {
             "name": "attachment",
-            "type": "Any*"
+            "type": "Any*",
+            "buffer": "A struct the native reads: fill up to 0xD8 bytes with `Native.Struct`."
           },
           {
             "name": "outKey",
@@ -131272,6 +131442,181 @@
         "confidence": "vise:proposed",
         "aliases": [],
         "refused": null,
+        "structs": [
+          {
+            "parameter": "attachment",
+            "fields": [
+              {
+                "offset": 0,
+                "kind": "byte",
+                "note": "1: 0x04 is given"
+              },
+              {
+                "offset": 4,
+                "kind": "int"
+              },
+              {
+                "offset": 8,
+                "kind": "byte",
+                "note": "1 or 2: how 0x04 is used"
+              },
+              {
+                "offset": 12,
+                "kind": "int"
+              },
+              {
+                "offset": 16,
+                "kind": "byte",
+                "note": "1: 0x0C to 0x20 are given"
+              },
+              {
+                "offset": 20,
+                "kind": "int"
+              },
+              {
+                "offset": 24,
+                "kind": "byte",
+                "note": "1 or 2, when 0x1C is 3"
+              },
+              {
+                "offset": 28,
+                "kind": "byte",
+                "note": "1, 2 or 3: which of 0x0C and 0x14 is used"
+              },
+              {
+                "offset": 32,
+                "kind": "int",
+                "note": "2 bytes read"
+              },
+              {
+                "offset": 40,
+                "kind": "int",
+                "note": "the low 15 bits are used"
+              },
+              {
+                "offset": 44,
+                "kind": "byte",
+                "note": "1: 0x30 is given"
+              },
+              {
+                "offset": 48,
+                "kind": "float"
+              },
+              {
+                "offset": 52,
+                "kind": "byte",
+                "note": "1: 0x38 is given"
+              },
+              {
+                "offset": 56,
+                "kind": "float"
+              },
+              {
+                "offset": 60,
+                "kind": "byte",
+                "note": "1: 0x40 to 0x54 are given"
+              },
+              {
+                "offset": 64,
+                "kind": "float"
+              },
+              {
+                "offset": 68,
+                "kind": "float"
+              },
+              {
+                "offset": 72,
+                "kind": "float"
+              },
+              {
+                "offset": 76,
+                "kind": "byte",
+                "note": "1: 0x4D is given"
+              },
+              {
+                "offset": 77,
+                "kind": "byte",
+                "note": "bit 0 used"
+              },
+              {
+                "offset": 78,
+                "kind": "byte",
+                "note": "1: 0x4F is given"
+              },
+              {
+                "offset": 79,
+                "kind": "byte",
+                "note": "bit 0 used"
+              },
+              {
+                "offset": 80,
+                "kind": "byte"
+              },
+              {
+                "offset": 84,
+                "kind": "byte"
+              },
+              {
+                "offset": 88,
+                "kind": "int"
+              },
+              {
+                "offset": 92,
+                "kind": "byte",
+                "note": "1: 0x58 to 0x78 are given"
+              },
+              {
+                "offset": 104,
+                "kind": "byte"
+              },
+              {
+                "offset": 108,
+                "kind": "int",
+                "note": "2 bytes read"
+              },
+              {
+                "offset": 120,
+                "kind": "byte",
+                "note": "1 to 4"
+              },
+              {
+                "offset": 128,
+                "kind": "entity"
+              },
+              {
+                "offset": 144,
+                "kind": "int",
+                "note": "needed (not 0) when 0xD1 is 1"
+              },
+              {
+                "offset": 160,
+                "kind": "byte",
+                "note": "1: 0xB0 is given"
+              },
+              {
+                "offset": 176,
+                "kind": "vector3"
+              },
+              {
+                "offset": 192,
+                "kind": "vector3"
+              },
+              {
+                "offset": 208,
+                "kind": "byte",
+                "note": "1: attach to the entity at 0x80"
+              },
+              {
+                "offset": 209,
+                "kind": "byte"
+              },
+              {
+                "offset": 210,
+                "kind": "byte"
+              }
+            ]
+          }
+        ],
         "fully_documented": false,
         "docs_page": "docs/natives/PHYSICS.md",
         "examples": []
@@ -131695,6 +132040,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `i2` less than 0 or more than 1: a rope has two ends, and the game writes the one given without checking it.",
         "fully_documented": false,
         "docs_page": "docs/natives/PHYSICS.md",
         "examples": []
@@ -131940,6 +132286,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -132330,6 +132677,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`player` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -132937,7 +133285,7 @@
         "returns": "void",
         "confidence": "vise:named",
         "aliases": [],
-        "refused": null,
+        "refused": "crash",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -133114,6 +133462,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `index` less than 0 or more than 8: a story character has nine request slots, and the game calls code through the table entry of the slot given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -133885,6 +134234,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -133953,6 +134303,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -133977,6 +134328,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -134001,6 +134353,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -134399,8 +134752,8 @@
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
+            "name": "temperamentEvent",
+            "type": "Hash"
           },
           {
             "name": "delta",
@@ -134411,7 +134764,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -134427,8 +134780,8 @@
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
+            "name": "temperamentEvent",
+            "type": "Hash"
           },
           {
             "name": "entity",
@@ -134439,7 +134792,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -135043,6 +135396,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`flag` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135093,6 +135447,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135113,6 +135468,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`hash` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135133,6 +135489,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135153,6 +135510,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135173,6 +135531,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135193,6 +135552,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135215,6 +135575,7 @@
           "_CLEAR_PLAYER_INTERACTION_SCRIPT_FLAG"
         ],
         "refused": null,
+        "limit": "A resource may not give `promptKind` less than 0 or more than 31: the blocked prompt kinds are one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135235,6 +135596,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135255,6 +135617,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135349,7 +135712,7 @@
             "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "slot",
             "type": "int"
           },
           {
@@ -135361,7 +135724,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `slot` less than 0 or more than 8: a story character has nine request slots, and the game calls code through the table entry of the slot given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -135373,7 +135737,7 @@
         "hash": "0x7BAA80094083D246",
         "params": [
           {
-            "name": "i0",
+            "name": "slot",
             "type": "int"
           },
           {
@@ -135385,7 +135749,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `slot` less than 0 or more than 8: a story character has nine request slots, and the game calls code through the table entry of the slot given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -135401,7 +135766,7 @@
             "type": "Hash"
           },
           {
-            "name": "i1",
+            "name": "slot",
             "type": "int"
           }
         ],
@@ -135409,7 +135774,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `slot` less than 0 or more than 8: a story character has nine request slots, and the game calls code through the table entry of the slot given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -135665,6 +136031,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `stat` less than 0: the game only checks that a stat is not too high, and reaches a negative one before its stats.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -135833,6 +136200,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136015,6 +136383,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136035,6 +136404,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136154,6 +136524,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136414,6 +136785,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`group` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136438,6 +136810,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`group` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136462,6 +136835,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`group` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136486,6 +136860,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`group` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136506,6 +136881,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`player` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136530,6 +136906,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`player` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -136550,6 +136927,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`player` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137302,6 +137680,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137322,6 +137701,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137342,6 +137722,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137362,6 +137743,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137421,6 +137803,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137461,6 +137844,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137481,6 +137865,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137521,6 +137906,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137541,6 +137927,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137561,6 +137948,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137581,6 +137969,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137778,6 +138167,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137798,6 +138188,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137818,6 +138209,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -137842,6 +138234,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139014,7 +139407,7 @@
         "hash": "0xB330F335BBABBCF7",
         "params": [
           {
-            "name": "i0",
+            "name": "dataItem",
             "type": "int"
           }
         ],
@@ -139389,6 +139782,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139413,6 +139807,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139461,6 +139856,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139625,6 +140021,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139649,6 +140046,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139673,6 +140071,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -139697,6 +140096,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -140073,6 +140473,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`i5` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -140192,6 +140593,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -140276,6 +140678,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -140300,6 +140703,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interactionGroup` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -140324,6 +140728,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -141170,6 +141575,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -141587,7 +141993,7 @@
         "params": [
           {
             "name": "character",
-            "type": "int"
+            "type": "Hash"
           },
           {
             "name": "stat",
@@ -141602,6 +142008,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `stat` less than 0: the game only checks that a stat is not too high, and reaches a negative one before its stats.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142108,6 +142515,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`flag` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142191,8 +142599,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142215,8 +142623,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142239,8 +142647,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142263,8 +142671,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142287,8 +142695,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142311,8 +142719,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142335,8 +142743,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142359,8 +142767,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142383,8 +142791,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142407,8 +142815,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142431,8 +142839,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142455,8 +142863,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -142852,6 +143260,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142876,6 +143285,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142908,6 +143318,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`hash` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142928,6 +143339,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142952,6 +143364,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -142976,6 +143389,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143000,6 +143414,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143024,6 +143439,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143048,6 +143464,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143076,6 +143493,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143104,6 +143522,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143128,6 +143547,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143152,6 +143572,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143176,6 +143597,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143216,6 +143638,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143248,6 +143671,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143268,6 +143692,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `promptKind` less than 0 or more than 31: the blocked prompt kinds are one 32-bit word, and the game changes the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143292,6 +143717,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143316,6 +143742,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143340,6 +143767,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143364,6 +143792,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143388,6 +143817,7 @@
         "confidence": "vise:proposed",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143412,6 +143842,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143448,6 +143879,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143472,6 +143904,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143500,6 +143933,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`action` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -143960,7 +144394,7 @@
             "type": "int"
           },
           {
-            "name": "f2",
+            "name": "fraction",
             "type": "float"
           }
         ],
@@ -143969,7 +144403,7 @@
         "aliases": [],
         "refused": null,
         "limit": "A resource may not give `slot` less than 0 or more than 1: a ped has two special ability slots, and the game calls the ability it finds in the one given without checking it.",
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -143989,8 +144423,8 @@
             "type": "int"
           },
           {
-            "name": "any2",
-            "type": "Any"
+            "name": "params",
+            "type": "Any*"
           }
         ],
         "returns": "void",
@@ -144087,11 +144521,11 @@
             "type": "int"
           },
           {
-            "name": "status",
-            "type": "Hash"
+            "name": "durationMs",
+            "type": "int"
           },
           {
-            "name": "i2",
+            "name": "status",
             "type": "int"
           }
         ],
@@ -144099,7 +144533,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144198,8 +144632,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144222,8 +144656,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144246,8 +144680,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144270,8 +144704,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144294,8 +144728,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144556,8 +144990,8 @@
         "aliases": [
           "_SET_SPOTTING_CONE_INNER_ANGLE"
         ],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -144582,8 +145016,8 @@
         "aliases": [
           "_SET_SPOTTING_CONE_OUTER_ANGLE"
         ],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145089,15 +145523,15 @@
         "hash": "0x484BDE13288DF543",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145121,15 +145555,15 @@
         "hash": "0x6A6B0A7AC35D2D29",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145141,7 +145575,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145153,15 +145587,15 @@
         "hash": "0x2082B2A2816D154D",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145173,7 +145607,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145185,15 +145619,15 @@
         "hash": "0xD4A05A2A942363DA",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145217,15 +145651,15 @@
         "hash": "0xBECF73D91A46571D",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145237,7 +145671,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145249,15 +145683,15 @@
         "hash": "0xEDA1A08A5A88D791",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145269,7 +145703,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145281,15 +145715,15 @@
         "hash": "0x7C8D371B53AD0347",
         "params": [
           {
+            "name": "location",
+            "type": "int"
+          },
+          {
             "name": "instance",
             "type": "int"
           },
           {
-            "name": "i1",
-            "type": "int"
-          },
-          {
-            "name": "i2",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145301,7 +145735,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145317,7 +145751,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145401,7 +145835,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145485,7 +145919,7 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "attribute",
             "type": "int"
           },
           {
@@ -145641,11 +146075,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "linkType",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "index",
             "type": "int"
           },
           {
@@ -145657,7 +146091,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -145673,11 +146107,11 @@
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "linkType",
             "type": "int"
           },
           {
-            "name": "i2",
+            "name": "index",
             "type": "int"
           },
           {
@@ -145689,7 +146123,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
       },
@@ -146288,6 +146722,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146332,6 +146767,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146396,6 +146832,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146420,6 +146857,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146444,6 +146882,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146468,6 +146907,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`interaction` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PLAYER.md",
         "examples": []
@@ -146664,7 +147104,7 @@
         "hash": "0x041DB127F268CA75",
         "params": [
           {
-            "name": "i0",
+            "name": "area",
             "type": "int"
           },
           {
@@ -146834,6 +147274,7 @@
           "_ADD_AMBIENT_VOLUME_AVOIDANCE_RESTRICTION"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/POPULATION.md",
         "examples": []
@@ -147001,8 +147442,8 @@
         "returns": "void",
         "confidence": "traced",
         "aliases": [],
-        "refused": null,
-        "fully_documented": true,
+        "refused": "crash",
+        "fully_documented": false,
         "docs_page": "docs/natives/POPULATION.md",
         "examples": []
       },
@@ -147456,6 +147897,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/POPULATION.md",
         "examples": []
@@ -147682,6 +148124,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`itemSet` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/PROPSET.md",
         "examples": []
@@ -147706,6 +148149,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `scope` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": true,
         "docs_page": "docs/natives/PROPSET.md",
         "examples": []
@@ -148774,6 +149218,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -149482,6 +149927,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -149502,6 +149948,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -149832,6 +150279,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -149856,6 +150304,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -150640,7 +151089,7 @@
         "hash": "0xC148E39994ED217E",
         "params": [
           {
-            "name": "i0",
+            "name": "slot",
             "type": "int"
           },
           {
@@ -150652,6 +151101,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `slot` less than 0: the game only checks that the slot is not too high, and walks an entry before its ten slots for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -150684,7 +151134,7 @@
         "hash": "0x36A8BA7B778D681D",
         "params": [
           {
-            "name": "i0",
+            "name": "slot",
             "type": "int"
           },
           {
@@ -150696,6 +151146,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `slot` less than 0: the game only checks that the slot is not too high, and walks an entry before its ten slots for a negative one.",
         "fully_documented": false,
         "docs_page": "docs/natives/SCRIPT.md",
         "examples": []
@@ -154278,6 +154729,7 @@
         "confidence": "xbox-abi-reviewed",
         "aliases": [],
         "refused": null,
+        "limit": "`shapeTestHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/SHAPETEST.md",
         "examples": []
@@ -154318,6 +154770,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`shapeTestHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SHAPETEST.md",
         "examples": []
@@ -154538,6 +154991,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`shapeTestHandle` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/SHAPETEST.md",
         "examples": []
@@ -157459,7 +157913,7 @@
             "type": "float"
           },
           {
-            "name": "p7",
+            "name": "flags",
             "type": "int"
           }
         ],
@@ -157469,7 +157923,7 @@
           "LOAD_SCENE_START"
         ],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/STREAMING.md",
         "examples": []
       },
@@ -157489,7 +157943,7 @@
             "type": "float"
           },
           {
-            "name": "p4",
+            "name": "flags",
             "type": "int"
           }
         ],
@@ -158272,6 +158726,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/STREAMING.md",
         "examples": []
@@ -158284,7 +158739,7 @@
         "hash": "0x96C6E47F52783B96",
         "params": [
           {
-            "name": "i0",
+            "name": "area",
             "type": "int"
           },
           {
@@ -159405,6 +159860,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/STREAMING.md",
         "examples": []
@@ -159978,6 +160434,7 @@
         "confidence": "vise:named",
         "aliases": [],
         "refused": null,
+        "limit": "`coverpoint` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -159998,7 +160455,7 @@
             "type": "Ped"
           },
           {
-            "name": "p2",
+            "name": "durationSeconds",
             "type": "float"
           }
         ],
@@ -160047,13 +160504,56 @@
           },
           {
             "name": "ref1",
-            "type": "Any*"
+            "type": "Any*",
+            "buffer": "A struct the native reads: fill up to 0x48 bytes with `Native.Struct`."
           }
         ],
         "returns": "BOOL",
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "structs": [
+          {
+            "parameter": "ref1",
+            "fields": [
+              {
+                "offset": 0,
+                "kind": "int",
+                "note": "looked up when 0x04 is 0"
+              },
+              {
+                "offset": 4,
+                "kind": "int",
+                "note": "0: the game fills it from 0x00"
+              },
+              {
+                "offset": 12,
+                "kind": "int",
+                "note": "not 0: used in place of the ped's lookup"
+              },
+              {
+                "offset": 52,
+                "kind": "int"
+              },
+              {
+                "offset": 62,
+                "kind": "byte"
+              },
+              {
+                "offset": 63,
+                "kind": "byte"
+              },
+              {
+                "offset": 64,
+                "kind": "byte"
+              },
+              {
+                "offset": 65,
+                "kind": "byte"
+              }
+            ]
+          }
+        ],
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -160765,6 +161265,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`coverpoint` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -161550,6 +162051,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`coverpoint` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -162200,6 +162702,7 @@
         "confidence": "guide-order-conflict",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -165393,6 +165896,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`coverpoint` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -167387,6 +167891,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -168197,7 +168702,7 @@
             "type": "Vector3"
           },
           {
-            "name": "p4",
+            "name": "durationSeconds",
             "type": "float"
           }
         ],
@@ -168205,7 +168710,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
       },
@@ -168382,11 +168887,11 @@
         "hash": "0x028F05B3DB4CB0FA",
         "params": [
           {
-            "name": "i0",
+            "name": "unused0",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "requestId",
             "type": "int"
           }
         ],
@@ -168396,7 +168901,7 @@
           "SET_BLIP_PRIORITY"
         ],
         "refused": null,
-        "fully_documented": false,
+        "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
       },
@@ -168514,7 +169019,7 @@
             "type": "Ped"
           },
           {
-            "name": "i1",
+            "name": "taskId",
             "type": "int"
           },
           {
@@ -169645,6 +170150,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -170027,6 +170533,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `menuItem` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -170133,11 +170640,11 @@
         "hash": "0x333B03B7D4BE2E66",
         "params": [
           {
-            "name": "i0",
+            "name": "messageType",
             "type": "int"
           },
           {
-            "name": "i1",
+            "name": "requestId",
             "type": "int"
           }
         ],
@@ -170145,7 +170652,8 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
-        "fully_documented": false,
+        "limit": "A resource may not give `messageType` less than 0 or more than 13: the game keeps 14 HUD message types, and reads the one given without checking it.",
+        "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
       },
@@ -170351,6 +170859,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`blockingArea` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -171937,6 +172446,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -174167,6 +174677,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -174725,6 +175236,7 @@
           "_TASK_PUT_PED_DIRECTLY_INTO_COVER_FROM_TARGET"
         ],
         "refused": null,
+        "limit": "`coverpoint` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/TASK.md",
         "examples": []
@@ -177771,7 +178283,7 @@
             "type": "Hash"
           },
           {
-            "name": "flag",
+            "name": "unused1",
             "type": "int"
           }
         ],
@@ -181218,7 +181730,7 @@
             "type": "Vehicle"
           },
           {
-            "name": "i1",
+            "name": "setup",
             "type": "int"
           },
           {
@@ -186533,6 +187045,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flag` less than 0 or more than 31: a vehicle's behaviour flags are one 32-bit word, and the game clears the bit given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -188475,6 +188988,7 @@
           "_GET_BOXCAR_MODEL_FROM_TRAIN_CONFIG"
         ],
         "refused": null,
+        "limit": "A resource may not give `trainCarIndex` less than 0: the game only checks that the index is not too high, and reads before or far past its array for a negative one.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -191386,6 +191900,7 @@
           "_SET_ALL_VEHICLE_GENERATORS_ACTIVE_WITHIN_VOLUME"
         ],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192336,6 +192851,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192380,6 +192896,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192400,6 +192917,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192424,6 +192942,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192448,6 +192967,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave, still in use: any other number is refused. `parent` takes a handle the game gave, still in use: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -192472,6 +192992,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`instance` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -193224,6 +193745,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "A resource may not give `flag` less than 0 or more than 63: there are 64 script global flags, and the game changes the one given without checking it.",
         "fully_documented": true,
         "docs_page": "docs/natives/VEHICLE.md",
         "examples": []
@@ -195923,6 +196445,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -195948,6 +196471,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -195973,6 +196497,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196018,6 +196543,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196043,6 +196569,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196072,6 +196599,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196121,6 +196649,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196150,6 +196679,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196179,6 +196709,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": [
@@ -196204,6 +196735,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196228,6 +196760,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused. `aggregate` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196272,6 +196805,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196500,6 +197034,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused. `otherVolume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196552,6 +197087,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196614,6 +197150,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196634,6 +197171,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": true,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196800,6 +197338,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196864,6 +197403,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
@@ -196892,6 +197432,7 @@
         "confidence": "traced",
         "aliases": [],
         "refused": null,
+        "limit": "`volume` takes a handle the game gave: any other number is refused.",
         "fully_documented": false,
         "docs_page": "docs/natives/VOLUME.md",
         "examples": []
