@@ -82,7 +82,7 @@ class Build(unittest.TestCase):
         self.assertEqual(table.build(catalog())[0], self.text)
 
     def test_sections_in_order(self):
-        self.assertEqual(list(self.sections), ["categories", "pieces", "wardrobes", "models", "outfits"])
+        self.assertEqual(list(self.sections), ["categories", "pieces", "wardrobes", "models", "variants", "outfits"])
 
     def test_pieces_named_by_name_then_by_key(self):
         # hair_named, garment_piercing, garment_shoes_a by name; then 0x10, 0x11, 0x13, 0x30, 0x40.
@@ -121,9 +121,22 @@ class Build(unittest.TestCase):
         outfits = [row for row in self.sections["outfits"] if int(row[0], 16) == 0x20]
         # The wardrobe lists 0x12, 0x10, 0x11, 0x13; the first outfit wears 0x10, 0x11, 0x12 (the
         # second colour of 0x12 is the same piece, once).
-        self.assertEqual(outfits[0][1:], ["aaaa0001", "p", "1,2,0"])
-        self.assertEqual(outfits[1][1:], ["aaaa0002", "-", "0"])
+        self.assertEqual(outfits[0][1:], ["aaaa0001", "p", "1,2,0", "-"])
+        self.assertEqual(outfits[1][1:], ["aaaa0002", "-", "0", "-"])
         self.assertEqual(self.largest[0], 3)
+
+    def test_a_pieces_other_colours_and_an_outfits(self):
+        # 0x12 is first in the wardrobe; its colour 7 besides the normal one.
+        self.assertEqual(self.sections["variants"], [["0000000000000020", "0:00000007"]])
+        coloured = ped(
+            0x40,
+            [piece(0x12, "shoes", "0x00000009"), piece(0x12, "shoes", "0x00000007"), piece(0x11, "hair")],
+            [["0xAAAA0004", None, 0, None, None, [2, 0, 1]]],
+        )
+        found = sections(table.build({"peds": [coloured]})[0])
+        self.assertEqual(found["variants"], [["0000000000000040", "1:00000007,00000009"]])
+        # The outfit wears 0x11 then 0x12, first in colour 9: index 1 of 0x12's list.
+        self.assertEqual(found["outfits"][0][3:], ["0,1", "1:1"])
 
     def test_ranges(self):
         self.assertEqual(table.ranges([0, 1, 2, 5, 7, 8]), "0-2,5,7-8")

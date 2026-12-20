@@ -83,7 +83,9 @@ The wardrobe table holds keys and category words only (no names, no labels): eac
 its group and flags (a category of styles, whose pieces every person can wear; a tattoo category,
 of which a person wears several), every piece in listing order (named pieces by name, then by
 key) with its category, the models' wardrobes as ranges of piece indexes, which models are
-people, and each model's outfits as positions in its wardrobe. romevi-server reads it whole; the
+people, the colour keys (the kit files' states) each model's wardrobe holds a piece in besides
+its normal one, and each model's outfits as positions in its wardrobe with the colours they wear.
+romevi-server reads it whole; the
 script prints its counts, the largest outfit (cut to a skin's 64 pieces) and its size.
 
 Their tests: `python -I -m unittest discover -s scripts -p "test_*.py"`.
