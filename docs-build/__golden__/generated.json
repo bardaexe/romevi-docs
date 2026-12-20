@@ -1,6 +1,6 @@
 {
-  "apiVersion": "866524ba1bebb1d0",
-  "manifest": "c7d83f03e9669e84e607aab8e212e9c7bc2c321196eae5277e59051b644e953b",
+  "apiVersion": "9c12ff2a181752e9",
+  "manifest": "028d381fd54568d2ac3bd2d53f74a23e4f24cc9a5b6b4a28334bf109882b2260",
   "urls": {
     "count": 10605,
     "sha256": "6cb8071eb0404ef42f5914ad17b8ace29c7eefa35a45c8b40620a5ccac45ab51"
@@ -73,7 +73,7 @@
     "guide/developers/characters.json": "9138b8e93168f22339a6606217f8eadb80d5455e2fde55ff18f45c911f06c62e",
     "guide/developers/commands.json": "85bdce0578f5a011851fd8fa2a80bff216fb7531edba736267dd94de38675cad",
     "guide/developers/custom-assets.json": "dda6981f16571c15dcc5fd1dc99a0043038a0a11f28a2f4a50ce525b5d1a365b",
-    "guide/developers/debugging.json": "65e17eaa0685e76724443f1d87b11749e4d9631b13d53f7554f909271f6c8e6e",
+    "guide/developers/debugging.json": "0bd787b039a49b2ca457cda79615276480b229c91d7af4d8e477729711007381",
     "guide/developers/discord-presence.json": "225229762469b603812d7c07c7ac5f2fb395cac3ad04ac22f3ea874c414722aa",
     "guide/developers/emotes-and-item-animations.json": "a1cd42adcea7b3257bcc4e3a73cc616d1e7ed3294782541492d48fec5173e769",
     "guide/developers/events.json": "e37e301a32649491b458ff4508a76572e97b04c353b082e882199ba825d346d8",
