@@ -62,6 +62,8 @@ python -I scripts/catalog-clothing.py <names.tsv> ../romevi-catalog/catalog.json
 # Each ped's wardrobe: read its kit file from packs.rpf, then join the game's table of each model's outfits
 node scripts/catalog-wardrobes-kits.mjs --game <game folder> --reader <asset reader app folder> --index <its library index folder> --out ped-kits.jsonl
 python -I scripts/catalog-wardrobes.py ped-kits.jsonl <ped-outfits.tsv> ../romevi-catalog/catalog.json
+# Hair, make-up and tattoos: the item database's style categories and the wardrobes' style pieces (after the wardrobes)
+python -I scripts/catalog-styles.py ../romevi-catalog/catalog.json --items <items.tsv>
 # Blips and markers: build from the exported tables, then merge into catalog.json
 python -I scripts/catalog-blips-markers.py build
 python -I scripts/catalog-blips-markers.py merge <staging.json> ../romevi-catalog/catalog.json
