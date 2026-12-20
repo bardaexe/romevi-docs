@@ -105,6 +105,22 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
   { ...DEFAULTS, kind: 'weapon_specs', title: 'Weapon specs', singular: 'weapon spec', note: 'weapon', use: { kind: 'give-weapon' }, search: true },
   { ...DEFAULTS, kind: 'peds', title: 'Peds', singular: 'ped', note: 'model', use: { kind: 'create', class: 'Ped' }, search: true },
   { ...DEFAULTS, kind: 'clothing', title: 'Clothing', singular: 'garment', rows: 'names', pageSize: CATALOG_NAMES_PAGE },
+  {
+    ...DEFAULTS,
+    kind: 'styles',
+    title: 'Hair, make-up and tattoos',
+    singular: 'style',
+    rows: 'names',
+    pageSize: CATALOG_NAMES_PAGE,
+    placeholder: 'A category (hair, makeuplipstick, tattoochestlt…) or a key (0x…)',
+    about:
+      'Every hairstyle, hair colour, beard, moustache, eyebrow, make-up and tattoo the game has: items, each in a category, worn as pieces of a skin like a shirt. A tattoo’s category is its body zone; nine tattoo categories have no known word and are shown by their hash. The list’s filter is the kind of style. Styles the game holds only while a street person who wears them is loaded are listed too, with the peds whose wardrobes hold them. The game’s own names for styles are not read yet: each is known by its key.',
+    use: {
+      kind: 'code',
+      code: "Command.Register('style', function(player)\n    if not player then return end\n    local skin = player:GetSkin()\n    if not skin then return end\n    local pieces = { table.unpack(skin.pieces or {}) }\n    pieces[#pieces + 1] = {key}\n    player:SetSkin({ model = skin.model, pieces = pieces })\nend)",
+      note: 'Adds this style to the skin the player has: the server keeps the new skin for their account and every game shows it. Taking it off is a new skin without it.',
+    },
+  },
   { ...DEFAULTS, kind: 'objects', title: 'Objects', singular: 'object', rows: 'names', pageSize: CATALOG_NAMES_PAGE, note: 'model', use: { kind: 'create', class: 'Object' } },
   {
     ...DEFAULTS,

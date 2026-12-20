@@ -3,7 +3,7 @@
 
 /** How the catalog's pages name things. */
 
-import { Boxes, Car, Crosshair, Cylinder, Film, Layers, MapPin, Palette, Shapes, Shirt, Sparkles, User } from 'lucide-react';
+import { Boxes, Car, Crosshair, Cylinder, Film, Layers, MapPin, Palette, Scissors, Shapes, Shirt, Sparkles, User } from 'lucide-react';
 import type { CatalogRow } from '@shared/types';
 
 /** Each kind's icon on the catalog's home page and in place of a missing picture. */
@@ -15,6 +15,7 @@ export const ICONS: Record<string, typeof Car> = {
   objects: Boxes,
   animations: Film,
   clothing: Shirt,
+  styles: Scissors,
   blip_icons: MapPin,
   blip_styles: Layers,
   blip_modifiers: Sparkles,

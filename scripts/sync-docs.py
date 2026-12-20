@@ -125,6 +125,7 @@ CATALOG_LISTS = (
     "weapon_specs",
     "peds",
     "clothing",
+    "styles",
     "blip_icons",
     "blip_styles",
     "blip_modifiers",
@@ -150,6 +151,11 @@ HASH_FIELDS = {
     "the key the game files a garment (an item) or a costume (an outfit) under. An item whose name "
     "is not known has name null and is used by this hash; its display_name is a label "
     "(Unnamed <category> 0x...), not the game's.",
+    "styles": "styles (hair, facial hair, eyebrows, make-up, their colours, tattoos): hash = the 32-bit "
+    "item key, what a skin's pieces take, the same kind of key as a garment's. stats.Category is the item's "
+    "category, its word where the word is known, else its hash (CategoryHash); a tattoo's category is its "
+    "body zone (stats.Zone). An entry's name is null where it is not known; its display_name is then a "
+    "label (Unnamed <category> 0x...), not the game's.",
     "wardrobes": "peds' wardrobes: an outfit's hash is its 32-bit name hash, the JOAAT of its name "
     "where the name is known (outfit_03); a piece's key is the 32-bit item key (the clothing's hash "
     "where the item is in the clothing list); its state, when given, the state's 32-bit key "
@@ -205,6 +211,7 @@ DETAILS = {
 # by name.
 CATALOG_BY_NAME = (
     "clothing",
+    "styles",
     "blip_styles",
     "blip_modifiers",
     "blip_colors",

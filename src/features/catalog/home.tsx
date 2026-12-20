@@ -14,13 +14,13 @@ import { ICONS } from './labels';
 import { ComingSoon, Credits, HashNote } from './notes';
 
 export function CatalogHome() {
-  useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, objects, animations, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/catalog');
+  useDocMeta('Game catalog', 'GTA VI’s vehicles, weapons, peds, clothing, hair, make-up and tattoos, objects, animations, blips and markers: names, model keys and hashes ready to copy for ROME VI scripts.', '/catalog');
   const catalog = manifest.catalog;
   const notes = new Set(catalog?.kinds.map((kindInfo) => kindInfo.note));
   return (
     <div className={DOC_COLUMN}>
       <Crumbs items={[{ to: '/', label: 'Docs' }, { label: 'Game catalog' }]} />
-      <PageTitle title="Game catalog" lead="The game’s vehicles, weapons, peds, clothing, objects and animations, its blips and its markers: their names, and the keys scripts pass to natives, ready to copy." />
+      <PageTitle title="Game catalog" lead="The game’s vehicles, weapons, peds, clothing, hair, make-up and tattoos, objects and animations, its blips and its markers: their names, and the keys scripts pass to natives, ready to copy." />
       {!catalog ? (
         <ComingSoon />
       ) : (

@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
-  "commit": "e8a0f878e45343d891bedc7f8ebf913db38e8687",
-  "commit_date": "2026-12-20T04:17:45+02:00",
-  "branch": "vpn-discovery",
+  "commit": "14aba6161a35e4d32af3a3a6cd35c5532b98c31e",
+  "commit_date": "2026-12-20T04:29:48+02:00",
+  "branch": "main",
   "docs_modified": false,
-  "synced_at": "2026-12-20T02:17:52+00:00",
+  "synced_at": "2026-12-20T02:30:09+00:00",
   "guides": 67,
   "reference": {
     "aces": 34,
@@ -29,6 +29,7 @@
       "weapon_specs": 103,
       "peds": 2714,
       "clothing": 10659,
+      "styles": 6469,
       "blip_icons": 1646,
       "blip_styles": 906,
       "blip_modifiers": 195,
