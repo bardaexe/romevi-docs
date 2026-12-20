@@ -75,7 +75,16 @@ python -I scripts/catalog-vehicle-parts.py build --parts <parts folder>
 python -I scripts/catalog-vehicle-parts.py merge <parts folder>/vehicle-parts.json ../romevi-catalog/catalog.json
 # The performance parts each model takes, for the server's Vehicle.GetUpgrades table
 python -I scripts/catalog-vehicle-parts.py upgrades --parts <parts folder> --out vehicle-upgrades.tsv
+# Every ped model's wardrobe, for the server's Wardrobe functions (after the wardrobes and the styles)
+python -I scripts/catalog-wardrobe-table.py ../romevi-catalog/catalog.json --out ../romevi-server/crates/romevi-server/data/wardrobes.txt
 ```
+
+The wardrobe table holds keys and category words only (no names, no labels): each category with
+its group and flags (a category of styles, whose pieces every person can wear; a tattoo category,
+of which a person wears several), every piece in listing order (named pieces by name, then by
+key) with its category, the models' wardrobes as ranges of piece indexes, which models are
+people, and each model's outfits as positions in its wardrobe. romevi-server reads it whole; the
+script prints its counts, the largest outfit (cut to a skin's 64 pieces) and its size.
 
 Their tests: `python -I -m unittest discover -s scripts -p "test_*.py"`.
 
