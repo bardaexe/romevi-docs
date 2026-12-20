@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
-  "commit": "370c32b4ad920055ba6fa6730ce1659ff697218a",
-  "commit_date": "2026-12-20T02:24:04+02:00",
-  "branch": "main",
+  "commit": "e8a0f878e45343d891bedc7f8ebf913db38e8687",
+  "commit_date": "2026-12-20T04:17:45+02:00",
+  "branch": "vpn-discovery",
   "docs_modified": false,
-  "synced_at": "2026-12-20T00:33:29+00:00",
+  "synced_at": "2026-12-20T02:17:52+00:00",
   "guides": 67,
   "reference": {
     "aces": 34,
