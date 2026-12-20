@@ -4,8 +4,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit } from '@shared/types';
-import { findOutfits, OUTFITS_PAGE, outfitLabel, pageOf, Wardrobe, WornBy } from './wardrobe';
+import type { CatalogEntry, CatalogWardrobe, WardrobeOutfit, WardrobePiece } from '@shared/types';
+import { byCategory, findOutfits, OUTFITS_PAGE, outfitLabel, pageOf, Wardrobe, WornBy } from './wardrobe';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const outfit = (outfitNumber: number): WardrobeOutfit => [`0x0000AA${pad(outfitNumber)}`, outfitNumber === 24 ? null : `outfit_${pad(outfitNumber)}`, outfitNumber % 2 ? 1 : 0, outfitNumber % 2 ? 0.973 : null, outfitNumber === 3 ? 'jacketbomber · bootstactical' : 'tshirtpolo · pantscargo', outfitNumber === 22 ? [0, 2] : [0, 1]];
@@ -96,6 +96,13 @@ describe('a ped’s wardrobe', () => {
     expect(marked.map((row) => row.textContent)).toEqual([expect.stringContaining('0x0EE1C578')]);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
     expect(screen.getByTestId('where').textContent).toBe('?outfit=outfit_22');
+  });
+});
+
+describe('an outfit’s pieces', () => {
+  it('group by category, words first, keeping their order within one', () => {
+    const pieces: WardrobePiece[] = [['0x1', 'tshirts'], ['0x2', '0xD7C6BADD'], ['0x3', 'hair'], ['0x4', 'tshirts']];
+    expect(byCategory(pieces).map((piece) => piece[0])).toEqual(['0x3', '0x1', '0x4', '0x2']);
   });
 });
 

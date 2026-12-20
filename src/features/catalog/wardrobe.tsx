@@ -143,8 +143,23 @@ export function Wardrobe({ wardrobe }: { wardrobe: CatalogWardrobe }) {
   );
 }
 
+/**
+ * An outfit's pieces grouped by category: the categories by word (those known by hash only
+ * last), each piece keeping its place in the outfit within its category.
+ */
+export function byCategory(pieces: WardrobePiece[]): WardrobePiece[] {
+  const rank = (piece: WardrobePiece) => {
+    const category = piece[PIECE_FIELD.category];
+    return `${category.startsWith('0x') ? 1 : 0}${category}`;
+  };
+  return pieces
+    .map((piece, at) => ({ piece, at }))
+    .sort((a, b) => (rank(a.piece) < rank(b.piece) ? -1 : rank(a.piece) > rank(b.piece) ? 1 : a.at - b.at))
+    .map(({ piece }) => piece);
+}
+
 function OutfitPieces({ wardrobe, outfit, query }: { wardrobe: CatalogWardrobe; outfit: WardrobeOutfit; query: string }) {
-  const pieces = outfit[OUTFIT_FIELD.pieces].map((i) => wardrobe.pieces[i]).filter((piece): piece is WardrobePiece => !!piece);
+  const pieces = byCategory(outfit[OUTFIT_FIELD.pieces].map((i) => wardrobe.pieces[i]).filter((piece): piece is WardrobePiece => !!piece));
   const outfitName = outfit[OUTFIT_FIELD.name];
   const lowerQuery = query.trim().toLowerCase();
   const marked = (piece: WardrobePiece) => !!lowerQuery && piece.slice(0, SEARCHED_PIECE_FIELDS).some((field) => typeof field === 'string' && field.toLowerCase().includes(lowerQuery));
