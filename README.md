@@ -52,7 +52,16 @@ python scripts/sync-docs.py ../romevi-server --catalog ../romevi-catalog/catalog
 ```
 
 That writes `content/catalog/` (`catalog.json`, the `<kind>-details.jsonl` files, `objects.txt`) and the
-pictures to `public/catalog/<folder>/` as WebP (needs Pillow: `pip install pillow`). The scripts
+pictures to `public/catalog/<folder>/` as WebP (needs Pillow: `pip install pillow`).
+
+Rendered pictures (clothing, styles, objects) are too many for the repository and are served from
+storage of their own. An entry names its render by a path under that storage (`"render":
+"clothing/65afd13e.webp"`); set `CATALOG_PICTURES_URL` (a plain https address, for example in the
+Vercel project's environment) when the site builds, and every entry without a picture of its own
+shows its render, on the site and in what the portal API reads. Unset, renders are left out and
+the site is as before.
+
+The scripts
 that build the catalog from the game's files and a memory dump of the running game are in
 `scripts/` too:
 

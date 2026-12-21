@@ -24,6 +24,7 @@ import type {
 } from '../../shared/types.ts';
 import { OUTFIT_FIELD } from '../../shared/types.ts';
 import { Files } from '../files.ts';
+import { catalogPicturesBase, withRenderPictures } from './catalog-pictures.ts';
 import type { Json } from './context.ts';
 
 /** 00 to ff: the shards of a kind's files by the first two hex digits of a hash. */
@@ -219,7 +220,13 @@ function presentKinds(files: Files, directory: string, data: Json) {
  * The catalog's kinds, from catalog.json's lists and the names files (`<kind>.txt`) beside it,
  * in the order the data has them (scripts/sync-docs.py sorts them): a group of files each.
  */
-export function generateCatalog(directory: string, urls: string[], searchDocs: SearchDoc[], files = new Files()): { catalog: CatalogInfo | null; groups: Map<string, Map<string, string>> } {
+export function generateCatalog(
+  directory: string,
+  urls: string[],
+  searchDocs: SearchDoc[],
+  files = new Files(),
+  picturesBase = catalogPicturesBase(),
+): { catalog: CatalogInfo | null; groups: Map<string, Map<string, string>> } {
   const groups = new Map<string, Map<string, string>>();
   if (!files.exists(join(directory, 'catalog.json'))) return { catalog: null, groups };
   const data: Json = readJson(files, join(directory, 'catalog.json'));
@@ -234,7 +241,7 @@ export function generateCatalog(directory: string, urls: string[], searchDocs: S
     const group = new Map<string, string>();
     const put: Put = (name, value) => group.set(name, JSON.stringify(value));
     if (!fromNames && !(data[kind] as CatalogEntry[]).length) continue;
-    const { items, info } = fromNames ? namesKind(files, directory, kind, put) : entriesKind(files, directory, kind, data[kind], spec, put, urls, searchDocs);
+    const { items, info } = fromNames ? namesKind(files, directory, kind, put) : entriesKind(files, directory, kind, withRenderPictures(data[kind], picturesBase), spec, put, urls, searchDocs);
     if (!items.length) continue;
     if (fromNames) urls.push(`/catalog/${kind}`);
     const pages = Math.ceil(items.length / spec.pageSize);

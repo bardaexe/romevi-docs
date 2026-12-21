@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Files } from './files.ts';
 import { REFERENCE_ALIASES_FILE } from './generate/aliases.ts';
+import { catalogPicturesBase, catalogTextWithRenders } from './generate/catalog-pictures.ts';
 
 const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 const pagesDir = fileURLToPath(new URL('../pages', import.meta.url));
@@ -31,11 +32,12 @@ const VERSION_DIGITS = 16;
 /**
  * What the portal API reads: the guides and the site's own pages as Markdown, and the sidebar,
  * the reference, the sync's record, the catalog and the reference's aliases (old id → new id,
- * shared/reference-aliases.json) as the files' text. `version` is the hash of
+ * shared/reference-aliases.json) as the files' text (the catalog's renders resolved to pictures
+ * when their address is set, catalog-pictures.ts). `version` is the hash of
  * all of it; the API polls /content/version.json and fetches the file it names when it changes.
  * `files` reads them; the build hands it the one `generate` read with.
  */
-export function apiBundle(content = contentDir, pages = pagesDir, files = new Files(), aliasesFile = REFERENCE_ALIASES_FILE) {
+export function apiBundle(content = contentDir, pages = pagesDir, files = new Files(), aliasesFile = REFERENCE_ALIASES_FILE, picturesBase = catalogPicturesBase()) {
   const optional = (path: string) => files.text(path);
   const body = {
     guides: markdownFiles(files, join(content, 'site')),
@@ -43,7 +45,8 @@ export function apiBundle(content = contentDir, pages = pagesDir, files = new Fi
     nav: optional(join(content, 'nav.json')),
     reference: optional(join(content, 'romevi-api.json')),
     source: optional(join(content, 'SOURCE.json')),
-    catalog: optional(join(content, 'catalog', 'catalog.json')),
+    // Rendered pictures take the site's address for them, as the site's own pages do.
+    catalog: catalogTextWithRenders(optional(join(content, 'catalog', 'catalog.json')), picturesBase),
     objects: optional(join(content, 'catalog', 'objects.txt')),
     object_keys: optional(join(content, 'catalog', 'objects-keys.json')),
     animations: optional(join(content, 'catalog', 'animations.txt')),
