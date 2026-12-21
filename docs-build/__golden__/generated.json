@@ -1,9 +1,9 @@
 {
-  "apiVersion": "3b53de3d825c772e",
-  "manifest": "0abef8a8f2518ac78b100c93024574d72bfefa11980f6d6d9841191ed52d9aa8",
+  "apiVersion": "d0f20662a474e10e",
+  "manifest": "5e40de21fb7589ea029c915ce5db87e15e3bc8d254dd8440603d3e54c77402ff",
   "urls": {
     "count": 10609,
-    "sha256": "00ca250415944d6179b0478e3da06c1be164f9acbfb00db2d7b91b7f14e7b212"
+    "sha256": "79808d7b03fe18e9a64470008d6999e163048d52a963c2d7c7632bf5eddf83d0"
   },
   "warnings": [],
   "files": {
@@ -193,7 +193,7 @@
     "natives/Water.json": "013821cbcbfbfaa859e6b118208e717ee3f7f8d5bbfeecb3130ed8aeddc87105",
     "natives/Weapon.json": "5e3168cf888cc065ffc5028aa8c44bf45fc6f2278803e9a27d22b6b9341d8bc2",
     "reference.json": "7ebdc60cc14d1f47520ffa9e9e5bba00f4c7b9c38074dbfd78ae391d89750748",
-    "search.json": "189bf9cc177547947435bc6b308e9cf0bd94c44bacbf8e9765f4a5ff679955d5"
+    "search.json": "c0146ad8bb0b17e06b544ee7bb75509528dc78b23b191a357ecfe264493166c2"
   },
   "groups": {
     "catalog-animations": {
@@ -218,7 +218,7 @@
     },
     "catalog-clothing": {
       "files": 363,
-      "sha256": "c6667f74c3bc47800df58ded73a133c39a935746cfbcce69a432ab1f281fd944"
+      "sha256": "89edfa32433f5af6d775ecdc373343d5c48ba972d6998bb1d1d0bba322151aa5"
     },
     "catalog-marker_colors": {
       "files": 2,
@@ -238,15 +238,15 @@
     },
     "catalog-styles": {
       "files": 321,
-      "sha256": "7374825e931fdcda4a123a90979c589ba3451214e30a58c85868f12000a0e2ec"
+      "sha256": "3c29ebaff947aecc1cbb1a36fc1405446bf92b8f2a4c8d26599d9506f798af7c"
     },
     "catalog-vehicle_parts": {
       "files": 671,
-      "sha256": "a14acf5cea9137dbe353217352ac7fd3080eedc4a7ee5ba7b56706a0e0752019"
+      "sha256": "24fac5747ba8d86b294902f7fb7b6b1c772c5ef3d6b5da0faaffd23a1fe2e3d1"
     },
     "catalog-vehicles": {
       "files": 7,
-      "sha256": "fad1632d4618d04fb40bd08aef6af93945b3c5137f80ae261e4eadd178d29e91"
+      "sha256": "979b8102555ccdbe3225c68a2323d1731ef0bb309596e52adb74248a97b6eae2"
     },
     "catalog-weapon_attachments": {
       "files": 290,
@@ -254,7 +254,7 @@
     },
     "catalog-weapon_specs": {
       "files": 3,
-      "sha256": "8607feb14635934d4c89864733c3c977c8fd555ec680109e28ce07048f058e12"
+      "sha256": "c875ebf54850885d201b9c449f9cdebe5ccb9e0e7d4a7d6c088d054802df4ef2"
     },
     "catalog-weapons": {
       "files": 3,

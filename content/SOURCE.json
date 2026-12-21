@@ -4,7 +4,7 @@
   "commit_date": "2026-12-21T16:42:02+02:00",
   "branch": "main",
   "docs_modified": false,
-  "synced_at": "2026-12-21T14:42:10+00:00",
+  "synced_at": "2026-12-21T16:28:35+00:00",
   "guides": 67,
   "reference": {
     "aces": 34,
@@ -50,7 +50,7 @@
         "outfits": 33684
       }
     },
-    "images": 1798,
-    "image_bytes": 13139588
+    "images": 3746,
+    "image_bytes": 34528688
   }
 }
