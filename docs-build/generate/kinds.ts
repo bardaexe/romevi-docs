@@ -15,7 +15,7 @@ export const KINDS: { kind: string; key: string; title: string; description: str
     title: 'Classes and groups',
     description: 'Everything a script calls, by its home: `Player`, `Vehicle`, `Thread`, `Event`… Each page has the functions, methods, properties and hooks, with an example of each.',
   },
-  { kind: 'manifest', key: 'manifest', title: 'Manifest keys', description: 'What a resource’s `manifest.lua` may say.' },
+  { kind: 'manifest', key: 'manifest', title: 'Manifest keys', description: 'What a resource’s `manifest.pluto` may say; `manifest.lua` is read too.' },
   { kind: 'command', key: 'commands', title: 'Commands', description: 'Console commands and server.cfg lines.' },
   { kind: 'setting', key: 'settings', title: 'Settings', description: 'The server’s own `set <name> <value>` settings.' },
   { kind: 'shape', key: 'shapes', title: 'Tables', description: 'Plain tables with named fields: what a hook hands over, options, answers.' },
