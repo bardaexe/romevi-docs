@@ -12,7 +12,8 @@
         "pages": [
           "owners/index.md",
           "owners/install.md",
-          "owners/docker.md"
+          "owners/docker.md",
+          "owners/pterodactyl.md"
         ]
       },
       {

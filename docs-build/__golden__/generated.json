@@ -1,9 +1,9 @@
 {
-  "apiVersion": "cfc2f06464ab2031",
-  "manifest": "fe6fb44c431495bd4ae659e5ebaa007e461e69ffa6910fcaaa1bb0e383d70d79",
+  "apiVersion": "e5a132088adf29c3",
+  "manifest": "b0f26543335e2e27a0d546848718f00c1ac82130a7319aa16ef1cd1c14ce5388",
   "urls": {
-    "count": 10613,
-    "sha256": "1390b1699a761d21775158a347970672c3870030321eb3e38649837de0667807"
+    "count": 10614,
+    "sha256": "bda3d9475edec27db9bba31f6566e03b0f8cae374cf260fbf7879ce047fcc2f4"
   },
   "warnings": [],
   "files": {
@@ -118,6 +118,7 @@
     "guide/owners/install.json": "46ad1787bb815cf4c8d29d13460eab84907bd95335ed8209ffb5fe1ee9d5d65d",
     "guide/owners/moderation.json": "efa34a700973a84040ee43c6dfea46a2aec18860306afac2fe3f6c1ded27eed4",
     "guide/owners/permissions.json": "e3af36ffb5cb78e44384e36f76df3d6adcddb022844a8ee2cb131d43b66692c5",
+    "guide/owners/pterodactyl.json": "5b7272f48aaeccea81f7d279eac092ff587f95c90bd374b243e4141f68108beb",
     "guide/owners/resources.json": "9951ac1ff1e072c334f78120360504a787fa295115b55660314ca14bec4a719e",
     "guide/owners/server-cfg.json": "a2ab0653b363c6e9001508ec6fd65d1410c7404405443fe9ee48b53de253d17d",
     "guide/owners/testing-with-bots.json": "fcd26d0afa5473fcbebdb0f80d1f1cce39ed20def472f0ed262ea42ac4db72f7",
@@ -194,7 +195,7 @@
     "natives/Water.json": "013821cbcbfbfaa859e6b118208e717ee3f7f8d5bbfeecb3130ed8aeddc87105",
     "natives/Weapon.json": "5e3168cf888cc065ffc5028aa8c44bf45fc6f2278803e9a27d22b6b9341d8bc2",
     "reference.json": "b2661fa355b2f308184753c7305ee5794d2757a5f749cd80c25d399d423681cf",
-    "search.json": "b32632a7823e3143afdef9498378cae2a9ae714f606ac2c92ca9bdcdafaeedf2"
+    "search.json": "4c97cc73f5872e9c1e347ca9a866d1671c5f133af0a05d46ed9342218ddfff6c"
   },
   "groups": {
     "catalog-animations": {
