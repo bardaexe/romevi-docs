@@ -6,6 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
+import { Boxes } from 'lucide-react';
 import { Badge } from '@/ui/badge';
 import { classNames } from '@/lib/class-names';
 import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageSkeleton, PageTitle, PartTitle } from '@/layout/page-parts';
@@ -15,9 +16,9 @@ import { useDocMeta } from '@/layout/meta';
 import type { CatalogEntry } from '@shared/types';
 import { EntryParts } from './parts';
 import { Wardrobe, WornBy } from './wardrobe';
-import { characterLabel, entryTitle, prettyClass } from './labels';
+import { characterLabel, entryTitle, ICONS, prettyClass } from './labels';
 import { Credits, HashNote } from './notes';
-import { SwatchTile, swatchColour } from './rows';
+import { Picture, SwatchTile, swatchColour } from './rows';
 import { flatten, statLinks } from './stats';
 
 function StatValue({ values, links }: { values: string[]; links: (string | null)[] }) {
@@ -113,7 +114,7 @@ export function CatalogEntryPage() {
         entry.image && (
           <div className={classNames('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : 'bg-fill-1')}>
             {colour && <span className="absolute right-3 bottom-3 size-5 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
-            <img src={entry.image} alt={entryTitle(entry)} className={classNames('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
+            <Picture src={entry.image} alt={entryTitle(entry)} fallback={ICONS[info.kind] ?? Boxes} fallbackClassName="size-12 text-fg-4" className={classNames('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
           </div>
         )
       )}

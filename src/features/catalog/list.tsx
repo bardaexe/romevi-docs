@@ -168,7 +168,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
             className="pl-9"
           />
         </div>
-        {(info.classes.length > 1 || info.characters.length > 0 || (info.images > 0 && info.rows === 'cards')) && (
+        {(info.classes.length > 1 || info.characters.length > 0 || info.images > 0) && (
           <div className="flex flex-wrap items-center gap-3">
             {info.characters.length > 0 && <Select label="Character" value={typed.character} onChange={(value) => set('character', value)} all="Every character" options={info.characters.map((character) => [character.value, characterLabel(character.value)])} />}
             {info.classes.length > 1 && (
@@ -180,7 +180,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
                 options={[...info.classes].sort((a, b) => prettyClass(a.value).localeCompare(prettyClass(b.value))).map((classOption) => [classOption.value, prettyClass(classOption.value)])}
               />
             )}
-            {info.images > 0 && info.rows === 'cards' && (
+            {info.images > 0 && (
               <label className="flex shrink-0 cursor-pointer items-center gap-2 text-secondary text-fg-2">
                 <Switch checked={typed.pictures} onCheckedChange={(value) => set('pictures', value)} label="With a picture only" />
                 Pictures

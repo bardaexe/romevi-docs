@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Boxes } from 'lucide-react';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +15,7 @@ import type { CatalogKindInfo } from '@shared/types';
 import { CatalogKindPage } from './kind-page';
 import { typingIn, useFieldText } from './list';
 import { playLine } from './dictionaries';
-import { swatchColour } from './rows';
+import { Picture, swatchColour } from './rows';
 import { flatten, statLinks } from './stats';
 
 const kind = (over: Partial<CatalogKindInfo>): CatalogKindInfo => ({
@@ -274,6 +275,19 @@ const pagesAsked = () =>
     .filter(Boolean)
     .map(Number)
     .sort((a, b) => a - b);
+
+describe('an entry’s picture', () => {
+  afterEach(cleanup);
+
+  it('loads lazily, and shows the kind’s icon when it cannot load', () => {
+    const { container } = render(<Picture src="/catalog/items/missing.webp" alt="A garment" fallback={Boxes} />);
+    const image = screen.getByRole('img', { name: 'A garment' });
+    expect(image.getAttribute('loading')).toBe('lazy');
+    fireEvent.error(image);
+    expect(screen.queryByRole('img', { name: 'A garment' })).toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
+  });
+});
 
 describe('the search field', () => {
   it('keeps every key typed before the address catches up, and takes an address of its own', () => {

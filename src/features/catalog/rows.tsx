@@ -4,7 +4,7 @@
 /** A list's rows: cards with pictures or swatches, names with their keys. */
 
 import { Boxes } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import { Link } from 'react-router';
 import { classNames } from '@/lib/class-names';
 import { CopyValue } from '@/layout/page-parts';
@@ -29,6 +29,16 @@ export function SwatchTile({ value, className }: { value: string; className?: st
   );
 }
 
+/**
+ * An entry's picture, loaded only when it scrolls near; if it fails to load, the kind's icon in
+ * its place instead of a broken image.
+ */
+export function Picture({ src, alt = '', className, fallback: Fallback, fallbackClassName }: { src: string; alt?: string; className?: string; fallback: ComponentType<{ className?: string; strokeWidth?: number }>; fallbackClassName?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) return <Fallback className={fallbackClassName ?? 'size-7 text-fg-4'} strokeWidth={1.25} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} className={className} />;
+}
+
 function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKindSpec; className?: string }) {
   const Icon = ICONS[info.kind] ?? Boxes;
   const glyph = info.picture === 'glyph';
@@ -38,7 +48,7 @@ function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKin
     <div className={classNames('relative grid place-items-center overflow-hidden rounded-md', glyph ? 'bg-ground' : 'bg-fill-1', className)}>
       {colour && <span className="absolute right-2 bottom-2 size-3 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
       {entry.image ? (
-        <img src={entry.image} alt="" loading="lazy" decoding="async" className={classNames('object-contain', glyph ? 'size-16 [image-rendering:pixelated]' : 'size-full p-2')} />
+        <Picture src={entry.image} fallback={Icon} className={classNames('object-contain', glyph ? 'size-16 [image-rendering:pixelated]' : 'size-full p-2')} />
       ) : (
         <Icon className="size-7 text-fg-4" strokeWidth={1.25} />
       )}
@@ -86,11 +96,19 @@ export function NameRows({ info, items }: { info: CatalogKindInfo; items: Catalo
 /** A row of a kind of full entries: its name (or label), whose it is and its class, linked to its page; and its keys. */
 function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow }) {
   const about = [entry.character && characterLabel(entry.character), prettyClass(entry.class)].filter(Boolean).join(' · ');
+  const Icon = ICONS[info.kind] ?? Boxes;
   return (
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-      <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group min-w-0 flex-1">
-        <span className={classNames('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
-        {about && <span className="block truncate text-caption text-fg-3">{about}</span>}
+      <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group flex min-w-0 flex-1 items-center gap-3">
+        {info.images > 0 && (
+          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-fill-1">
+            {entry.image ? <Picture src={entry.image} fallback={Icon} fallbackClassName="size-5 text-fg-4" className="size-full object-contain p-0.5" /> : <Icon className="size-5 text-fg-4" strokeWidth={1.25} />}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className={classNames('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
+          {about && <span className="block truncate text-caption text-fg-3">{about}</span>}
+        </span>
       </Link>
       <span className="flex flex-wrap gap-1.5">
         <CopyValue value={entry.hash} label={info.note === 'model' ? 'Key' : 'Hash'} />

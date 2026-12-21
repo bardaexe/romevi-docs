@@ -29,11 +29,13 @@ What it copies, into content/ (read by the site's build, which also publishes it
                       hashes of its name, which the site and the API compute) and
                       animations.txt (every clip dictionary, one a line: its name, a tab and
                       its clips' names; scripts/catalog-animations.py writes it beside
-                      catalog.json)
+                      catalog.json), and pictures.tsv (every published picture: its kind,
+                      entry, address, the game texture's key and how it was linked)
   SOURCE.json         where it all came from: the server commit, whether its docs had
                       uncommitted changes, the catalog's counts, and when the copy was made
 
-With --catalog, the images the entries name (the weapons' icons) are copied to
+With --catalog, the images the entries name (vehicles, weapon icons, peds, blips, and the
+item pictures of hair, tattoos, clothing and vehicle parts in items/) are copied to
 public/catalog/<folder>/, which the site serves as /catalog/<folder>/<name>.webp; an
 image that is not WebP is converted. The catalog's unnamed renders (ui_renders) are not copied.
 Without --catalog, a catalog copied earlier stays as it is.
@@ -57,6 +59,7 @@ from romevi_hashes import joaat, model_key  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 IMAGES = ROOT / "public" / "catalog"
+PICTURES_COLUMNS = ("kind", "entry", "picture", "texture_key", "linked_by")
 API_SCHEMA_VERSION = 3  # the romevi-api.json schema_version the site reads
 # Where each field of an outfit row sits (shared/types.ts, WardrobeOutfit).
 OUTFIT_HASH, OUTFIT_NAME, OUTFIT_PICKED = 0, 1, 2
@@ -246,6 +249,7 @@ def copy_catalog(path):
     summary = {key: catalog[key] for key in CATALOG_META if key in catalog}
     summary["hash_fields"] = HASH_FIELDS
     images = {}
+    mapping = []
     for kind in CATALOG_LISTS:
         entries = catalog.get(kind, [])
         for entry in entries:
@@ -271,9 +275,14 @@ def copy_catalog(path):
                         picture.save(published, "WEBP", quality=80, method=6)
                 images[published] = published.stat().st_size
             entry["image"] = f"/catalog/{folder}/{name}"
+            mapping.append((kind, entry["name"] or entry["hash"], entry["image"], entry.get("image_texture_key", ""), entry.get("image_link", "")))
         summary[kind] = catalog_order(kind, entries)
     details = write_details(summary, target)
     (target / "catalog.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    # Which game texture each published picture is, and how it was linked: the record of the
+    # pictures, kept only here (romevi-server holds neither the pictures nor this list).
+    lines = ["\t".join(PICTURES_COLUMNS)] + ["\t".join(str(value).replace("\t", " ") for value in row) for row in sorted(mapping)]
+    (target / "pictures.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     # Objects: their names only. Each key is checked against model_key and joaat of the name;
     # the few that differ (none so far) are kept with their keys.
