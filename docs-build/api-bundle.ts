@@ -26,13 +26,16 @@ function markdownFiles(files: Files, directory: string, prefix = ''): [string, s
   return result;
 }
 
+/** A JSON file's text without its indentation: megabytes of spaces in the catalog and the reference. */
+const compact = (text: string | null) => (text === null ? null : JSON.stringify(JSON.parse(text)));
+
 /** Hex digits of the content hash that is the bundle's version and part of its address. */
 const VERSION_DIGITS = 16;
 
 /**
  * What the portal API reads: the guides and the site's own pages as Markdown, and the sidebar,
  * the reference, the sync's record, the catalog and the reference's aliases (old id → new id,
- * shared/reference-aliases.json) as the files' text (the catalog's renders resolved to pictures
+ * shared/reference-aliases.json) as the files' text without indentation (the catalog's renders resolved to pictures
  * when their address is set, catalog-pictures.ts). `version` is the hash of
  * all of it; the API polls /content/version.json and fetches the file it names when it changes.
  * `files` reads them; the build hands it the one `generate` read with.
@@ -42,15 +45,15 @@ export function apiBundle(content = contentDir, pages = pagesDir, files = new Fi
   const body = {
     guides: markdownFiles(files, join(content, 'site')),
     pages: markdownFiles(files, pages),
-    nav: optional(join(content, 'nav.json')),
-    reference: optional(join(content, 'romevi-api.json')),
-    source: optional(join(content, 'SOURCE.json')),
+    nav: compact(optional(join(content, 'nav.json'))),
+    reference: compact(optional(join(content, 'romevi-api.json'))),
+    source: compact(optional(join(content, 'SOURCE.json'))),
     // Rendered pictures take the site's address for them, as the site's own pages do.
-    catalog: catalogTextWithRenders(optional(join(content, 'catalog', 'catalog.json')), picturesBase),
+    catalog: compact(catalogTextWithRenders(optional(join(content, 'catalog', 'catalog.json')), picturesBase)),
     objects: optional(join(content, 'catalog', 'objects.txt')),
     object_keys: optional(join(content, 'catalog', 'objects-keys.json')),
     animations: optional(join(content, 'catalog', 'animations.txt')),
-    aliases: optional(aliasesFile),
+    aliases: compact(optional(aliasesFile)),
   };
   const json = JSON.stringify(body);
   const version = createHash('sha256').update(json).digest('hex').slice(0, VERSION_DIGITS);
