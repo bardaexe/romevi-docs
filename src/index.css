@@ -24,6 +24,8 @@
   --font-mono: 'Cascadia Mono', 'SF Mono', ui-monospace, Consolas, monospace;
 
   --color-ground: #0c0b10;
+  /* Behind the catalog's rendered pictures: black and white items both stand out on it. */
+  --color-render: #8d91a0;
   --color-page: #0b0910;
   --color-sidebar: #000000;
   --color-fg: #f4f3f6;

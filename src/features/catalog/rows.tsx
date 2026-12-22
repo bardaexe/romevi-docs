@@ -40,6 +40,11 @@ export function Picture({ src, alt = '', className, fallback: Fallback, fallback
   return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} className={className} />;
 }
 
+/** What a picture stands on: a middle grey for a render (from the pictures' storage), whose item may be black. */
+export function pictureGround(src: string | undefined) {
+  return src?.startsWith('https://') ? 'bg-render' : 'bg-fill-1';
+}
+
 function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKindSpec; className?: string }) {
   const Icon = ICONS[info.kind] ?? Boxes;
   const glyph = info.picture === 'glyph';
@@ -102,7 +107,7 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
       <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group flex min-w-0 flex-1 items-center gap-3">
         {info.images > 0 && (
-          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-fill-1">
+          <span className={classNames('grid size-12 shrink-0 place-items-center overflow-hidden rounded-md', pictureGround(entry.image))}>
             {entry.image ? <Picture src={entry.image} fallback={Icon} fallbackClassName="size-5 text-fg-4" className="size-full object-contain p-0.5" /> : <Icon className="size-5 text-fg-4" strokeWidth={1.25} />}
           </span>
         )}
@@ -122,10 +127,10 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
 /** A name's picture, opening in full; the kind's icon where there is none. */
 function NameThumb({ info, name, picture }: { info: CatalogKindInfo; name: string; picture?: string }) {
   const Icon = ICONS[info.kind] ?? Boxes;
-  const tile = 'grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-fill-1';
+  const tile = classNames('grid size-12 shrink-0 place-items-center overflow-hidden rounded-md', pictureGround(picture));
   if (!picture) return <span className={tile}><Icon className="size-5 text-fg-4" strokeWidth={1.25} /></span>;
   return (
-    <a href={picture} target="_blank" rel="noreferrer" aria-label={`Picture of ${name}`} className={classNames(tile, 'transition-colors hover:bg-fill-2')}>
+    <a href={picture} target="_blank" rel="noreferrer" aria-label={`Picture of ${name}`} className={classNames(tile, 'transition-opacity hover:opacity-85')}>
       <Picture src={picture} fallback={Icon} fallbackClassName="size-5 text-fg-4" className="size-full object-contain p-0.5" />
     </a>
   );

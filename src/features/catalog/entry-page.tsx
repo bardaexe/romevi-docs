@@ -18,7 +18,7 @@ import { EntryParts } from './parts';
 import { Wardrobe, WornBy } from './wardrobe';
 import { characterLabel, entryTitle, ICONS, prettyClass } from './labels';
 import { Credits, HashNote } from './notes';
-import { Picture, SwatchTile, swatchColour } from './rows';
+import { Picture, pictureGround, swatchColour, SwatchTile } from './rows';
 import { flatten, statLinks } from './stats';
 
 function StatValue({ values, links }: { values: string[]; links: (string | null)[] }) {
@@ -112,7 +112,7 @@ export function CatalogEntryPage() {
         <SwatchTile value={colour} className="mb-6 h-32 w-full border border-line" />
       ) : (
         entry.image && (
-          <div className={classNames('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : 'bg-fill-1')}>
+          <div className={classNames('relative mb-6 grid place-items-center rounded-lg border border-line p-4', glyph ? 'bg-ground' : pictureGround(entry.image))}>
             {colour && <span className="absolute right-3 bottom-3 size-5 rounded-full ring-1 ring-white/30" style={{ backgroundColor: colour }} title={`Colour ${colour}`} />}
             <Picture src={entry.image} alt={entryTitle(entry)} fallback={ICONS[info.kind] ?? Boxes} fallbackClassName="size-12 text-fg-4" className={classNames('object-contain', glyph ? 'size-32 [image-rendering:pixelated]' : 'max-h-[256px] w-auto max-w-full')} />
           </div>
