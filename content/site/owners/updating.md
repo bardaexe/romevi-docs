@@ -136,16 +136,38 @@ The `updates` folder must be writable by the user the server runs as. A server b
 (not downloaded from the portal) has no build number: it names the newest build and installs
 nothing.
 
+## Walls now hide players and stop explosions
+
+Where you or your resources put up boxes that block sight ([`occluder`](ref:command/occluder)),
+a player behind one is no longer sent to the games that cannot see them, a hit through one is
+logged (`hit_cover log`, the default), and **an explosion no longer hurts a player one shields**.
+Without boxes nothing changes. `set hit_cover off` turns the hit and explosion checks off, and
+`set visibility off` sends everything in range again. See [Visibility and cover](visibility.md).
+
 ## What changed in this build
 
-This build speaks **protocol 29**. A vehicle's number plate, its dirt and a locked engine are now
-the same in every player's game, and resources can set them (for keys, car washes and their own
+This build speaks **protocol 30**. Five switches are gone, and what they did is now the same on
+every server: the game draws no names over players' heads (`name_plates`; a resource draws its
+own), its "Explore Leonida" map entry is always removed (`map_idle_entry`), other players' bodies
+always show as their own games drew them, with the clips each body plays (`body_poses`,
+`body_pose_clips`), and the story's character wheel is always disabled (`character_wheel`). A
+`server.cfg` that still sets one starts as before, with a one-line note in the log for each such
+line; remove them (see [Lines that are gone](server-cfg.md#lines-that-are-gone)).
+
+Your server also tells each game less about players it cannot see: someone behind a hill, a
+building or a box you place is left out of the other player's game until they could come into
+view ([Visibility](visibility.md)). A server runs any number of resources now
+(before: 64), and `set money_enabled off` takes the framework's money away for servers whose
+resources keep their own. Players need a game build of protocol 30 to join; the launcher brings
+it.
+
+Protocol 29, the build before, made a vehicle's number plate, its dirt and a locked engine the
+same in every player's game, and resources can set them (for keys, car washes and their own
 plates). What the game keeps locked until its story is played, such as weapons, vehicle parts,
 clothes and hairstyles, is open to everyone on your server, with
-[a setting for each kind](unlocks.md). Players need a game build of protocol 29 to join; the
-launcher brings it.
+[a setting for each kind](unlocks.md).
 
-Protocol 28, the build before, lets resources dress the peds they make in skins that every
+Protocol 28, an earlier build, lets resources dress the peds they make in skins that every
 player sees, turn a ped to face a way, and have one go along with a player, on foot and in their
 vehicle. They can also make a player invincible or hold them in place, kept by the server.
 
@@ -306,9 +328,9 @@ when it goes from Dev to Release.
 ## Which games can join which servers
 
 A game and a server talk only when both speak the same **protocol**: the version of the
-conversation between them. This server build speaks protocol 29, so it needs a game build of
-protocol 29 as well: protocol 28 games cannot join it, nor can this build's games join a protocol
-28 server. A game of another protocol, older or newer, is refused when it joins, and the player
+conversation between them. This server build speaks protocol 30, so it needs a game build of
+protocol 30 as well: protocol 29 games cannot join it, nor can this build's games join a protocol
+29 server. A game of another protocol, older or newer, is refused when it joins, and the player
 is told the protocol does not match.
 
 In practice:

@@ -23,7 +23,8 @@
           "owners/unlocks.md",
           "owners/resources.md",
           "owners/permissions.md",
-          "owners/characters.md"
+          "owners/characters.md",
+          "owners/visibility.md"
         ]
       },
       {
@@ -96,7 +97,8 @@
           "developers/streets.md",
           "developers/routing-buckets.md",
           "developers/blips-and-markers.md",
-          "developers/voice.md"
+          "developers/voice.md",
+          "developers/visibility.md"
         ]
       },
       {
