@@ -1,9 +1,9 @@
 {
-  "apiVersion": "d398f07ec16561f9",
-  "manifest": "24054d3f915b469ea03ffcc3b93392e731995869e0a4e23db56bfb4d59a172bd",
+  "apiVersion": "c1ea1a5637c95b1f",
+  "manifest": "aebe7df8d81f3730ede2bb5aff1a9b6dfce07c1a2cff6e2b757eebf7449f1637",
   "urls": {
-    "count": 10781,
-    "sha256": "2c8d1e52b73f6af796ac7b0959ce53401fce56c6dd15f5c33527b61cb84fe126"
+    "count": 10791,
+    "sha256": "aeffc6a08f31ae29da98f5c188786c84043de57a5d6ec9eb3f5c751bcb6caebf"
   },
   "warnings": [],
   "files": {
@@ -52,7 +52,7 @@
     "class/PhoneMessages.json": "e148df0135ddfe97624a453753318e459590acbbb2d2da499c6bed0bcc9f3b8e",
     "class/PhoneNews.json": "bcbc143f275962e4ff9da0c155fa4f4e3501b0672571827a786efe615edb6a8b",
     "class/Pickup.json": "e9c5443f935b60e95ad1ffe65c3b176e669e49d27333a6e06ce5ce4330a087e7",
-    "class/Player.json": "21498a9e08b74e2c7b33b3e96ce24ee62494400ef9638d0be9a376a74566c7ee",
+    "class/Player.json": "4e933da77a4233e75613027e2415a20b41ebb71035f0d3b609fa3e320fc139f8",
     "class/PlayerPhone.json": "c0adf3296931c9c93629beaa63754f809cd9ce40af51add4724b51ec4e5c2874",
     "class/Promise.json": "a21d17d8a712c555009df800daf6acd743d560ccdede59669f37e76ae099d6a9",
     "class/RelationshipGroup.json": "a2aa93e1cf06494fafacf65f3f281e1968c41e97ad6bf9784a2760a3f0e23421",
@@ -83,7 +83,7 @@
     "guide/developers/commands.json": "9eafb27bb011078634a0f90b1a821669da152fd9541ef9ff940f6a9cc05eea76",
     "guide/developers/custom-assets.json": "65b259a59334c0dd1f0cd03898f1716b36889a17e8bf848349d79930999997f1",
     "guide/developers/debugging.json": "ab1a3883f9323dbe0c03bbd57e62cab07644e4bb985bb1589aa66e1ab4dcaa75",
-    "guide/developers/discord-presence.json": "225229762469b603812d7c07c7ac5f2fb395cac3ad04ac22f3ea874c414722aa",
+    "guide/developers/discord-presence.json": "4bd9a45420886246587fea7c23ac42f232527dbc944e08ce80425f3b3dd7ec46",
     "guide/developers/emotes-and-item-animations.json": "a1cd42adcea7b3257bcc4e3a73cc616d1e7ed3294782541492d48fec5173e769",
     "guide/developers/entity-data.json": "36bfb5e60833d1d17e5af28ed4576c39afcc3ee91746af622a225411679cba0e",
     "guide/developers/events.json": "7e4ab80090b1d6dea7aa1c06ea02b3593cc21b284aaf995af43ec4dfe8daf531",
@@ -91,7 +91,7 @@
     "guide/developers/explosions-and-fire.json": "b12675c8e467914071ced91de0b08057ccdb7155f6819ca92c9d249b96c01f9d",
     "guide/developers/fights.json": "fdde0ddf17e7183d259e804f472cda988bc813ea2eb0bdae698850956b4cc0b3",
     "guide/developers/first-resource.json": "a21f995455ff6329925d91d3f4379ed644a2b0acb555608fb6f0429ee2a13cb3",
-    "guide/developers/game-systems.json": "b3ebefbf4d6d8800031ab316db028fd224ada8a6cac411b1c0b1de47130d6373",
+    "guide/developers/game-systems.json": "f2420337362dfaa28a48fb3b6d093cc8bf5912880a03afa21b4556ccee673e49",
     "guide/developers/http.json": "0c5a381e4b49ef431b62f692a4bd7d3df13c518dab75b953067ffcebae2ab480",
     "guide/developers/in-game-functions.json": "d10cd3d57080e5267ea27fcb6fa4aea3d657ab022faa73dc2823244163edbf2e",
     "guide/developers/interactions-and-menus.json": "c2f2f2b4285463224182598248436034fc66a8ad2c9536e2deb9ad5ce4791e1f",
@@ -133,10 +133,10 @@
     "guide/owners/pterodactyl.json": "5b7272f48aaeccea81f7d279eac092ff587f95c90bd374b243e4141f68108beb",
     "guide/owners/relay.json": "3f8fe99b980386da7f27de021c1d6c318c4bedbfecda9a3130925044071aa6a8",
     "guide/owners/resources.json": "0f842908aeb6d4b974458cfc8fa7a72fe03701e970f6648e53d89a3d4ea6051b",
-    "guide/owners/server-cfg.json": "27139a151b931cc4a35330682893629498bd7f591524a817009480be00ea0db6",
+    "guide/owners/server-cfg.json": "d4291aeef7914c3a749a8e6244f17afe360a84942cca2e3a8f052aad0a46330a",
     "guide/owners/testing-with-bots.json": "4284b5a070aed885c1285b6f7709899983940f5b0f0c1b1e58ba043a3876aeda",
     "guide/owners/troubleshooting.json": "0b11cbcee391e3a7089c9eaf0111ad36f095091874fd9e3063705c8bb8c7dfac",
-    "guide/owners/unlocks.json": "9388d02e512a8d95724988ac57921a48d47d4c40027ac6308298be35052b0e24",
+    "guide/owners/unlocks.json": "58051c99029316a6b57afc4fc09ab734b4778e8dd7c0a9a6f7c676a69fe7c0cc",
     "guide/owners/updating.json": "aa3f5237b9f74faf02f313237e18b4d31b4494f1c050a7a772b262b0bf62150b",
     "guide/owners/visibility.json": "45c5f114a2d161197470a767f4bcb96a4d068afdcc3ada4ce5c2af4bbbac3110",
     "guide/players.json": "0df470cf25a0d91c3aedff0494238c6f8c2c026e6931852c145ac780f9961a78",
@@ -144,11 +144,11 @@
     "guide/players/credits.json": "e183b29bde31b918b92a79c2ffbb8938bdbcdc0ab9ee97adb1c1cc12fcb10de8",
     "guide/players/developer-mode.json": "5482fb58f68f134fbdea4eef78f762783d75912a93f6ce62cb0996cbf22ac3c7",
     "guide/players/in-the-game.json": "dbb1eb6d1fefe36144ed2fe12660df0a8f4a0c1be1c9be7109b77c34def74b5d",
-    "guide/players/joining.json": "e1e679f8b05a7f6f4693f298638776cf3ce0c6622c43d92d80415cad54cf4130",
+    "guide/players/joining.json": "4ab8a730d3cd997f96c238309e5630eb30dcdab100459acecd45b9eb0bace1f8",
     "guide/players/launcher.json": "3908c37af062189634907f6b995963adc209e34ac71270a8861e257daac7f7f2",
     "guide/players/licenses.json": "9ac47d5a2d38863d3a055061d5fd22cb0605260b8db792e756e99a02f52f404a",
-    "guide/players/privacy.json": "bc3a7212cbbf7fa4d7483efc32ec4eb9e3f6163c288e12e71e0e3d65b4559ef4",
-    "guide/players/settings.json": "40c1210bd46569469ef70fc2549dbc8c6df203c1cd020d6fc3aa9fe6ff6c6d1e",
+    "guide/players/privacy.json": "e46e8d2ac10a93e809d5401f619c3089500559448fde1d95031f480a7d719b81",
+    "guide/players/settings.json": "ae60ece39eff753939fd874de15f784f7051f0b31a2b32e3175a38f9509d067a",
     "guide/players/troubleshooting.json": "b0a757038498cc2a50f52f5eb5f312adf76de6202ba6a9d0eb872fd96ea982b3",
     "natives-index.json": "aa2a0495cf1079999a7cd281670d0f7204ad0fc9de82204f16297e96bc1e66d8",
     "natives/Aicoverpoint.json": "34a60cd9b0b48e231f6432d859bcdb1fdc2d11c25ce1f8020a0a5b0c11b73df2",
@@ -209,8 +209,8 @@
     "natives/Volume.json": "25b662443da0ffb55673ef5a131e40cf35b4fe2e521b749f103f95028491c4ca",
     "natives/Water.json": "013821cbcbfbfaa859e6b118208e717ee3f7f8d5bbfeecb3130ed8aeddc87105",
     "natives/Weapon.json": "62f1d241f5683a50b9b2cc23097cfbb0792136237c167ed77d18f8ccd7f94127",
-    "reference.json": "7d165c8d4a2647a84d36ef939959b2b01e3dd813da4d301a90954f0157121d78",
-    "search.json": "24dd3363b6f3118da0b8b7d608f1794d969b06f405e3af11f0c1721fc4451d46"
+    "reference.json": "e02eb506dd3791446d4b7edcff38d4efd06c57c50e27d63fdef8c2b2cbf2797b",
+    "search.json": "7b758b3b8f3197b4eb3520ef9e6a25408eaf29349259b81342302c9fcc9803bd"
   },
   "groups": {
     "catalog-animations": {
