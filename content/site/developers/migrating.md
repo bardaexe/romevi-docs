@@ -1,19 +1,56 @@
 ---
-title: Moving to protocol 30
+title: Moving to protocol 31
 description: What changed for resource authors and for tools that read the reference when ROME VI moved to protocols 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 and 30, and what stays the same.
 audience: developers
 order: 26
 section: Moving over
 ---
 
-# Moving to protocol 30
+# Moving to protocol 31
 
-This build of ROME VI speaks protocol 30. **Your manifests do not change, and your Lua changes
+This build of ROME VI speaks protocol 31. **Your manifests do not change, and your Lua changes
 only if it uses safe zones, a player's look, a vehicle's look or the `name_plates` or
 `character_wheel` game systems** (see [Safe zones are gone](#safe-zones-are-gone),
 [Looks are now skins](#looks-are-now-skins),
 [A vehicle's look is now its parts](#a-vehicles-look-is-now-its-parts) and
 [Names over heads are gone](#names-over-heads-are-gone)).
+
+## What protocol 31 changes
+
+Every game speaks protocol 31 now: players need a game build of protocol 31.
+
+### Sites on the web need the player's yes
+
+**If a page of yours loads anything from the web, put it in the resource.** Your manifests do not
+change, but a site a page lists in [`ui_sites`](ref:manifest/ui_sites) is reached only once the
+player ticked it for your server. Their game asks them the first time; until then, and after a no,
+every request to it fails as if the site were down, and the rest of the page loads as always.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| Libraries (`<script src="https://...">`), style sheets and fonts from the web | Not there until the player allows the site, so the page may not start or looks wrong | Download them, put them beside your page, list them in `files` and load them from there; then take the site out of `ui_sites` |
+| Pictures, videos and services that must come from the web | The same | Keep the site in `ui_sites`, and make the page work, or say what is missing, without it |
+| A frame of an allowed site | What it asks for and is sent on (redirected) to another address fails | Use the final address |
+| The server's radio station ([`radio_station_url`](ref:setting/radio_station_url)) | Silent for a player until they allow its site | Nothing |
+
+Nothing on your server can answer for the player, or see what they answered. See
+[Pages](pages.md).
+
+### Changes never set a moving vehicle back; rotation and doors
+
+Changes that never set a moving vehicle back, an entity's whole rotation and a vehicle's doors.
+When a resource changes a vehicle, ped or object that a player's game simulates, that game takes
+up only what the resource changed and goes on with the rest: a car whose heading, engine, health
+or door a resource changes at speed drives on from where it is (before, it was put back to where
+the server last had it). Nothing renamed; nothing you have stops working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`entity:SetHeading`](ref:method/Entity:SetHeading), [`vehicle:SetEngineOn`](ref:method/Vehicle:SetEngineOn), [`vehicle:SetEngineHealth`](ref:method/Vehicle:SetEngineHealth), [`vehicle:SetBodyHealth`](ref:method/Vehicle:SetBodyHealth), [`vehicle:Destroy`](ref:method/Vehicle:Destroy), [`entity:SetVelocity`](ref:method/Entity:SetVelocity), [`ped:SetHealth`](ref:method/Ped:SetHealth), [`ped:SetArmour`](ref:method/Ped:SetArmour) | The simulating game takes up only that value; the vehicle or ped stays where that game has it | Nothing. Only [`SetPosition`](ref:method/Entity:SetPosition) moves an entity |
+| [`entity:GetRotation`](ref:method/Entity:GetRotation), [`entity:SetRotation`](ref:method/Entity:SetRotation) | New: pitch, roll and heading in degrees; a ped shows its heading only | Use it to lay an object flat or roll a car ([Place and movement](vehicles.md#place-and-movement)) |
+| [`vehicle:IsDoorOpen`](ref:method/Vehicle:IsDoorOpen), [`vehicle:GetOpenDoors`](ref:method/Vehicle:GetOpenDoors), [`vehicle:SetDoorOpen`](ref:method/Vehicle:SetDoorOpen) | New: a vehicle's doors, kept by the server and shown in every game | Use them where you opened a door with a native in one game ([Doors](vehicles.md#doors)) |
+| The reason `destroyed` | New: `SetDoorOpen` on a wreck answers `false, 'destroyed'` | Nothing |
+| A parked car's doors | Follow the game that simulates it, driven or not (before, only while someone drove it) | Nothing |
 
 ## What protocol 30 changes
 

@@ -13,7 +13,8 @@
           "owners/index.md",
           "owners/install.md",
           "owners/docker.md",
-          "owners/pterodactyl.md"
+          "owners/pterodactyl.md",
+          "owners/relay.md"
         ]
       },
       {

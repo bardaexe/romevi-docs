@@ -159,6 +159,32 @@ Your server learns a player's address only when that player joins it.
 `reach` on the console shows how the server is reached now, for example
 `home network on UDP 46070 · UPnP off · outside 203.0.113.7:46060 (punchable)`.
 
+## Relays
+
+A relay you host on a machine with a public address takes players in for your server: the
+server connects out to it, so no port is forwarded and nobody sees your home address. The whole
+guide: [Hosting behind a relay](relay.md). All three are read at start.
+
+| Command | What it does | Console |
+| --- | --- | --- |
+| [`set sv_relay "host:port ..."`](ref:setting/sv_relay) | Up to four relays' link addresses (each relay's `relay_link`), separated by spaces. Not set: no relay | restart |
+| [`set sv_relay_secret "romevi_rs_..."`](ref:setting/sv_relay_secret) | The secret `romevi-relay init` printed, the same as relay.cfg's `relay_secret`. Needed with `sv_relay`; never shown anywhere | restart |
+| [`set sv_relay_direct on\|off`](ref:setting/sv_relay_direct) | Also let players from the internet connect to the server's own port. `off` when not set: only this PC and your home network connect directly | restart |
+
+```cfg
+endpoint_add_udp "0.0.0.0:46060"
+set sv_relay "203.0.113.5:46070"
+set sv_relay_secret "romevi_rs_..."
+```
+
+Behind relays (with `sv_relay_direct off`) the server does not ask STUN servers where it is
+outside, does not punch through the router and does not ask the router for a port (`sv_upnp on`
+only gives a warning): the relays are the way in. A server behind a relay on another machine
+must listen on every address (`0.0.0.0`), not `127.0.0.1`. A development server
+(`development_mode on`) takes a relay on this PC only, since it lets in players without an
+account. `relays` on the console lists each relay: linked or not and why, where players
+connect, the round trip, the players through it and what it refused.
+
 ## Players
 
 | Command | What it does | Console |
@@ -623,6 +649,10 @@ instead of the game's radio, for everyone in them and around them. Resources put
 set radio_station_url "https://radio.example.com/live.ogg"
 set radio_station_name "Night Drive"
 ```
+
+The stream is a site on the web, so each player is asked once, for your server, whether it may be
+played, with the same prompt as for your pages' sites. Until a player allows it, the station is
+silent for them; their answer is kept on their PC, and they can take it back in the launcher.
 
 Each player's game fetches the stream itself, so it must be reachable from the internet and in
 a format the game's pages play: an Ogg or MP3 stream over HTTPS is the safe choice. A change on the console
