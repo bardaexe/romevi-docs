@@ -168,7 +168,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
             className="pl-9"
           />
         </div>
-        {(info.classes.length > 1 || info.characters.length > 0 || info.images > 0) && (
+        {(info.classes.length > 1 || info.characters.length > 0 || (info.images > 0 && info.entries !== 'none')) && (
           <div className="flex flex-wrap items-center gap-3">
             {info.characters.length > 0 && <Select label="Character" value={typed.character} onChange={(value) => set('character', value)} all="Every character" options={info.characters.map((character) => [character.value, characterLabel(character.value)])} />}
             {info.classes.length > 1 && (
@@ -180,7 +180,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
                 options={[...info.classes].sort((a, b) => prettyClass(a.value).localeCompare(prettyClass(b.value))).map((classOption) => [classOption.value, prettyClass(classOption.value)])}
               />
             )}
-            {info.images > 0 && (
+            {info.images > 0 && info.entries !== 'none' && (
               <label className="flex shrink-0 cursor-pointer items-center gap-2 text-secondary text-fg-2">
                 <Switch checked={typed.pictures} onCheckedChange={(value) => set('pictures', value)} label="With a picture only" />
                 Pictures
@@ -204,7 +204,7 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
         <p className="py-10 text-center text-body text-fg-3">{data.total === 0 ? 'Nothing matches.' : 'No entries on this page.'}</p>
       ) : (
         <div className={classNames('transition-opacity duration-150', result.isPlaceholderData && 'opacity-60')} aria-busy={result.isFetching || undefined}>
-          {info.rows === 'names' ? <NameRows info={info} items={data.items} /> : <Cards info={info} items={data.items as CatalogRow[]} />}
+          {info.rows === 'names' ? <NameRows info={info} items={data.items} pictures={data.pictures} /> : <Cards info={info} items={data.items as CatalogRow[]} />}
         </div>
       )}
       {data && data.pages > 1 && <Pagination page={shown} pages={pages} to={to} onGo={goToPage} label="Pagination, at the end of the list" className="mt-6" />}

@@ -6,6 +6,7 @@
 import { Boxes } from 'lucide-react';
 import { useMemo, useState, type ComponentType } from 'react';
 import { Link } from 'react-router';
+import { namePicture } from '@/data/catalog';
 import { classNames } from '@/lib/class-names';
 import { CopyValue } from '@/layout/page-parts';
 import { type CatalogKindSpec } from '@shared/catalog-kinds';
@@ -75,18 +76,18 @@ export function Cards({ info, items }: { info: CatalogKindInfo; items: CatalogRo
   );
 }
 
-export function NameRows({ info, items }: { info: CatalogKindInfo; items: CatalogItem[] }) {
+export function NameRows({ info, items, pictures }: { info: CatalogKindInfo; items: CatalogItem[]; pictures?: string }) {
   return (
     <ul className="divide-y divide-line rounded-lg border border-line">
-      {items.map((item) =>
+      {items.map((item, index) =>
         typeof item === 'string' ? (
-          <NameRow key={item} name={item} />
+          <NameRow key={item} info={info} name={item} picture={namePicture(info, item, index, pictures)} />
         ) : 'clips' in item ? (
           <DictionaryRow key={item.name} row={item} />
         ) : info.entries !== 'none' ? (
           <EntryRow key={item.name ?? item.hash} info={info} entry={item} />
         ) : (
-          <NameRow key={item.name ?? item.hash} name={item.name ?? ''} hash={item.hash} joaat={item.joaat} />
+          <NameRow key={item.name ?? item.hash} info={info} name={item.name ?? ''} hash={item.hash} joaat={item.joaat} picture={item.name ? namePicture(info, item.name, index, pictures) : undefined} />
         ),
       )}
     </ul>
@@ -118,13 +119,28 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
   );
 }
 
+/** A name's picture, opening in full; the kind's icon where there is none. */
+function NameThumb({ info, name, picture }: { info: CatalogKindInfo; name: string; picture?: string }) {
+  const Icon = ICONS[info.kind] ?? Boxes;
+  const tile = 'grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-fill-1';
+  if (!picture) return <span className={tile}><Icon className="size-5 text-fg-4" strokeWidth={1.25} /></span>;
+  return (
+    <a href={picture} target="_blank" rel="noreferrer" aria-label={`Picture of ${name}`} className={classNames(tile, 'transition-colors hover:bg-fill-2')}>
+      <Picture src={picture} fallback={Icon} fallbackClassName="size-5 text-fg-4" className="size-full object-contain p-0.5" />
+    </a>
+  );
+}
+
 /** A name and its two keys: worked out from the name unless the row carries them. */
-function NameRow({ name, hash, joaat: given }: { name: string; hash?: string; joaat?: string }) {
+function NameRow({ info, name, hash, joaat: given, picture }: { info: CatalogKindInfo; name: string; hash?: string; joaat?: string; picture?: string }) {
   const key = useMemo(() => hash ?? modelKey(name), [name, hash]);
   const nameHash = useMemo(() => given ?? joaat(name), [name, given]);
   return (
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-fg">{name}</code>
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        {info.pictures && <NameThumb info={info} name={name} picture={picture} />}
+        <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-fg">{name}</code>
+      </span>
       <span className="flex flex-wrap gap-1.5">
         <CopyValue value={key} label="Key" />
         <CopyValue value={nameHash} label="JOAAT" />

@@ -24,7 +24,7 @@ import type {
 } from '../../shared/types.ts';
 import { OUTFIT_FIELD } from '../../shared/types.ts';
 import { Files } from '../files.ts';
-import { catalogPicturesBase, withRenderPictures } from './catalog-pictures.ts';
+import { catalogPicturesBase, namesWithRenders, pictureMask, withRenderPictures } from './catalog-pictures.ts';
 import type { Json } from './context.ts';
 
 /** 00 to ff: the shards of a kind's files by the first two hex digits of a hash. */
@@ -100,6 +100,8 @@ type Put = (name: string, value: unknown) => void;
 interface Listed {
   items: CatalogItem[];
   info: KindInfo;
+  /** A names kind with renders: whether the item at an index has one. */
+  hasPicture?: (index: number) => boolean;
 }
 
 /** The marks after a dictionary's clips in a names file. */
@@ -133,7 +135,7 @@ function dictionariesKind(lines: string[], put: Put): Listed {
 }
 
 /** A names kind (`<kind>.txt`): the names, and a lookup file per hash prefix for each kind of key. */
-function namesKind(files: Files, directory: string, kind: string, put: Put): Listed {
+function namesKind(files: Files, directory: string, kind: string, put: Put, picturesBase: string | null): Listed {
   const list = files
     .read(join(directory, `${kind}.txt`))
     .split('\n')
@@ -163,7 +165,11 @@ function namesKind(files: Files, directory: string, kind: string, put: Put): Lis
     put(`k/${prefix}.json`, byKey.get(prefix) ?? {});
     put(`j/${prefix}.json`, byJoaat.get(prefix) ?? {});
   }
-  return { items, info: { named: list.length, images: 0, entries: 'none', classes: [], characters: [] } };
+  const info: KindInfo = { named: list.length, images: 0, entries: 'none', classes: [], characters: [] };
+  const pictures = join(directory, `${kind}-pictures.json`);
+  if (!picturesBase || !files.exists(pictures)) return { items, info };
+  const hasPicture = namesWithRenders(readJson(files, pictures), kind, list.length);
+  return { items, info: { ...info, images: list.filter((_, index) => hasPicture(index)).length, pictures: `${picturesBase}/${kind}` }, hasPicture };
 }
 
 /** An entries kind (a list in catalog.json): its rows, its entries in shards; its addresses and search documents. */
@@ -241,12 +247,15 @@ export function generateCatalog(
     const group = new Map<string, string>();
     const put: Put = (name, value) => group.set(name, JSON.stringify(value));
     if (!fromNames && !(data[kind] as CatalogEntry[]).length) continue;
-    const { items, info } = fromNames ? namesKind(files, directory, kind, put) : entriesKind(files, directory, kind, withRenderPictures(data[kind], picturesBase), spec, put, urls, searchDocs);
+    const { items, info, hasPicture }: Listed = fromNames ? namesKind(files, directory, kind, put, picturesBase) : entriesKind(files, directory, kind, withRenderPictures(data[kind], picturesBase), spec, put, urls, searchDocs);
     if (!items.length) continue;
     if (fromNames) urls.push(`/catalog/${kind}`);
     const pages = Math.ceil(items.length / spec.pageSize);
     for (let pageNumber = 1; pageNumber <= pages; pageNumber++) {
-      const page: CatalogPageFile = { items: items.slice((pageNumber - 1) * spec.pageSize, pageNumber * spec.pageSize) };
+      const from = (pageNumber - 1) * spec.pageSize;
+      const page: CatalogPageFile = { items: items.slice(from, from + spec.pageSize) };
+      const mask = hasPicture && pictureMask(from, from + page.items.length, hasPicture);
+      if (mask) page.pictures = mask;
       put(`p/${pageNumber}.json`, page);
     }
     const name = `catalog-${kind}`;

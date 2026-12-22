@@ -93,6 +93,8 @@ export interface CatalogKindInfo extends CatalogKindSpec {
   pages: number;
   /** How many have a picture. */
   images: number;
+  /** A names kind with pictures: the address they are under, each `<name>.webp`. */
+  pictures?: string;
   /** The group's name, a key of `DocsManifest.groups`. */
   group: string;
   entries: 'all' | 'shards' | 'none';
@@ -175,11 +177,15 @@ export type CatalogItem = CatalogRow | CatalogDictionaryRow | string;
 /** A page file: rows, or for a names kind its names. */
 export interface CatalogPageFile {
   items: CatalogItem[];
+  /** A names kind: which items have a picture, a hex digit per four, lowest bit first; left out when none has. */
+  pictures?: string;
 }
 
 /** A page as a list shows it, from a page file or from the search API. */
 export interface CatalogPage {
   items: CatalogItem[];
+  /** As in `CatalogPageFile`; absent too for a search's names, whose pictures are just tried. */
+  pictures?: string;
   total: number;
   page: number;
   pages: number;

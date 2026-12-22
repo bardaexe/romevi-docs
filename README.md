@@ -61,6 +61,11 @@ Vercel project's environment) when the site builds, and every entry without a pi
 shows its render, on the site and in what the portal API reads. Unset, renders are left out and
 the site is as before.
 
+Objects are a list of names alone, so `content/catalog/objects-pictures.json` says which have a
+render: a bit per line of `objects.txt` (written by the sync from the local catalog's `render`
+fields). Their address is `<CATALOG_PICTURES_URL>/objects/<name>.webp`, and each page of the list
+carries a small mask of its names with a picture.
+
 The scripts
 that build the catalog from the game's files and a memory dump of the running game are in
 `scripts/` too:

@@ -58,6 +58,32 @@ export function withRenderPictures(entries: CatalogEntry[], base: string | null)
   });
 }
 
+/** Bits in a byte, and in a hex digit of a page's mask. */
+const BYTE_BITS = 8;
+const DIGIT_BITS = 4;
+
+/**
+ * Which names of a names kind have a render, from its `<kind>-pictures.json`: a bit per line of
+ * `<kind>.txt`, lowest bit first, in base64. A list made for other names is refused: it would show
+ * the wrong names' pictures.
+ */
+export function namesWithRenders(file: { names: number; bits: string }, kind: string, count: number): (index: number) => boolean {
+  if (file.names !== count) throw new Error(`${kind}-pictures.json is for ${file.names} names; ${kind}.txt has ${count}: sync the catalog again`);
+  const bytes = Buffer.from(file.bits, 'base64');
+  return (index) => (((bytes[Math.floor(index / BYTE_BITS)] ?? 0) >> (index % BYTE_BITS)) & 1) === 1;
+}
+
+/** A page's mask: a hex digit per four names, lowest bit first; undefined when none has a render. */
+export function pictureMask(from: number, to: number, has: (index: number) => boolean): string | undefined {
+  let mask = '';
+  for (let start = from; start < to; start += DIGIT_BITS) {
+    let digit = 0;
+    for (let bit = 0; bit < DIGIT_BITS && start + bit < to; bit++) if (has(start + bit)) digit |= 1 << bit;
+    mask += digit.toString(16);
+  }
+  return /[^0]/.test(mask) ? mask : undefined;
+}
+
 /**
  * catalog.json's text as the portal API reads it: unchanged without an address; with one, every
  * list's entries take their renders' pictures the same way the site does.

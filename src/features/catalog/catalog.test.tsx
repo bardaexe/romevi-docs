@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pagination, paginationWindow } from '@/ui/pagination';
 import { preloadPages } from '@shared/catalog-kinds';
 import { pageSearch, readListState, withFilter, withPage, writeListState } from './state';
-import { catalogSearchPath, isFiltered } from '@/data/catalog';
+import { catalogSearchPath, isFiltered, namePicture } from '@/data/catalog';
 import { joaat } from '@shared/hashes';
 import type { CatalogKindInfo } from '@shared/types';
 import { CatalogKindPage } from './kind-page';
@@ -450,5 +450,18 @@ describe('an entry’s data', () => {
     expect(swatchColour('ff74a6ff')).toBe('#ff74a6ff');
     expect(swatchColour('red')).toBeUndefined();
     expect(swatchColour(undefined)).toBeUndefined();
+  });
+});
+
+describe('a names kind’s pictures', () => {
+  const info = { kind: 'objects', pictures: 'https://pictures.example.net/objects' } as CatalogKindInfo;
+
+  it('follow the page’s mask, and without one (a search) are tried', () => {
+    expect(namePicture(info, 'prop_a', 2, '5')).toBe('https://pictures.example.net/objects/prop_a.webp');
+    expect(namePicture(info, 'prop_a', 1, '5')).toBeUndefined();
+    expect(namePicture(info, 'prop_a', 9, '5')).toBeUndefined();
+    expect(namePicture(info, 'prop_a', 0, '')).toBeUndefined();
+    expect(namePicture(info, 'prop_a', 1, undefined)).toBe('https://pictures.example.net/objects/prop_a.webp');
+    expect(namePicture({ ...info, pictures: undefined }, 'prop_a', 0, '1')).toBeUndefined();
   });
 });

@@ -32,7 +32,17 @@ async function fetchCatalogFile<T>(info: CatalogKindInfo, path: string, signal?:
 /** Page `n` of a kind, unfiltered: a static file. */
 export async function fetchCatalogPage(info: CatalogKindInfo, pageNumber: number, signal?: AbortSignal): Promise<CatalogPage> {
   const file = await fetchCatalogFile<CatalogPageFile>(info, `p/${pageNumber}.json`, signal);
-  return { items: file.items, total: info.count, page: pageNumber, pages: info.pages };
+  return { items: file.items, pictures: file.pictures ?? '', total: info.count, page: pageNumber, pages: info.pages };
+}
+
+/** Names a digit of a page's picture mask stands for. */
+const MASK_DIGIT_NAMES = 4;
+
+/** The picture of a names kind's item: by the page's mask, or without one (a search) an address to try. */
+export function namePicture(info: CatalogKindInfo, name: string, index: number, mask: string | undefined): string | undefined {
+  if (!info.pictures) return undefined;
+  if (mask !== undefined && !((Number.parseInt(mask[Math.floor(index / MASK_DIGIT_NAMES)] ?? '0', 16) >> (index % MASK_DIGIT_NAMES)) & 1)) return undefined;
+  return `${info.pictures}/${encodeURIComponent(name)}.webp`;
 }
 
 /** An entry in full, by its slug (its name, or its key when it has none), from its shard. */

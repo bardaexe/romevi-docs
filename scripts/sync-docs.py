@@ -44,6 +44,7 @@ Line ends become LF, and the reference's \\r\\n inside strings become \\n. Every
 copied as it is. Needs PyYAML, and Pillow for --catalog (pip install pyyaml pillow).
 """
 
+import base64
 import json
 import re
 import shutil
@@ -296,6 +297,16 @@ def copy_catalog(path):
             odd[name] = [entry["hash"], entry.get("joaat")]
     names.sort()
     (target / "objects.txt").write_text("\n".join(names) + "\n", encoding="utf-8", newline="\n")
+    # Which of them have a render ("render" in the local catalog): a bit per line of objects.txt,
+    # lowest bit first, in base64. The renders themselves are in the pictures' storage.
+    rendered = {entry["name"] for entry in catalog.get("objects", []) if entry.get("render")}
+    if rendered:
+        bits = bytearray((len(names) + 7) // 8)
+        for index, name in enumerate(names):
+            if name in rendered:
+                bits[index // 8] |= 1 << (index % 8)
+        pictures = {"names": len(names), "bits": base64.b64encode(bytes(bits)).decode("ascii")}
+        (target / "objects-pictures.json").write_text(json.dumps(pictures) + "\n", encoding="utf-8", newline="\n")
     if odd:
         (target / "objects-keys.json").write_text(json.dumps(odd, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"note: {len(odd)} objects whose keys are not their names' hashes; kept in objects-keys.json")

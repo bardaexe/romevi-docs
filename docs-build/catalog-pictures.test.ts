@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { CatalogEntry, CatalogPageFile, CatalogRow } from '../shared/types.ts';
 import { generateCatalog } from './generate/catalog.ts';
-import { catalogPicturesBase, catalogTextWithRenders, renderAddress, withRenderPictures } from './generate/catalog-pictures.ts';
+import { catalogPicturesBase, catalogTextWithRenders, namesWithRenders, pictureMask, renderAddress, withRenderPictures } from './generate/catalog-pictures.ts';
 
 const BASE = 'https://pictures.example.net/catalog';
 
@@ -89,5 +89,42 @@ describe('a catalog with renders', () => {
     expect(resolved.clothing[0]).toEqual({ name: 'garment_a', hash: '0x00000001', class: 'Tops', image: `${BASE}/clothing/00000001.webp` });
     expect(resolved.game_build).toBe('test');
     rmSync(directory, { recursive: true, force: true });
+  });
+});
+
+describe('the pictures of a names kind', () => {
+  // Names 0, 2 and 9 of 10: the bytes 0b00000101 and 0b00000010.
+  const file = { names: 10, bits: Buffer.from([0b101, 0b10]).toString('base64') };
+
+  it('reads which names have one, and refuses a list made for other names', () => {
+    const has = namesWithRenders(file, 'objects', 10);
+    expect(Array.from({ length: 11 }, (_, index) => index).filter(has)).toEqual([0, 2, 9]);
+    expect(() => namesWithRenders(file, 'objects', 11)).toThrow('sync the catalog again');
+  });
+
+  it('gives a page a digit per four names, and nothing when it has none', () => {
+    const has = namesWithRenders(file, 'objects', 10);
+    expect(pictureMask(0, 10, has)).toBe('502');
+    expect(pictureMask(3, 8, has)).toBeUndefined();
+  });
+
+  it('is on the pages only when the address is set', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'catalog-names-'));
+    try {
+      writeFileSync(join(directory, 'catalog.json'), '{}');
+      writeFileSync(join(directory, 'objects.txt'), Array.from({ length: 10 }, (_, index) => `prop_${index}`).join('\n'));
+      writeFileSync(join(directory, 'objects-pictures.json'), JSON.stringify(file));
+      const made = (base: string | null) => {
+        const { catalog, groups } = generateCatalog(directory, [], [], undefined, base);
+        const info = catalog!.kinds[0]!;
+        return { info, page: JSON.parse(groups.get(info.group)!.get('p/1.json')!) as CatalogPageFile };
+      };
+      expect(made(null).info).toMatchObject({ images: 0 });
+      expect(made(null).page).not.toHaveProperty('pictures');
+      expect(made(BASE).info).toMatchObject({ images: 3, pictures: `${BASE}/objects` });
+      expect(made(BASE).page.pictures).toBe('502');
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
   });
 });
