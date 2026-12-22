@@ -1,6 +1,6 @@
 {
-  "apiVersion": "af2068c5599dfe93",
-  "manifest": "e85db809813b5e8826457057588e2509d29c84aaf11b071c36cdd045cbf31401",
+  "apiVersion": "7604d56de9e9292c",
+  "manifest": "4eae06baa9c7bb52034fe4c020d798c4314c494c945f05ea54a803e9cdd926bd",
   "urls": {
     "count": 10792,
     "sha256": "313217c3adaa0ee294508aa6c9ec0aa1348bb0f43b42b3bb9d32aa5858ff117a"
@@ -235,7 +235,7 @@
     },
     "catalog-clothing": {
       "files": 363,
-      "sha256": "89edfa32433f5af6d775ecdc373343d5c48ba972d6998bb1d1d0bba322151aa5"
+      "sha256": "6110f8c170114c4a886b0ef0d9f0d9db838ff1e5239e5e423d7dbfcd7b2f68a0"
     },
     "catalog-marker_colors": {
       "files": 2,
@@ -255,7 +255,7 @@
     },
     "catalog-styles": {
       "files": 321,
-      "sha256": "3c29ebaff947aecc1cbb1a36fc1405446bf92b8f2a4c8d26599d9506f798af7c"
+      "sha256": "522a8c67ad60a4780ee3564ea3e8918c3043a969e50305e4e1693be798e2f0ae"
     },
     "catalog-vehicle_parts": {
       "files": 671,

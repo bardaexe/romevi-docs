@@ -114,7 +114,7 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
     pageSize: CATALOG_NAMES_PAGE,
     placeholder: 'A category (hair, makeuplipstick, tattoochestlt…) or a key (0x…)',
     about:
-      'Every hairstyle, hair colour, beard, moustache, eyebrow, make-up and tattoo the game has: items, each in a category, worn as pieces of a skin like a shirt. A tattoo’s category is its body zone; nine tattoo categories have no known word and are shown by their hash. The list’s filter is the kind of style. Styles the game holds only while a street person who wears them is loaded are listed too, with the peds whose wardrobes hold them. The game’s own names for styles are not read yet: each is known by its key.',
+      'Every hairstyle, hair colour, beard, moustache, eyebrow, make-up and tattoo the game has: items, each in a category, worn as pieces of a skin like a shirt. A tattoo’s category is its body zone; nine tattoo categories have no known word and are shown by their hash. The list’s filter is the kind of style. Styles the game holds only while a street person who wears them is loaded are listed too, with the peds whose wardrobes hold them. A style whose name is not known has a title that describes it, and its page says so.',
     use: {
       kind: 'code',
       code: "Command.Register('style', function(player)\n    if not player then return end\n    local skin = player:GetSkin()\n    if not skin then return end\n    local pieces = { table.unpack(skin.pieces or {}) }\n    pieces[#pieces + 1] = {key}\n    player:SetSkin({ model = skin.model, pieces = pieces })\nend)",

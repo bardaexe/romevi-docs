@@ -22,10 +22,17 @@ export function swatchColour(value: string | undefined) {
 }
 
 /** A colour's tile: the colour over a checkerboard, so its alpha shows. */
+/** A swatch of one colour or several (hair: from root to tip), as a CSS background; nothing for anything else. */
+export function swatchBackground(value: string | undefined) {
+  const colours = value?.split('-').map(swatchColour);
+  if (!colours?.every((colour) => colour)) return undefined;
+  return colours.length === 1 ? colours[0] : `linear-gradient(100deg, ${colours.join(', ')})`;
+}
+
 export function SwatchTile({ value, className }: { value: string; className?: string }) {
   return (
     <div className={classNames('overflow-hidden rounded-md bg-[repeating-conic-gradient(#808080_0%_25%,#c0c0c0_0%_50%)] bg-[length:16px_16px]', className)}>
-      <div className="size-full" style={{ backgroundColor: value }} />
+      <div className="size-full" style={{ background: value }} />
     </div>
   );
 }
@@ -40,9 +47,9 @@ export function Picture({ src, alt = '', className, fallback: Fallback, fallback
   return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} className={className} />;
 }
 
-/** What a picture stands on: a middle grey for a render (from the pictures' storage), whose item may be black. */
-export function pictureGround(src: string | undefined) {
-  return src?.startsWith('https://') ? 'bg-render' : 'bg-fill-1';
+/** What a picture stands on: a middle grey for a render (from the pictures' storage) and a tattoo's drawing, which may be black. */
+export function pictureGround(src: string | undefined, entryClass?: string) {
+  return src && (src.startsWith('https://') || entryClass === 'Tattoos') ? 'bg-render' : 'bg-fill-1';
 }
 
 function Thumb({ entry, info, className }: { entry: CatalogRow; info: CatalogKindSpec; className?: string }) {
@@ -102,18 +109,25 @@ export function NameRows({ info, items, pictures }: { info: CatalogKindInfo; ite
 /** A row of a kind of full entries: its name (or label), whose it is and its class, linked to its page; and its keys. */
 function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow }) {
   const about = [entry.character && characterLabel(entry.character), prettyClass(entry.class)].filter(Boolean).join(' · ');
+  const swatch = entry.image ? undefined : swatchBackground(entry.swatch);
   const Icon = ICONS[info.kind] ?? Boxes;
   return (
     <li className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
       <Link to={`/catalog/${info.kind}/${catalogSlug(entry)}`} className="group flex min-w-0 flex-1 items-center gap-3">
-        {info.images > 0 && (
-          <span className={classNames('grid size-12 shrink-0 place-items-center overflow-hidden rounded-md', pictureGround(entry.image))}>
+        {swatch && <SwatchTile value={swatch} className="size-12 shrink-0" />}
+        {info.images > 0 && !swatch && (
+          <span className={classNames('grid size-12 shrink-0 place-items-center overflow-hidden rounded-md', pictureGround(entry.image, entry.class))}>
             {entry.image ? <Picture src={entry.image} fallback={Icon} fallbackClassName="size-5 text-fg-4" className="size-full object-contain p-0.5" /> : <Icon className="size-5 text-fg-4" strokeWidth={1.25} />}
           </span>
         )}
         <span className="min-w-0 flex-1">
           <span className={classNames('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
-          {about && <span className="block truncate text-caption text-fg-3">{about}</span>}
+          {about && (
+            <span className="block truncate text-caption text-fg-3">
+              {about}
+              {entry.display_name && entry.name && <code className="ml-2 font-mono text-fg-4">{entry.name}</code>}
+            </span>
+          )}
         </span>
       </Link>
       <span className="flex flex-wrap gap-1.5">

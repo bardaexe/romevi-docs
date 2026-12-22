@@ -9,13 +9,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pagination, paginationWindow } from '@/ui/pagination';
 import { preloadPages } from '@shared/catalog-kinds';
 import { pageSearch, readListState, withFilter, withPage, writeListState } from './state';
-import { catalogSearchPath, isFiltered, namePicture } from '@/data/catalog';
+import { catalogSearchPath, fetchCatalogEntry, isFiltered, namePicture } from '@/data/catalog';
 import { joaat } from '@shared/hashes';
 import type { CatalogKindInfo } from '@shared/types';
 import { CatalogKindPage } from './kind-page';
 import { typingIn, useFieldText } from './list';
 import { playLine } from './dictionaries';
-import { Picture, swatchColour } from './rows';
+import { Picture, swatchBackground, swatchColour } from './rows';
 import { flatten, statLinks } from './stats';
 
 const kind = (over: Partial<CatalogKindInfo>): CatalogKindInfo => ({
@@ -463,5 +463,30 @@ describe('a names kind’s pictures', () => {
     expect(namePicture(info, 'prop_a', 0, '')).toBeUndefined();
     expect(namePicture(info, 'prop_a', 1, undefined)).toBe('https://pictures.example.net/objects/prop_a.webp');
     expect(namePicture({ ...info, pictures: undefined }, 'prop_a', 0, '1')).toBeUndefined();
+  });
+});
+
+describe('an entry whose name was found later', () => {
+  it('is still at the address of its hash', async () => {
+    const entry = { name: 'garment_s01_hatbucket_mr1_001_002', hash: '0x5A0365A9' };
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      return new Response(JSON.stringify(url.endsWith('/e/5a.json') ? [entry] : []), { status: 200 });
+    });
+    const info = { kind: 'clothing', title: 'Clothing', count: 10_659, group: 'catalog-clothing', entries: 'shards' } as CatalogKindInfo;
+    expect(await fetchCatalogEntry(info, '0x5a0365a9')).toEqual(entry);
+    expect(asked).toHaveLength(2);
+    expect(await fetchCatalogEntry(info, 'no_such_garment')).toBeNull();
+    expect(asked).toHaveLength(3);
+  });
+});
+
+describe('a swatch of several colours', () => {
+  it('runs from the first to the last, and is nothing when one is no colour', () => {
+    expect(swatchBackground('ff74a6ff')).toBe('#ff74a6ff');
+    expect(swatchBackground('201810ff-7b6c50ff')).toBe('linear-gradient(100deg, #201810ff, #7b6c50ff)');
+    expect(swatchBackground('201810ff-red')).toBeUndefined();
+    expect(swatchBackground(undefined)).toBeUndefined();
   });
 });

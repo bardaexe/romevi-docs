@@ -49,8 +49,16 @@ export function namePicture(info: CatalogKindInfo, name: string, index: number, 
 export async function fetchCatalogEntry(info: CatalogKindInfo, slug: string): Promise<CatalogEntry | null> {
   if (info.entries === 'none') return null;
   const list = await fetchCatalogFile<CatalogEntry[]>(info, `e/${catalogShard(info.count, joaat(slug))}.json`);
-  return list.find((entry) => (entry.name ?? entry.hash) === slug) ?? null;
+  const found = list.find((entry) => (entry.name ?? entry.hash) === slug);
+  if (found || !NAME_HASH.test(slug)) return found ?? null;
+  // The address of an entry before its name was known: it is in its hash's own shard now.
+  const hash = `0x${slug.slice('0x'.length).toUpperCase()}`;
+  const named = await fetchCatalogFile<CatalogEntry[]>(info, `e/${catalogShard(info.count, hash)}.json`);
+  return named.find((entry) => entry.hash === hash) ?? null;
 }
+
+/** A 32-bit name hash as an address has it. */
+const NAME_HASH = /^0x[0-9a-f]{8}$/i;
 
 /** What narrows a list: a query and the filters; empty strings when unset. */
 export interface CatalogFilters {

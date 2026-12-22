@@ -28,7 +28,7 @@ export function KeyOnlyNote({ info }: { info: CatalogKindInfo }) {
   if (unnamed <= 0) return null;
   return (
     <p className="mt-2 text-secondary text-fg-3">
-      {info.named.toLocaleString('en')} have a name. The other {unnamed.toLocaleString('en')} are known by their key only: {info.section === 'game' ? 'the game holds no name for them' : 'their names are not known'}, so the list shows them after the named ones, and scripts use them by their {info.note === 'model' ? 'model key' : 'hash'}.
+      {info.named.toLocaleString('en')} have a name. The other {unnamed.toLocaleString('en')} are known by their key only: {info.section === 'game' ? 'no name of the game’s is known for them, and a title that describes them stands in' : 'their names are not known'}, so the list shows them after the named ones, and scripts use them by their {info.note === 'model' ? 'model key' : 'hash'}.
     </p>
   );
 }

@@ -155,7 +155,7 @@ export interface CatalogRow {
   class?: string;
   character?: string;
   image?: string;
-  /** A colour (blip colours, styles): RGBA as 8 hex digits. */
+  /** A colour (blip colours, styles): RGBA as 8 hex digits; hair colours from root to tip, joined by `-`. */
   swatch?: string;
 }
 
@@ -374,11 +374,18 @@ export interface CatalogEntry {
   /** Models: the 32-bit JOAAT name hash. */
   joaat?: string;
   display_name?: string;
+  /** Where the display name comes from: `shop` (the game's own label), `colour-set`, `description` (written for this list), … */
   display_name_source?: string;
+  /** How the name was found: `hash` (it follows the game's naming and its hash is the entry's). */
+  name_source?: string;
   class?: string;
   stats?: Record<string, unknown>;
   image?: string;
   image_via?: string;
+  /** What to know about the picture (a base item in plain grey). */
+  picture_note?: string;
+  /** Why it has no picture. */
+  no_picture?: string;
   /** Peds: its wardrobe (on its own page; the lists and the API have its counts only). */
   wardrobe?: CatalogWardrobe;
   /** Clothing: the peds whose wardrobe kits hold it (names, or model keys), the first few, and how many in all. */
