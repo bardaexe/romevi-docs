@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
-  "commit": "84f644dc8eb1e992269551284622cca6d409b355",
-  "commit_date": "2026-12-22T02:55:41+02:00",
-  "branch": "merge-all",
+  "commit": "c7c220f543fad7321a7cff36b3f06c2b2aff02d8",
+  "commit_date": "2026-12-22T05:28:44+02:00",
+  "branch": "firewall-merge",
   "docs_modified": false,
-  "synced_at": "2026-12-22T01:02:13+00:00",
+  "synced_at": "2026-12-22T03:29:51+00:00",
   "guides": 71,
   "reference": {
     "aces": 34,
