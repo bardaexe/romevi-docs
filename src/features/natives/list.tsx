@@ -84,6 +84,10 @@ export function NativesPage() {
           <b className="font-semibold text-fg tabular-nums">{manifest.natives.documented.toLocaleString('en')}</b> fully documented
         </span>
       </div>
+      {/* Until the server release that has this table: remove it with that release's sync. */}
+      <p className="mb-4 text-secondary text-fg-3">
+        This list is newer than the current server version: a few names and types only work from the next one on.
+      </p>
 
       <div className="sticky top-14 z-10 -mx-5 flex flex-col gap-3 border-b border-line bg-page/90 px-5 py-3 backdrop-blur-md sm:-mx-10 sm:flex-row sm:items-center sm:px-10 lg:top-16">
         <div className="relative min-w-0 flex-1">
