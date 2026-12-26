@@ -7,9 +7,10 @@ import { text } from './text.ts';
 
 /**
  * What the site shows never sends the reader to a file of a repository: a path under docs/,
- * tools/ or crates/, a README, a .rs or .toml file. The build warns where one appears.
+ * tools/ or crates/, a README, a .rs file, a Cargo.toml
+ * or one of the reference's own .toml files. A server owner's files are .toml too, and are named. The build warns where one appears.
  */
-export const REPOSITORY_PATH = /(?:^|[\s`'"(])(?:docs|tools|crates)\/[\w.-]|README(?:\.md)?\b|\b[\w-]+\.(?:rs|toml)\b/;
+export const REPOSITORY_PATH = /(?:^|[\s`'"(])(?:docs|tools|crates)\/[\w.-]|README(?:\.md)?\b|\b[\w-]+\.rs\b|\b[\w-]+\.(?:api|examples)\.toml\b|\bCargo\.toml\b/;
 
 /** Warns when HTML the site shows names a file of a repository. */
 export function checkShown(context: Context, where: string, html: string) {

@@ -32,6 +32,18 @@ function LuaHighlighted({ code }: { code: string }) {
   return <>{parts}</>;
 }
 
+/** What a refused native's page says: that it cannot be called, and by whom, never more. */
+function refusalOf(refused: string): { badge: string; text: string } {
+  switch (refused) {
+    case 'framework':
+      return { badge: 'Refused to resources', text: "Only ROME VI's own framework calls this native; a resource cannot." };
+    case 'crash':
+      return { badge: 'Not available to resources', text: 'This native is not available to resources.' };
+    default:
+      return { badge: 'Cannot be called: it has no name', text: 'Nobody has named this native yet, and one without a name cannot be called.' };
+  }
+}
+
 export function NativePage() {
   const { name = '' } = useParams();
   const natives = useNatives();
@@ -55,7 +67,7 @@ export function NativePage() {
       <PageTitle title={native.name} mono>
         <ConfidenceBadge confidence={native.confidence} />
         {native.documented && <Badge tone="ok">Fully documented</Badge>}
-        {native.refused && <Badge tone="danger">Cannot be called: {native.refused === 'crash' ? 'it crashes the game' : 'it has no name'}</Badge>}
+        {native.refused && <Badge tone="danger">{refusalOf(native.refused).badge}</Badge>}
         {native.examples.length > 0 && <Badge>Example</Badge>}
       </PageTitle>
 
@@ -66,7 +78,7 @@ export function NativePage() {
 
       {native.refused ? (
         <p className="mt-6 text-body text-fg-2">
-          ROME VI refuses this native: {native.refused === 'crash' ? 'it crashes the game on purpose' : 'nobody has named it yet, and a native without a name cannot be called'}. It is listed so that its hash can be looked up.
+          {refusalOf(native.refused).text} It is listed so that its hash can be looked up.
         </p>
       ) : (
         <>

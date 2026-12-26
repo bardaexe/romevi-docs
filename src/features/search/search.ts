@@ -84,7 +84,7 @@ const NATIVE_WORD_SCORE = 40;
 const NATIVE_NAME_LENGTH_DIVISOR = 10;
 /** Added for a native with documentation. */
 const NATIVE_DOCUMENTED_BONUS = 6;
-/** Taken off a native that cannot be called (unnamed, or it crashes the game). */
+/** Taken off a native that cannot be called (unnamed, or not available to resources). */
 const NATIVE_REFUSED_PENALTY = 20;
 /** Results returned when the caller sets no limit. */
 const DEFAULT_RESULT_LIMIT = 50;

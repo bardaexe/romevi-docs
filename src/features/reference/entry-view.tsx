@@ -54,7 +54,7 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
         {sideBadges(entry.sides)}
       </PageTitle>
 
-      {entry.signature && <CodeBox code={entry.signature} label={kind === 'command' ? 'Usage' : kind === 'setting' ? 'server.cfg' : 'Lua'} />}
+      {entry.signature && <CodeBox code={entry.signature} label={kind === 'command' ? 'Usage' : kind === 'setting' ? 'TOML' : 'Lua'} />}
       {entry.description && <Prose html={entry.description} className="mt-6" />}
 
       {entry.params.length > 0 && (

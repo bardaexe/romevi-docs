@@ -15,12 +15,14 @@ server sends the page messages, and answers what the page calls.
 For a prompt in the world, a plain list of items, a yes-or-no question or a notice, the game's
 own UI may be all you need, with no page: see
 [Interactions, menus and notices](interactions-and-menus.md). To draw a page on a sign or a
-screen in the world instead, see [Pages in the world](world-pages.md).
+screen in the world instead, see [Pages in the world](world-pages.md). For a small HUD that is
+always on, such as a speedometer, a game movie costs far less than a page: see
+[Game movies](game-movies.md).
 
 ## The manifest
 
 ```lua
-scripts { 'server.lua' }
+scripts { 'server.pluto' }
 
 ui_page 'ui/index.html'
 files {
@@ -90,6 +92,14 @@ limit.
 ```lua
 -- Each player buys at most 3 times a second, however fast their page clicks.
 Nui.SetCallbackLimit('buy', 3, 1000)
+```
+
+[`Nui.SetCallbackSize(name, bytes)`](ref:function/Nui.SetCallbackSize) limits how much data one call
+carries, as JSON. A call with more never reaches your handler either; the page's promise rejects
+with status 413. A name no resource registered is answered with status 404.
+
+```lua
+Nui.SetCallbackSize('buy', 200)
 ```
 
 **Messages.** A message is sent as JSON, up to 256 KiB: a table, a string, a number or a boolean.
@@ -178,6 +188,15 @@ Nui.OnFocusLost(function(player)
 end)
 ```
 
+`Nui.Send` and `Nui.SetFocus` may come in either order: a field the page focuses when it hears
+your message keeps the keys. When two pages were given the keyboard, the last one has it, and once
+that one gives it back the one before has it again.
+
+**The player gets the keyboard and mouse back at once** when your resource stops, restarts or fails,
+and when its page is not there (still loading, or left out because its script never returned).
+Should the program that shows the pages hang, the player has them until it goes on; should it end,
+the pages are loaded anew without them, and your resource hears `Nui.OnFocusLost`.
+
 When a page lets go of the keyboard while a key is still down (it closed on Escape or Enter), the
 game gets the keyboard back once that key is let go, so the key is not taken again by the game
 (Escape would open its pause menu). Keys pressed meanwhile reach the game then.
@@ -215,6 +234,18 @@ end)
   pages do). A page that needs a feature only one browser has may look different. Test in the
   game; a page's script errors are in the player's debug log.
 
+## How often a page is drawn
+
+A page that moves (a CSS animation, a transition, `requestAnimationFrame`) is drawn with the frames the
+player's game shows, frame generation counted: with each of them up to about 144 a second while the page has the
+focus, and about 60 while the player plays, evenly spaced. When the player's PC is short of processor
+time it is drawn less often, so that the game does not slow down. So move things by the time that has
+passed and not by a fixed step a frame. A page on which nothing moves is not drawn again and costs
+nothing, so hide what is not needed (`display: none`) and end animations nobody sees.
+
+The mouse wheel scrolls smoothly by itself. A page that uses the wheel for something else calls
+`preventDefault()` in its `wheel` listener, as in a browser.
+
 ## Sites on the web: `ui_sites`
 
 A page reaches **nothing on the web** unless its manifest lists the site with
@@ -232,15 +263,21 @@ ui_sites {
   example.com and every name under it. No path, no `http://`, no address in digits, nothing on
   the player's own network.
 - WebSockets (`wss://`) to a listed site work too.
+- A listed site is reached only at addresses on the internet. If its name leads to the player's
+  PC, their home network or a reserved address, the connection is refused when it is made (the
+  page sees a network error, and the player's debug log counts the refused connections), on
+  Windows and on Linux and the Steam Deck (tried on Windows only). Pages connect directly, never
+  through a proxy; a VPN works as for any other program.
+- While no page of a running resource lists a site the player allowed, the page program connects
+  nowhere at all.
 - A request anywhere else fails as if the site were down, and the player's debug log says
   `a page may not reach https://...`.
-- **Each player decides.** The first time your pages list a site, the player's game asks them
-  whether your server's pages may reach it: the prompt names your server and every site not
-  decided yet, and the player ticks the ones they allow. Until the player allows a site, requests to it fail as above, and after a no
-  they keep failing. Their answer is kept on their PC for your server, and they can take it
-  back in the launcher (Settings, General, Privacy); the page is loaded again when it changes.
-  Nothing on the server can answer the prompt or see the answer, so build your page to work, or
-  say what is missing, without its sites.
+- **Each player decides, before they join.** Their launcher asks them about every site your resources
+  list, with the reason your manifest gives (`permissions { sites = '...' }`, see
+  [Permissions](manifest.md#permissions)). A site they did not allow fails as above. They can take a yes
+  back in the launcher at any time; the page is loaded again when that changes. A site you list while
+  they are on your server is asked about at their next join. Nothing on the server can answer for them or
+  see the answer, so build your page to work, or say what is missing, without its sites.
 
 Better still, ship the file with the resource. It then costs players nothing after the first
 download, and tells no third party who plays on your server.
@@ -254,11 +291,18 @@ page's sound stops when its resource stops.
 | --- | --- |
 | Video | WebM or MKV with VP8, VP9 or AV1, and Opus or Vorbis sound |
 | Video, through Windows' decoder | MP4 with H.264 (8-bit 4:2:0, up to 4096 wide) and AAC sound |
+| Video, through ROME VI's own decoder | MP4 with Motion JPEG (every frame a JPEG picture, up to 4096 wide), with AAC sound through Windows' decoder: its files are large |
 | Sound | MP3, Ogg (Opus or Vorbis), Opus, FLAC, WAV, AAC (`.m4a`, `.aac`) |
 
 ROME VI ships no patented codec: H.264 and AAC are decoded by Windows' own decoders. A Windows
 without them (an N edition without the Media Feature Pack, some Wine and Proton setups) shows no
 MP4 picture, and `canPlayType('video/mp4; codecs="avc1.64001F"')` answers `""` there.
+
+Motion JPEG in MP4 needs nothing of the player's Windows for its picture. A [recording of a player's
+game](recordings.md#without-an-h264-encoder) made on a PC without an H.264 encoder is in it, so a page can show it to
+players. Its files are many times the size of H.264 or WebM for the same picture, so use it for such
+recordings, not for video you make yourself. It was tried on Windows 11 only, never on Proton, Wine or a
+Windows N edition. Web browsers outside the game do not play it.
 
 WebM plays everywhere. Convert to it:
 
@@ -352,7 +396,8 @@ A page's storage (`localStorage`, cookies, IndexedDB) is its own, one per server
 kept while the game runs and never written to the player's disk.
 
 On Linux and the Steam Deck (Wine or Proton) Windows' locks around the program are not there; the
-engine's own rules above still hold. See [Security](security.md).
+engine's own rules above still hold, and so does the program's check of every connection: pages
+reach the internet only, never the player's PC or home network. See [Security](security.md).
 
 ## Trust
 

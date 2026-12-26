@@ -41,7 +41,9 @@ end)
 `model` is the model's name or its 64-bit key ([`Hash.Model(name)`](ref:function/Hash.Model)).
 The game of the nearest player within 150 m simulates a ped, and keeps it until that player is
 80 m away. That game moves it, carries out its orders, and reports its place. The other games
-show a copy.
+show a copy. A game that stops answering loses its peds to another nearby, or they wait where they
+are until one can take them (see
+[Who made it, and who simulates it](vehicles.md#who-made-it-and-who-simulates-it)).
 
 ### Health, armour and weapon
 
@@ -54,10 +56,11 @@ game decides how it fights (aim, cover, when to shoot); the server decides what 
 
 | Method | Returns | Meaning |
 | --- | --- | --- |
-| [`ped:GetHealth()`](ref:method/Ped:GetHealth), [`ped:SetHealth(health)`](ref:method/Ped:SetHealth) | `number?`; `boolean, reason?` | Its health, 0 to 1000 and at most its maximum. 0 kills it, and that kill is nobody's. A dead ped stays dead: setting its health answers `false, 'dead'`. |
+| [`ped:GetHealth()`](ref:method/Ped:GetHealth), [`ped:SetHealth(health)`](ref:method/Ped:SetHealth) | `number?`; `boolean, reason?` | Its health, 0 to 1000 and at most its maximum. 0 kills it, and that kill is nobody's. A dead ped stays dead: setting its health answers `false, 'dead'` (bring it back with `ped:Revive`). |
 | [`ped:GetMaxHealth()`](ref:method/Ped:GetMaxHealth), [`ped:SetMaxHealth(max)`](ref:method/Ped:SetMaxHealth) | `number?`; `boolean, reason?` | Its maximum health, 1 to 1000. |
 | [`ped:GetArmour()`](ref:method/Ped:GetArmour), [`ped:SetArmour(armour)`](ref:method/Ped:SetArmour) | `number?`; `boolean, reason?` | Its armour, 0 to 100: the server's, which hits take first. |
 | [`ped:IsDead()`](ref:method/Ped:IsDead) | `boolean` | Whether it is dead or dying. |
+| [`ped:Revive(health?)`](ref:method/Ped:Revive) | `boolean, reason?` | Brings a dead ped back to life, with `health` (1 to 1000; its maximum when left out). A ped that is not dead answers `false, 'alive'`. |
 | [`ped:IsInvincible()`](ref:method/Ped:IsInvincible), [`ped:SetInvincible(on)`](ref:method/Ped:SetInvincible) | `boolean`; `boolean, reason?` | Whether hits leave its health alone. |
 | [`ped:IsFrozen()`](ref:method/Ped:IsFrozen), [`ped:SetFrozen(on)`](ref:method/Ped:SetFrozen) | `boolean`; `boolean, reason?` | Whether it is held in place. |
 | [`ped:GiveWeapon(weapon)`](ref:method/Ped:GiveWeapon) | `boolean, reason?` | Puts a weapon in its hands, by its `WEAPONSPEC_` name or its hash. A ped holds one weapon: this one replaces the one before. |
@@ -67,6 +70,29 @@ game decides how it fights (aim, cover, when to shoot); the server decides what 
 A value out of range is a mistake and raises. A dead ped lies there for
 [`ped_dead_remove_seconds`](ref:setting/ped_dead_remove_seconds) (60 unless the owner changes it;
 `0` for ever), then leaves the world. `ped:SetLifetime('forever')` keeps it.
+
+#### Reviving
+
+[`ped:Revive(health?)`](ref:method/Ped:Revive) brings a dead ped back in every game. It gets up
+where it lies, with the health you give (its maximum when you give none) and no armour, and stands
+still: its task is gone, so give it a new one. Revived, it no longer counts towards
+`ped_dead_remove_seconds`; if it dies again, its time starts again. Its next death is nobody's kill
+until someone hurts it again. [`Ped.OnRevived`](ref:hook/Ped.OnRevived) follows, in every resource.
+Each game that shows the ped makes its copy again, alive, so it stands up at once rather than
+getting up from the ground. Not checked in the game yet.
+
+```lua
+local post = Vector3(-990.0, -2700.0, 20.0)
+
+Ped.OnDied(function(ped)
+    Thread.Create(function()
+        Thread.Wait(10000)
+        if ped:Revive(100) then
+            ped:GoTo(post)
+        end
+    end)
+end)
+```
 
 ### Skins
 
@@ -109,7 +135,8 @@ A ped has one task at a time: a new order replaces the one before. The game of t
 simulates the ped carries it out. Each order returns `true`, or `false, reason`:
 [`'dead'`](ref:reason/dead) for a dead ped, [`'taken'`](ref:reason/taken) when the seat it was
 told to take is someone else's, [`'bucket'`](ref:reason/bucket) when its target is in another
-routing bucket.
+routing bucket, [`'in-vehicle'`](ref:reason/in-vehicle) when it sits in a vehicle and the order
+is one on foot.
 
 | Order | The ped |
 | --- | --- |
@@ -124,18 +151,32 @@ routing bucket.
 | [`ped:RideWith(player)`](ref:method/Ped:RideWith) | Goes with a player until another order: after them on foot, and along in a free passenger seat of the vehicle they are in; it gets out when they do. |
 | [`ped:PlayAnimation(dictionary, name, options?)`](ref:method/Ped:PlayAnimation) | Plays an animation clip, by the game's dictionary and clip names. |
 | [`ped:Attack(target)`](ref:method/Ped:Attack) | Fights a player or another ped. |
+| [`ped:Flee(target)`](ref:method/Ped:Flee) | Runs away from a player or another ped, on foot, until another order. [`'gone'`](ref:reason/gone) when nobody by that id is here. |
+| [`ped:Cower()`](ref:method/Ped:Cower) | Crouches where it stands, afraid, until another order. |
 | [`ped:ClearTask()`](ref:method/Ped:ClearTask) | Stops what it does: it stands still. |
 | [`ped:GetTask()`](ref:method/Ped:GetTask) | Returns its task's name, its number, and whether it ended; nil before its first order. |
 
 The task names are `'stand'`, `'wander'`, `'goTo'`, `'follow'`, `'enterVehicle'`,
-`'leaveVehicle'`, `'animation'`, `'combat'`, `'turn'` and `'ride'`. The number counts the orders the ped was given,
-so a handler can tell this order from the one before.
+`'leaveVehicle'`, `'animation'`, `'combat'`, `'turn'`, `'ride'`, `'flee'` and `'cower'`. The
+number counts the orders the ped was given, so a handler can tell this order from the one before.
 
 Tasks that end (going to a point, getting in or out, an animation, a turn) raise
-[`Ped.OnTaskEnded`](ref:hook/Ped.OnTaskEnded). Standing, wandering, following, riding and
-fighting go on until another order. [`entity:SetPosition`](ref:method/Entity:SetPosition) on a ped
-that wanders, goes somewhere, follows or rides ends that order: the ped stands where it was put,
-so a resource can place it exactly (on a seat for a sitting clip, at a counter).
+[`Ped.OnTaskEnded`](ref:hook/Ped.OnTaskEnded). Standing, wandering, following, riding,
+fighting, fleeing and cowering go on until another order.
+[`entity:SetPosition`](ref:method/Entity:SetPosition) on a ped that wanders, goes somewhere,
+follows, rides or flees ends that order: the ped stands where it was put, so a resource can place
+it exactly (on a seat for a sitting clip, at a counter).
+
+Every player near sees a ped cower, whichever game moves it. If the one it flees
+from leaves, give it another order: a game that takes the ped over then has nobody to run it from,
+and it stands.
+
+A ped that flees or cowers needs its feet on the ground: in a vehicle the order answers
+`false, 'in-vehicle'`; get it out first ([`ped:LeaveVehicle`](ref:method/Ped:LeaveVehicle)).
+Surrendering is an animation of the game's: `ped:PlayAnimation('gameplay@interaction_ped@surrender@idle',
+'idle', { flags = 1 })` holds the hands in front of the chest until another order. For arms held up
+high, play the clip `loop` of `gameplay@locomotion@male_type@arrest@handsup@unarmed@normal` (or
+`female_type`) the same way (not checked on a ped yet).
 
 A riding ped's seat is the server's: the game that simulates the ped finds a free passenger seat
 in the player's vehicle, the server gives it, and every game shows the ped there. A vehicle with
@@ -163,6 +204,10 @@ end)
 | `aiFlags` | The game's flags for the animation task, passed as they are. 1 plays the clip as a secondary task, beside what the ped is doing. 0 if left out. |
 | `ikFlags` | The game's IK flags for the clip, passed as they are: `0x8000` is the game's upper-body flag. 0 if left out. |
 | `blendInDuration`, `blendOutDuration` | How long the clip takes to blend in, and to blend out when it ends: 0 to 10000 milliseconds, 125 each if left out. |
+
+Every player near sees the clip, a player who comes later too, and it goes on when another player's
+game takes the ped over. For one who comes in the middle the clip starts from its beginning, so for
+something that lasts use a looping clip (`flags = 1`).
 
 In this example `'your@dictionary'` and `'your_clip'` are placeholders: put the game's names of
 a dictionary and one of its clips in their place.
@@ -214,6 +259,7 @@ end)
 | [`Ped.OnDamaged(fn)`](ref:hook/Ped.OnDamaged) | `fn(ped, hit)` | The server lowered its armour or health. `hit` is a [`PedHit`](ref:shape/PedHit). |
 | [`Ped.OnDied(fn)`](ref:hook/Ped.OnDied) | `fn(ped, death)` | It died. `death` is a [`PedDeath`](ref:shape/PedDeath). |
 | [`Ped.OnTaskEnded(fn)`](ref:hook/Ped.OnTaskEnded) | `fn(ped, task, number)` | Its task ended: the task's name and number, as `ped:GetTask()` gives them. |
+| [`Ped.OnRevived(fn)`](ref:hook/Ped.OnRevived) | `fn(ped)` | A resource brought it back to life (`ped:Revive`). |
 
 | Field | `PedHit` | `PedDeath` |
 | --- | --- | --- |
@@ -288,6 +334,63 @@ them back, but every game shows its heading only.
 The map's own objects (a display case, a till) are not `Object`s: what players break or loot of
 them is shared on its own, see [Broken and looted map objects](map-objects.md).
 
+### Without collision
+
+[`object:SetCollision(false)`](ref:method/Object:SetCollision) lets everything pass through an object
+in every game: a preview, a decoration. Freeze it too, or it falls through the ground.
+[`object:HasCollision()`](ref:method/Object:HasCollision) reads it.
+
+### A prop in a hand, a car on a truck
+
+[`object:AttachTo(target, options?)`](ref:method/Object:AttachTo) and
+[`vehicle:AttachTo(target, options?)`](ref:method/Vehicle:AttachTo) fasten an object or a vehicle to a
+player, a ped, a vehicle or an object, with the options of
+[`player:AttachTo`](players.md#attaching-a-player): `bone`, `offset`, `rotation`, `collision`.
+
+| Method | Returns |
+| --- | --- |
+| [`object:AttachTo(target, options?)`](ref:method/Object:AttachTo), [`vehicle:AttachTo(...)`](ref:method/Vehicle:AttachTo) | `true`, or `false` and a reason: those of `player:AttachTo`, and `invalid` for a pickup and a door. |
+| [`object:Detach()`](ref:method/Object:Detach), [`vehicle:Detach()`](ref:method/Vehicle:Detach) | Lets it go where the target has it; false when it was fastened to nothing. |
+| [`object:GetAttachedTo()`](ref:method/Object:GetAttachedTo), [`vehicle:GetAttachedTo()`](ref:method/Vehicle:GetAttachedTo) | What it is fastened to and how, or nil. |
+| [`player:GetAttachedEntities()`](ref:method/Player:GetAttachedEntities), [`entity:GetAttachedEntities()`](ref:method/Entity:GetAttachedEntities) | The objects and vehicles fastened to it. |
+| [`Entity.OnDetached(fn)`](ref:hook/Entity.OnDetached) | `fn(entity, target, reason)` when one is let go. |
+
+```lua
+-- The hand's bone and where in it the prop sits: try them in the game.
+local HAND, IN_HAND = 'PH_R_Hand', Vector3(0.0, 0.0, 0.0)
+
+local function hold(player, model)
+    local prop = Object.Create(model, player:GetPosition())
+    local ok, why = prop:AttachTo(player, { bone = HAND, offset = IN_HAND })
+    if not ok then
+        prop:Delete()
+        return nil, why
+    end
+    return prop
+end
+
+-- What a player held goes with them; anything else let go stays where it fell.
+Entity.OnDetached(function(entity, target, reason)
+    if entity.Kind == 'object' and reason == 'target-gone' then entity:Delete() end
+end)
+```
+
+- **Every game fastens its own copy** to its own copy of the target, a game that joins later too. No
+  game simulates it meanwhile and none of its motion is sent, so many props cost little.
+- **It is shown exactly where its target is shown**: a prop in the hand of a player behind a wall, or of
+  a hidden one, is not sent either.
+- **Let go**, it stands where the target had it (the offset from the target's own place, not from the
+  bone) and the nearest game takes it over: a prop falls, a car rolls. A frozen object stays in the air.
+- **It is let go** by `Detach`, by `entity:SetPosition` (`'moved'`), when the target is deleted or
+  leaves (`'target-gone'`), dies (`'target-died'`), or when the two are no longer in one routing bucket
+  (`'bucket'`).
+- **People in a fastened vehicle stay in it**, and whoever sits at its wheel drives nothing.
+- A towed car hangs stiffly at the offset: it does not swing or roll on its wheels.
+- The bones of a model by name: [Bones and sizes](#bones-and-sizes).
+- **The rotation is in degrees**, as everywhere in ROME VI. A script that runs the native
+  `ATTACH_ENTITY_TO_ENTITY` itself gives it radians ([Natives](natives.md)).
+- **Not tried in the game yet**: how a towed car looks on a slope.
+
 ## Pickups
 
 A [`Pickup`](ref:class/Pickup) is an object a player takes by walking into it. What it gives is
@@ -333,9 +436,9 @@ end)
 
 ## Doors
 
-A [`Door`](ref:class/Door) is a door of the map that the server keeps locked or unlocked for
-everyone. The game has no door system of its own: each game finds the door by its model and
-place, and applies the lock. Opening an unlocked door is each game's own.
+A [`Door`](ref:class/Door) is a door of the map that the server keeps locked or unlocked, and can
+hold open or shut, for everyone: a house's front door as well as a garage door, a gate or a vault. The game has no door system of its own: each game finds the door by its model and
+place, and applies the lock. Opening an unlocked door is each game's own, unless the server holds it.
 
 | Call | Returns | Meaning |
 | --- | --- | --- |
@@ -344,6 +447,8 @@ place, and applies the lock. Opening an unlocked door is each game's own.
 | [`Door.All()`](ref:function/Door.All) | `Door[]` | This resource's doors, by name. |
 | [`door.Name`](ref:property/Door.Name) | `string` | Its name, 1 to 64 bytes. |
 | [`door:IsLocked()`](ref:method/Door:IsLocked), [`door:SetLocked(locked)`](ref:method/Door:SetLocked) | `boolean`; `boolean, reason?` | Whether it is locked; locks or unlocks it, and every game near it applies that. |
+| [`door:SetOpen(open, options?)`](ref:method/Door:SetOpen) | `boolean, reason?` | Opens or shuts it and holds it there, in every game: `true`, `false`, or a share from 0 to 1. `seconds` in the options says how long it takes. Without `open` it is not held any more. |
+| [`door:GetOpen()`](ref:method/Door:GetOpen) | `number?` | How far open it is held, or on its way to be; `nil` when it is not held. |
 | [`door:Remove()`](ref:method/Door:Remove) | `boolean` | Gives the door back to the game. |
 
 A resource names its doors, and the names are its own: two resources can each have a door called
@@ -365,6 +470,33 @@ Command.Register('opengate', function(player)
 end)
 ```
 
+### Garage doors, gates and vaults
+
+A door only a script opens stays locked, and [`door:SetOpen`](ref:method/Door:SetOpen) moves it:
+
+```lua
+local gate = Door.Add('gate', 'prop_am_gate_compound_02b_l', Vector3(-975.0, -2690.0, 20.0))
+gate:SetLocked(true)
+
+Command.Register('gate', function(player)
+    if not player then return end
+    gate:SetOpen((gate:GetOpen() or 0) == 0, { seconds = 4 })
+end)
+```
+
+- **The lock is for players.** `SetOpen` opens a locked door too, and the lock counts again once the
+  door is shut. Until then anyone can walk through.
+- **With `seconds`** (up to 60) every game moves the door evenly over that time, so it is at the same
+  place for everyone, also for a player who comes while it moves. **Without**, the game moves it with its
+  own speed and sound, which can differ a little between games.
+- **It stays there.** The game does not shut a held door behind people, and who comes near an hour later
+  finds it open. `gate:SetOpen()` lets go: it shuts, and opening it is each game's own again.
+- **A share** such as `0.3` opens it that far. Below 0 a hinged door opens the other way.
+- **What stands in the way** of a door that moves is each game's own physics: keep a car out of a gate
+  before you shut it.
+
+Holding doors open is read in the game's code and **not tried in the game yet**.
+
 ## What they share with vehicles
 
 Peds, objects and pickups are entities, so the `Entity` functions, properties, methods and hooks
@@ -381,6 +513,46 @@ of [Vehicles](vehicles.md) work on them: [`Entity.Get`](ref:function/Entity.Get)
 Every resource can also keep named values on a ped, an object or a pickup, such as the shop a ped
 works in or the loot in a crate, with [`entity:SetData`](ref:method/Entity:SetData): see
 [Entity data](entity-data.md).
+
+## Bones and sizes
+
+A model has named points, its **bones**: a car's `boot`, `bonnet`, `engine`, `fuel_cap` or
+`door_dside_f`, a person's `SKEL_Head` or `PH_R_Hand`. With them a script knows where a trunk is, where
+to stand at a door, or where a thing in a hand goes, on every model and without numbers of its own.
+
+| Call | Returns |
+| --- | --- |
+| [`entity:GetBonePosition(bone, offset?)`](ref:method/Entity:GetBonePosition) | Where the bone is in the world and how it is turned, at once, by the place the server has the entity at. |
+| [`entity:GetSize()`](ref:method/Entity:GetSize) | Its box: the lowest and the highest corner, in its own frame. |
+| [`entity:GetBones()`](ref:method/Entity:GetBones) | The names of its bones. |
+| [`Model.GetBone(model, bone)`](ref:function/Model.GetBone), [`Model.GetSize(model)`](ref:function/Model.GetSize), [`Model.GetBones(model)`](ref:function/Model.GetBones) | The same of a model, without an entity. |
+| [`Model.Learn(model)`](ref:function/Model.Learn) | A promise: true once the server knows the model. |
+| [`entity:AskBone(bone)`](ref:method/Entity:AskBone), [`player:AskBone(bone)`](ref:method/Player:AskBone) | A promise of where the bone is **now**, from the game that moves the entity. |
+
+```lua
+local REACH = 1.5   -- metres
+
+-- Whether a player stands at a car's trunk.
+local function atTrunk(player, car)
+    local at = car:GetBonePosition('boot') or car:GetBonePosition('bumper_r')
+    return at ~= nil and at:Distance(player:GetPosition()) < REACH
+end
+```
+
+- **The server learns a model once.** It has no game files, so the first question about a model goes to
+  one player's game, a second game confirms it, and the answer is kept until the server stops. Until
+  then everything but `Model.Learn` answers nil. Ask early (`Model.IsKnown(model)` when your resource
+  starts), or wait with `Model.Learn(model):Await()`.
+- **`GetBonePosition` is where the bone rests:** the place of a shut door, a person who stands still. For
+  a door that is open or a hand in an animation, ask with `AskBone`; its answer is a player's game's
+  word, so don't decide with it who gets something.
+- **Names differ between models.** A bus has no `boot`; print `entity:GetBones()` to see what there is.
+  A name's case does not matter.
+- For a prop in a hand give the name to `AttachTo`: `{ bone = 'PH_R_Hand' }` is the point the game's own
+  props use, `SKEL_R_Hand` the wrist.
+
+The names and the places were read from the game's own data. That a game answers as described is **not
+tried in the game yet**.
 
 ## Limits
 

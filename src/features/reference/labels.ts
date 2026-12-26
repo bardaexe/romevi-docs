@@ -9,7 +9,6 @@ import type { ClassInfo } from '@shared/types';
 export const SIDE_LABEL: Record<string, string> = {
   server: 'Server scripts',
   ingame: 'In-game functions',
-  'server.cfg': 'server.cfg',
   console: 'Console',
   resource: 'Resources',
   player: 'Players',

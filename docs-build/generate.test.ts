@@ -97,13 +97,13 @@ describe('guides', () => {
   const context = {
     file: 'developers/natives.md',
     resolveRef: (id: string) => (id === 'ref:method/Player:GetHealth' || id === 'ref:principal/group.<name>' ? refUrl(id) : undefined),
-    guideUrl: (file: string) => (file === 'owners/server-cfg.md' ? '/owners/server-cfg' : undefined),
+    guideUrl: (file: string) => (file === 'owners/server-toml.md' ? '/owners/server-toml' : undefined),
     warn: () => {},
   };
 
   it('rewrites links, anchors headings and wraps code', () => {
     const page = renderGuide(
-      '# Title\n\nSee [`player:GetHealth`](ref:method/Player:GetHealth), [groups](ref:principal/group.<name>), [gone](ref:function/Nope) and [population](../owners/server-cfg.md#population).\n\n## Two words\n\n```lua\nprint(1)\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n',
+      '# Title\n\nSee [`player:GetHealth`](ref:method/Player:GetHealth), [groups](ref:principal/group.<name>), [gone](ref:function/Nope) and [population](../owners/server-toml.md#population).\n\n## Two words\n\n```lua\nprint(1)\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n',
       context,
     );
     expect(page.title).toBe('Title');
@@ -111,7 +111,7 @@ describe('guides', () => {
     expect(page.html).toContain('href="/reference/class/Player#method-GetHealth"');
     expect(page.html).toContain('href="/reference/principal/group.%3Cname%3E"');
     expect(page.html).toContain('<span class="doc-dead-link" title="Not in the reference yet">gone</span>');
-    expect(page.html).toContain('href="/owners/server-cfg#population"');
+    expect(page.html).toContain('href="/owners/server-toml#population"');
     expect(page.html).toContain('<h2 id="two-words">');
     expect(page.html).toContain('class="doc-copy"');
     expect(page.html).toContain('hljs language-lua');
@@ -126,7 +126,7 @@ describe('the synced content', () => {
 
   it('reads the reference of schema version 3', () => {
     const api = JSON.parse(readFileSync(`${content}/romevi-api.json`, 'utf8'));
-    expect(api.schema_version).toBe(3);
+    expect(api.schema_version).toBe(4);
   });
 
   it('sends every old id of the aliases file to one the reference has', () => {
@@ -203,7 +203,13 @@ describe('the synced content', () => {
     const kinds = new Set(reference.map((entry) => entry.kind));
     for (const kind of ['shape', 'reason', 'global', 'command', 'setting', 'convar', 'manifest', 'ace', 'principal']) expect(kinds.has(kind), kind).toBe(true);
     expect(kinds.has('function')).toBe(false);
-    expect(reference.find((entry) => entry.id === 'ref:setting/accounts_database')!.status).toBe('refused');
+    const rays = reference.find((entry) => entry.id === 'ref:setting/visibility_rays')!;
+    expect(rays.signature).toBe('[visibility]\nrays = <integer>');
+    expect(rays.facts.find(([label]) => label === 'Console')![1]).toContain('set visibility_rays');
+    const key = reference.find((entry) => entry.id === 'ref:setting/license_key')!;
+    expect(key.facts.find(([label]) => label === 'File')![1]).toContain('secrets.toml');
+    expect(key.facts.some(([label]) => label === 'Console')).toBe(false);
+    expect(reference.find((entry) => entry.id === 'ref:setting/variables')!.signature).toBe('[variables]');
     const hit = reference.find((entry) => entry.id === 'ref:shape/PlayerHit')!;
     expect(hit.fields.length).toBeGreaterThan(0);
     expect(hit.facts.find(([label]) => label === 'Used by')![1]).toContain('#hook-OnDamaged');
@@ -216,6 +222,7 @@ describe('the synced content', () => {
     expect(REPOSITORY_PATH.test('see docs/HOSTING.md')).toBe(true);
     expect(REPOSITORY_PATH.test('read the README')).toBe(true);
     expect(REPOSITORY_PATH.test('the player.api.toml file')).toBe(true);
+    expect(REPOSITORY_PATH.test('write it in secrets.toml')).toBe(false);
     expect(REPOSITORY_PATH.test('a player.Name and a Vector3')).toBe(false);
     const platforms = /\b(?:fivem|redm|cfx\.re|citizenfx|alt:v|rage ?mp)\b/i;
     // The porting page is the one that names another platform, and search finds it by its words.

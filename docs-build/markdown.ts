@@ -32,7 +32,6 @@ hljs.registerLanguage('sql', sql);
 /** Fence name → [highlight.js language, label]. */
 const LANGUAGES: Record<string, [string | null, string]> = {
   lua: ['lua', 'Lua'],
-  cfg: ['ini', 'server.cfg'],
   ini: ['ini', 'INI'],
   toml: ['ini', 'TOML'],
   html: ['xml', 'HTML'],

@@ -1,6 +1,6 @@
 ---
 title: The manifest
-description: The thirteen keys of manifest.lua, what each takes, their limits, and what happens when one is wrong.
+description: The fifteen keys of manifest.pluto, what each takes, their limits, and what happens when one is wrong.
 audience: developers
 order: 4
 section: Scripting
@@ -8,71 +8,78 @@ section: Scripting
 
 # The manifest
 
-A resource is a folder with a `manifest.lua`. The manifest says what the resource is made of:
-its scripts, its files, the resources it needs, its page and the game assets it streams. Only that name is a manifest: a
-folder without `manifest.lua` is not a resource.
+A resource is a folder with a `manifest.pluto`. The manifest says what the resource is made of: its
+scripts, its files, the resources it needs, its page and the game assets it streams. The file is
+`manifest.pluto`; `manifest.lua` is read too. A folder with neither is not a resource, and a folder
+with both does not start.
 
-The manifest is Lua, and it only lists. It has thirteen keys, and nothing else:
+The manifest is Pluto, and it only lists. It has fifteen keys, and nothing else:
 
 ```lua
 description 'Shops for every district'
 author 'Ana'
 version '1.0.0'
 
-scripts { 'config.lua', 'server.lua' }
+scripts { 'config.pluto', 'server.pluto' }
 dependency 'bank'
 
 ui_page 'ui/index.html'
 files { 'ui/index.html', 'ui/app.js', 'ui/style.css', 'ui/images/*.png' }
 ui_sites { 'https://example.com' }
+permissions { sites = 'Pictures for the shop' }
 ```
 
 A one-line manifest is enough for most resources:
 
 ```lua
-script 'server.lua'
+script 'server.pluto'
 ```
 
 ## The keys
 
 | Key | Takes | What it does |
 | --- | --- | --- |
-| [`scripts`](ref:manifest/scripts) / `script` | A list of paths | The resource's Lua scripts, run on the server in this order when it starts. [`require`](ref:global/require) finds these and only these. |
-| [`files`](ref:manifest/files) / `file` | A list of paths | Without `ui_page`: data the scripts read with [`Resource.LoadFile`](ref:function/Resource.LoadFile), `.lua`, `.json` and `.txt` only. With `ui_page` or `dui_pages`: the pages' files, of any kind. |
+| [`scripts`](ref:manifest/scripts) / `script` | A list of paths | The resource's scripts, run on the server in this order when it starts. [`require`](ref:global/require) finds these and only these. |
+| [`files`](ref:manifest/files) / `file` | A list of paths | Without `ui_page`: data the scripts read with [`Resource.LoadFile`](ref:function/Resource.LoadFile), `.pluto`, `.lua`, `.json`, `.txt` and `.png` only. With `ui_page` or `dui_pages`: the pages' files, of any kind. |
 | [`dependencies`](ref:manifest/dependencies) / `dependency` | A list of resource names | Resources that must start first, each exactly once. One that fails keeps this one from starting. |
 | [`ui_page`](ref:manifest/ui_page) | A path | The page drawn over each player's game: a HUD, a menu, a shop. See [Pages](pages.md). |
 | [`dui_pages`](ref:manifest/dui_pages) / `dui_page` | A list of paths | HTML pages an in-game function may draw into the world, on a sign or a screen. See [Pages in the world](world-pages.md). |
 | [`gfx_movies`](ref:manifest/gfx_movies) / `gfx_movie` | A list of `.gfx` or `.swf` paths | Game movies: Scaleform files without script, drawn by the game's own UI player. Checked when the resource starts. |
 | [`ui_sites`](ref:manifest/ui_sites) / `ui_site` | A list of `https://` sites | The sites on the web the pages may reach. None by default. |
+| [`permissions`](ref:manifest/permissions) | A table of names and reasons | What the resource wants of players, each with the reason they read before they join. See [Permissions](#permissions). |
 | [`replace`](ref:manifest/replace) | A list of file names | Files of `stream/` that stand in for the game's own assets of the same name, `.dds` textures among them. See [Custom assets](custom-assets.md). |
 | [`data_files`](ref:manifest/data_files) / `data_file` | A list of `{ file = ..., as = ... }` | Data files (`.meta`, `.xml`, `.zmt`) and the game file each stands in for. |
-| [`maps`](ref:manifest/maps) / `map` | A list of `.lua` paths | Map placements: objects the server places in the shared world when the resource starts. |
+| [`maps`](ref:manifest/maps) / `map` | A list of `.pluto` or `.lua` paths | Map placements: objects the server places in the shared world when the resource starts. |
+| [`compatible_mode`](ref:manifest/compatible_mode) | `'on'` or `'off'` | Whether Pluto's own keywords are plain names in the resource's scripts. `'off'` by default. |
 | [`description`](ref:manifest/description) | Text | What the resource is, for people: the console's `resources` shows it. |
 | [`author`](ref:manifest/author) | Text | Who made it. |
 | [`version`](ref:manifest/version) | Text | Its version. |
 
-Each list key has a singular spelling for one entry: `script 'server.lua'` and
-`scripts { 'server.lua' }` mean the same. A list key may be written more than once; the lists
+Each list key has a singular spelling for one entry: `script 'server.pluto'` and
+`scripts { 'server.pluto' }` mean the same. A list key may be written more than once; the lists
 add up. `description`, `author` and `version` are one line of at most 200 characters.
 
 ## Scripts
 
+- Scripts end in `.pluto` or `.lua`; both are read the same way, and a resource may have both kinds.
+  Two files that differ only in the extension cannot both be listed.
 - The scripts run on the server, one after the other in the order written, when the resource
-  starts. Put what the others use first: `scripts { 'config.lua', 'server.lua' }`.
-- Write every path in full from the resource's folder: `server/main.lua`. Wildcards are not
+  starts. Put what the others use first: `scripts { 'config.pluto', 'server.pluto' }`.
+- Write every path in full from the resource's folder: `server/main.pluto`. Wildcards are not
   supported in `scripts`: list each file.
-- No other resource's files (`@bank/lib.lua`). Depend on that resource and use what it exports.
+- No other resource's files (`@bank/lib.pluto`). Depend on that resource and use what it exports.
   See [Resources together](resources-together.md).
 
 [Server scripts](server-scripts.md) says how they run.
 
 ## Files
 
-Without `ui_page`, `files` lists data the scripts read with `Resource.LoadFile`: `.lua`,
-`.json` and `.txt` files only, written in full.
+Without `ui_page`, `files` lists data the scripts read with `Resource.LoadFile`: `.pluto`,
+`.lua`, `.json`, `.txt` and `.png` files only, written in full. With `ui_page` or `dui_pages` the
+pictures are the page's, and scripts cannot read them: keep pictures for the phone in a resource without a page.
 
 ```lua
-script 'server.lua'
+script 'server.pluto'
 files { 'data/items.json' }
 ```
 
@@ -80,16 +87,16 @@ With `ui_page`, `files` lists the page's files, of any kind (HTML, CSS, JavaScri
 fonts), and entries may be patterns: `*` inside one folder name, `**` across folders
 (`ui/assets/**/*`). Every file `files` lists is then part of the page and is sent to players'
 games. The scripts and the manifest are never sent, whatever a pattern matches. The page itself
-need not be listed again. Do not list `manifest.lua`.
+need not be listed again. Do not list the manifest.
 
 A resource with a page that also has data its players should not read keeps that data in a
-script: a `config.lua` in `scripts` that returns a table, read with `require`.
+script: a `config.pluto` in `scripts` that returns a table, read with `require`.
 
 ## Dependencies
 
 ```lua
 dependencies { 'bank', 'chat' }
-script 'server.lua'
+script 'server.pluto'
 ```
 
 Each dependency starts before this resource, exactly once, however many resources name it. If
@@ -108,12 +115,51 @@ shows through.
 `ui_sites` lists the sites on the web the page may reach. Each entry is `https://` and a host
 name, with a port if it is not 443; `https://*.example.com` is example.com and every name under
 it. No path, no `http://`, no address in digits, nothing on the player's own network. A request
-anywhere else fails as if the site were down. A page reaches at most 32 sites. Without
-`ui_page` or `dui_pages`, `ui_sites` does nothing and the console says so.
+anywhere else fails as if the site were down. A page reaches at most 32 sites. Each
+player decides about every site before they join (see [Permissions](#permissions)).
 
 `dui_pages` names the HTML files of the resource an in-game function may draw into the world
 with `Dui.Create`, up to 32; like `ui_page`, they cannot be web addresses and need not be listed
 in `files` again. See [Pages in the world](world-pages.md).
+
+## Permissions
+
+Some things a player decides for themselves. Your resource names them in `permissions`, each with
+the reason the player reads:
+
+```lua
+permissions {
+    screenshots = 'Staff look at your screen when you are reported',
+    email      = 'We send your receipts there',
+    late_files = 'New cars arrive while you play',
+    sites      = 'Pictures for the shop',
+}
+ui_sites { 'https://example.com' }
+```
+
+| Name | What the player allows |
+| --- | --- |
+| `screenshots` | Pictures of their game, for [`player:TakePhoto`](captures.md) |
+| `microphone` | Recordings of their voice, for [`player:RecordVoice`](recordings.md) |
+| `screen` | Recordings of their game, for [`player:RecordScreen`](recordings.md#recording-the-game) |
+| `email`, `about` | These fields of their ROME VI profile, for [`player:GetProfile`](player-profiles.md) |
+| `late_files` | Files your server adds while they play are downloaded at once; otherwise they wait for their next join |
+| `sites` | Nothing by itself: it gives the reason for the sites of `ui_sites`, and may be left out |
+
+- **The player is asked once, before they join**, by their launcher, in one window with everything
+  your server's resources want. Each thing can be allowed or not on its own, and nobody is kept out for
+  a no. Nothing is ever asked while they play.
+- A reason is required for every name you list: one line of 1 to 120 characters. It is shown as your
+  server's own words. A missing or longer one, or a name that is not in the table, keeps the resource
+  from starting, and the console says which.
+- **A resource gets only what its own manifest names.** Asking for something it does not name is an
+  error in the script.
+- A resource that starts, or names something new, while players are on gets it from each of them only
+  after their next join. Until then it is refused.
+- Answers are kept on the player's PC, and they can take one back at any time in their launcher; it
+  counts within two seconds. Your game mode must work for a player who allows nothing.
+- All resources together may want 64 things. What is past that is never asked about or allowed, and
+  the console says so.
 
 `gfx_movies` names the resource's game movies: Scaleform files (`.gfx` or `.swf`) for the game's
 own UI player, which draws them crisply in the game's style and costs far less than a page. A
@@ -130,8 +176,22 @@ the server reads every movie and refuses the resource, naming the tag and where 
   ActionScript 3 (its first tag is `FileAttributes` with the ActionScript 3 flag);
 - is over 1 MiB, or the resource's movies are over 2 MiB together.
 
-A resource lists up to 8 movies; they need not be listed in `files` again. Showing them in the
-game, from an in-game function, comes with a later version: for now they are checked only.
+A resource lists up to 8 movies; they need not be listed in `files` again. Players download them
+with the pages' files, and an in-game function shows them with `Gfx.Create`. See
+[Game movies](game-movies.md).
+
+## Compatible mode
+
+```lua
+compatible_mode 'on'
+script 'server.lua'
+```
+
+Pluto has seven keywords that Lua does not: `switch`, `continue`, `enum`, `new`, `class`, `parent`
+and `export`. With `compatible_mode 'on'` they are plain names in every script and in-game function
+of the resource, for scripts written as plain Lua. Without the key, or with `'off'`, they are
+keywords. See [Keywords and compatible mode](pluto.md#keywords-and-compatible-mode). The manifest
+itself is always read in compatible mode.
 
 ## Paths and names
 
@@ -155,23 +215,29 @@ The resource does not start, and the console names the line and what is wrong. E
 is not one of those above stops the resource:
 
 ```text
-manifest.lua:2: unknown key 'game'
+manifest.pluto:2: unknown key 'game'
 ```
 
 A key that is close to a real one is named:
 
 ```text
-manifest.lua:4: unknown key 'scirpts' (did you mean 'scripts'?)
+manifest.pluto:4: unknown key 'scirpts' (did you mean 'scripts'?)
 ```
 
 Other mistakes read the same way:
 
 ```text
-manifest.lua:5: in `scripts`, `server/*.lua` uses wildcards; list each file by its name (`lib/util.lua`). Only the `files` of a resource with `ui_page` may be patterns
+manifest.pluto:5: in `scripts`, `server/*.pluto` uses wildcards; list each file by its name (`lib/util.pluto`). Only the `files` of a resource with `ui_page` may be patterns
 ```
 
-A folder without `manifest.lua` is refused:
+A folder without a manifest is refused:
 
 ```text
-resources/[local]/shops has no manifest.lua; every resource needs one, listing its scripts (scripts { 'server.lua' })
+resources/[local]/shops has no manifest.pluto (or manifest.lua); every resource needs one, listing its scripts (scripts { 'server.pluto' })
+```
+
+So is one with both names:
+
+```text
+resources/[local]/shops has both manifest.pluto and manifest.lua: delete one
 ```

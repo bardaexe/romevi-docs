@@ -2,7 +2,7 @@
 title: Joining a server
 description: Find a server, join it, open server links from the web, and what each refusal message means.
 audience: players
-order: 4
+order: 5
 section: Playing
 ---
 
@@ -26,9 +26,13 @@ Click a server's name to open its page: its description, **Players**, **24-hour 
 
 1. Make sure a build is selected (press **Play** on a channel first: see
    [Builds and channels](builds-and-channels.md)).
-2. Press **Join**. The launcher says "Starting ROME VI…" and starts the game. A server with its
+2. Press **Join**. The first time, the launcher shows what ROME VI records while you play on
+   servers: press **Accept and continue** to go on (see
+   [Privacy and telemetry](privacy.md#gameplay-telemetry)). It asks again only when that text
+   changes, whichever way you join. Then the launcher says "Starting ROME VI…" and starts the game. A server with its
    own textures, props or vehicles first has them downloaded ("Downloading the server's
-   assets", with a bar), as your **Server assets** setting allows ([Settings](settings.md#storage)).
+   assets (1.8 GB)", with a bar), as your **Server assets** setting allows
+   ([Settings](settings.md#storage)); by default the launcher [asks you first](#what-you-are-asked-before-you-join).
    The next time, only what changed is downloaded.
 3. The game loads as usual, and its loading screen stays up until you stand where the server
    puts you, as your character: ROME VI ends the game's story under it (its opening cutscene
@@ -48,6 +52,59 @@ server holds you again on the way back, the 60 seconds the game has to get back 
 
 **Keep the launcher open.** It holds your connection to ROME VI. Closing it leaves the server.
 
+## What you are asked before you join
+
+Everything a server wants from you is asked in one window, before you join: **Before you join**. While
+you play, nothing asks you. The window comes only when there is something new: what you answered for a
+server is not asked again, and a server that wants nothing shows no window at all.
+
+It names the server as the server list has it, or by its address when it is in no list. Each row says in
+ROME VI's own words what it means, and under **The server says** the server's own reason. That part is
+the server's word, not ROME VI's.
+
+| Row | What it means |
+| --- | --- |
+| **Download its files** | The server's own textures, models and map files: how much there is to download, its files in all, and the free space on the drive |
+| **Record your microphone** | The server can record what your microphone hears while you play there, and your voice can be in recordings of other players' games |
+| **Record your game's picture and sound** | The server can record what your game shows and plays |
+| **Take screenshots of your game** | The server can take pictures of your game |
+| **Your email address**, **Your about text** | The portal gives them to the server |
+| **Download files while you play** | Files the server adds while you play come at once, up to 512 MB a visit. Without it they wait for your next join |
+| **Sites on the web** | The server's pages and radio may reach these sites. Open the row to answer for each site |
+
+For each you choose **Don't allow**, **Only this time** (until you leave the server) or **Allow for this
+server**. Every row starts on **Don't allow**, and there is no button that allows everything at once. Your
+email address and your about text have no **Only this time**: what a server got cannot be taken back.
+
+- **You can join without allowing anything.** A server may work differently then, and says so itself.
+- **Take your time.** The join waits for you, and connects to the server again afterwards. If the server
+  wants something else by then, you are asked about that.
+- **Cancel** ends the join and keeps none of your answers. **Join** keeps them.
+- **From one server to another** it is the same: you stay where you are until you answered. The same goes for
+  a game another launcher started ([Other launchers](other-launchers.md)), and for a join from Home,
+  where the window is in Home.
+- **When your connection drops** and the game comes back by itself, your answers go on, and nothing is asked.
+- **Something new while you play**, such as a resource the server just started, is not allowed until your next
+  join, which asks you.
+
+**The files** have choices of their own, and you have to pick one before you can press **Join**:
+
+| Choice | What happens |
+| --- | --- |
+| **Join without them** | Nothing is downloaded, and you see the game's own things where the server uses its own |
+| **Download this time** | The files are downloaded and you join. The next join asks again if there is something new to download |
+| **Always download for this server** | The same, and later joins do not ask until the server's files in all are larger than now |
+
+What is downloaded stays within the size you were shown. **Stop**, while a game starts, ends the download
+and the join; what is there already is kept. The files are textures, models and map files: every file is
+checked before the game uses it, and no server can send programs. Nothing is asked about them when your PC
+has them all, or when **Server assets** is **Always** or **Never** ([Settings](settings.md#storage)).
+
+You can change every answer at any time, also while you play:
+[What servers may do](settings.md#what-servers-may-do). With a controller or the keyboard, up and down go
+from row to row, and left and right choose. The launcher's command line cannot ask: it uses the answers you
+gave before and allows nothing else.
+
 ## Servers behind a router
 
 Some servers in the list run on a PC whose owner has not opened a port. Joining one works the
@@ -66,9 +123,60 @@ server's key when it joins: a server that names a page on the portal must match 
 
 A virtual network counts too: when you and the server's PC are in the same Radmin VPN, Hamachi
 or ZeroTier network, the server shows under **On this network** while you are connected to it,
-and you join it there. If it does not show, the server's owner checks their firewall and
-settings ([Virtual networks](../owners/server-cfg.md#reach)). Networks that carry no broadcasts,
-such as Tailscale, do not show servers in the list.
+and you join it there. If it does not show, join it by its address with
+[Direct connect](#direct-connect). Networks that carry no broadcasts, such as Tailscale, never show
+servers here: Direct connect is the way there.
+
+## Direct connect
+
+**Direct connect**, beside the search in the server list and in Home, joins a server by its address.
+Use it for a server that is in no list, or that the list cannot reach. The launcher first looks at the
+server, and joins it only when a ROME VI server answers there.
+
+You can type or paste:
+
+| What | Example |
+| --- | --- |
+| This PC | `localhost` |
+| An address, with a port or without one | `192.168.1.20`, `26.10.20.30:46061` |
+| A host name, with a port or without one | `play.example.com:46060` |
+| An IPv6 address, in brackets when a port follows | `[fd00::20]:46060` |
+| A server's link, or the address of its page on the portal | what **Copy link** gives you |
+
+Without a port, the launcher uses 46060, the port a server has unless its owner chose another. The
+last addresses you joined are listed below the field, on your PC only; the cross takes one off.
+
+**When it asks whether you trust the server.** A server that has a page on the portal is checked
+there: the portal must confirm that this is the server it knows, or you do not get in. A server
+without one is known to nobody but its owner, so the launcher asks you first and shows its
+**fingerprint**, the first characters of the server's key. Ask the owner, in a message or a call,
+what `romevi-server server-key` shows on their PC: it begins with the same characters. Join only
+servers of people you know this way.
+
+After your yes, the launcher remembers the key for that address and does not ask again. If it asks
+again later and shows a **Fingerprint before** and a **Fingerprint now**, the server's key has changed. That is normal when
+the owner installed the server anew; if they did not, do not join.
+
+**A friend whose server cannot be opened to the internet.** Some internet providers put many homes
+behind one shared address, so no port can be opened there. A virtual network gets around that: you
+and your friend both join the same one (Radmin VPN, Hamachi, ZeroTier, Tailscale), and you type the
+address your friend's PC has **in that network** into Direct connect. The network's own app shows it:
+usually `26.x.x.x` in Radmin VPN, `25.x.x.x` in Hamachi and `100.x.x.x` in Tailscale. The address
+their router has on the internet does not work for this.
+
+**When nothing answers**, check in this order:
+
+1. The server is running, and the address and port are right. The server's console shows its port
+   with `status`.
+2. In a virtual network: both PCs are connected to the same network now, and its app shows your
+   friend's PC as online.
+3. The server takes players from other PCs: the owner has `listen = "0.0.0.0:46060"` under
+   `[network]` in `server.toml`, not `127.0.0.1`.
+4. The firewall on the **server's** PC lets `romevi-server` in on private **and** public networks:
+   Windows often counts a virtual network as a public one. Another security program may have a
+   firewall of its own. Your own PC needs no rule.
+5. Over the internet, without a virtual network: the owner opened **UDP** port 46060, not TCP
+   ([Open your port](../owners/install.md#4-open-your-port)).
 
 ## Links from the web
 
@@ -108,14 +216,36 @@ its spawn. Some switches still restart the game:
   game to join *name*", and the launcher restarts it);
 - the switch did not finish in time.
 
+## Joining from single player
+
+With ROME VI in your game as a mod, you can join a server while you play your story: open ROME VI (**Home**),
+pick a server and press **Join**. The screen goes black with "Joining *name*", your story ends, and the server
+shows once you stand at its spawn. The game does not restart.
+
+Your story stays as you last saved it: nothing is written to it on a server. What it has not saved is lost,
+so save before you join.
+
+Some joins still restart the game. The question then says **Restart and join**:
+
+- other mods are in the game: on servers ROME VI is the only one;
+- you are in a mission, or your story is still loading;
+- the game has already loaded something the server replaces;
+- the server has something the game only loads while it starts: more than 1,000 map type files, or text on the
+  screen in the game's own fonts. The window before the join says so.
+
+If the server does not let you in, or a scene is playing, your story goes on and the game says why.
+
 ## Leaving
 
-Quit the game. You can join another server from the list.
+Open ROME VI over the game and press **Leave the server**, or quit the game. A game you started from
+ROME VI's launcher closes, and the launcher with its server list is in front of you again. A game you
+start with another launcher goes [back to your story](other-launchers.md#joining-a-server-and-coming-back).
 
 ## When joining fails
 
 The game closes and the launcher says why: you never end up playing alone in a game that is
-not on the server. Some reasons are known before the game starts (a server on another version
+not on the server. A game started by another launcher, with ROME VI in it as a mod, shows the
+reason and starts again in single player instead. Some reasons are known before the game starts (a server on another version
 of ROME VI, the portal out of reach): the launcher says so at once, and the game is not started.
 
 | Message | What to do |
@@ -125,10 +255,12 @@ of ROME VI, the portal out of reach): the launcher says so at once, and the game
 | This server's identity does not match what the ROME VI portal lists. You were not connected. Try again in a minute; if it stays, tell the server's owner. | The game checks every server it joins against the ROME VI portal, and this one did not match, so nothing was sent to it. If the server just moved, it matches again within a minute |
 | Update the ROME VI launcher to join this server. | Your launcher is too old to join this server. Update it (**Settings › General › Updates**, **Update and restart**), then join again |
 | the server is full | Try again later, or another server |
-| This server runs a newer version of ROME VI than your game client (…). Update the game client on the Builds page, then join again. | Your game client is older than the server. Update it on the **Builds** page, then join again |
-| This server runs an older version of ROME VI than your game client (…). It can be joined once its owner updates it; a client on another channel may match it. | The server has not been updated yet. Wait for its owner, or join it with a game client of another channel (such as Release) that matches it |
-| Your game client and this server run different versions of ROME VI. Update the game client on the Builds page; if it is already the newest, the server's owner has to update the server. | The game was started and the server refused its version. Update the game client; if it is already the newest, the server is behind and only its owner can update it. Servers only take a game client of the same version: there is no way around it |
+| This server runs a newer version of ROME VI than your game (…). Update your build on the Builds page, then join again. In a game you start with another launcher ROME VI updates itself: close that game and start it again. | Your game is older than the server. Update your build on the **Builds** page. If you play with [ROME VI in your game runtime](other-launchers.md), close the game and start it again: it takes the new version then |
+| This server runs an older version of ROME VI than your game (…). It can be joined once its owner updates it. | The server has not been updated yet. Only its owner can do that: wait, or pick another server |
+| Your game and this server run different versions of ROME VI. Update your build on the Builds page, or, when you start the game with another launcher, close it and start it again. If ROME VI is already the newest, the server's owner has to update the server. | The game was started and the server refused its version. Servers only take a game of the same version. Do what the message says; if yours is the newest, the server is behind |
 | The ROME VI portal cannot be reached, so no server can be joined right now. Check your connection and try again in a few minutes. | Every join goes through the ROME VI portal. Check your internet connection; if it works, the portal is down for a while: try again later |
+| The connection to the server was lost. | The server closed or restarted, or your connection dropped, and it did not come back within 60 seconds. Check your internet connection, then join again |
+| ROME VI's connection to the server failed. | A fault in ROME VI ended the connection. Join again, and send a problem report |
 | The ROME VI portal cannot be reached, so the game could not join again. | Your connection to the server was lost, and the portal could not be reached for the 60 seconds the game had to get back on. Join again once the portal is back |
 | Your internet connection is down, so the game could not get back on the server. | Your connection to the server was lost, and your internet did not come back within 60 seconds. Check it, then join again |
 | Keep launcher open to play online. | Open the launcher again and join from it |

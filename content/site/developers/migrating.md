@@ -1,19 +1,322 @@
 ---
-title: Moving to protocol 37
-description: What changed for resource authors and for tools that read the reference when ROME VI moved to protocols 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 and 37, and what stays the same.
+title: Moving to protocol 42
+description: What changed for resource authors in protocols 39 and 40 and when scripts became Pluto (protocol 38), and what changed in protocols 19 to 37 for authors and for tools that read the reference.
 audience: developers
 order: 26
 section: Moving over
 ---
 
-# Moving to protocol 37
+# Moving to protocol 42
 
-This build of ROME VI speaks protocol 37. **Your manifests do not change, and your Lua changes
-only if it uses safe zones, a player's look, a vehicle's look or the `name_plates` or
+This build of ROME VI speaks protocol 42. Since protocol 38, scripts and in-game functions run on **Pluto 0.14**, a
+superset of Lua 5.5; before, they ran on Lua 5.4.
+
+## Since protocol 40: what natives take
+
+A call that worked goes on working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| Text for an `Any` | Refused, on the server at once: no native reads text there | Give the number the native takes; for a name, `Hash.Of('name')` |
+| 64-bit keys and handles | One the game cannot have given is refused before the call | Give what a native returned or the reference lists ([Arguments and results](natives.md#arguments-and-results)) |
+
+## The configuration is TOML
+
+The server reads `server.toml` ([table by table](../owners/server-toml.md)). A resource sees little
+of it: [`Server.GetSetting`](ref:function/Server.GetSetting) and the console's names are the same.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| Your read-me | An owner writes your settings under `[variables]`, or `[variables.<resource>]` for names like `garage.price`, passwords in `secrets.toml`, permissions under `[permissions.resource.<name>]`, and your resource's name in `start` under `[resources]` | Show the TOML to paste |
+| [`Command.Run('exec ...')`](ref:command/exec) | Applies a `.toml` file; it no longer runs a file of console lines | Run the commands one by one |
+| [`Server.GetSetting`](ref:function/Server.GetSetting) of `hit_cover` | Gives `log` when nothing sets it (before: your default) | Nothing |
+| The reference | Schema 4: a setting has `table`, `key`, `file_type`, `secret` and `console_example`; its `example` and `default` are TOML; `status` and `console` are gone from settings and commands. The file's other keys are settings too, such as [`ref:setting/network.listen`](ref:setting/network.listen). `ref:command/endpoint_add_udp`, `endpoint_add_tcp`, `add_blocked_name` and `sets` are gone | A tool that checks the schema accepts 4 |
+
+## What protocol 42 adds
+
+**Angles are degrees** in every function of ROME VI, given and taken. Only the game's own natives count
+radians ([Natives](natives.md)). A plain `player:Notify` shows the game's help box: see
+[Notices are always whole](#notices-are-always-whole).
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| The manifest key [`permissions`](ref:manifest/permissions) | New: a resource names what it wants of players, with a reason. Players are asked once, in their launcher, before they join; nothing is asked while they play | Name `email` and `about` there if your scripts ask for them ([Permissions](manifest.md#permissions)) |
+| [`player:TakePhoto`](ref:method/Player:TakePhoto) | Needs `permissions { screenshots = '...' }`; the player allows it in their launcher before they join. A refusal reads `the player did not allow screenshots` | Name it, with the reason ([Screenshots of players](captures.md)) |
+| [`player:RecordVoice`](ref:method/Player:RecordVoice), [`Recording`](ref:class/Recording) | New: a recording of a player's microphone into a file of your resource's, if the player allowed it before they joined | Use it for voicemails and reports ([Recordings of players](recordings.md)) |
+| [`player:RecordScreen`](ref:method/Player:RecordScreen) | New: a recording of a player's game into an MP4 file of your resource's, if the player allowed it before they joined | Use it for replays and reports ([Recordings of players](recordings.md#recording-the-game)) |
+| [`VoicePlayback`](ref:class/VoicePlayback) | New: a voice recording played to players through voice, placed or to chosen players | Use it to play a voicemail or a radio message ([Playing a recording](voice.md#playing-a-recording)) |
+| [`player:GetProfile`](ref:method/Player:GetProfile) | `screenshots` is no field any more: naming it is an error | Take it out |
+| [`player:GetProfile`](ref:method/Player:GetProfile) of `email` or `about` | An error in the script when the manifest does not name the field; a player who was not asked is answered at once, as refused | The same |
+| [`ui_sites`](ref:manifest/ui_sites) | Counts without a page too; each site is asked about before the join | Give the reason with `permissions { sites = '...' }` |
+| [`Blip.Create`](ref:function/Blip.Create), [`blip:SetSeenAtEveryZoom`](ref:method/Blip:SetSeenAtEveryZoom) | New: the option `everyZoom` keeps a blip's icon on the big map however far out the player zooms | Use it for the few places players must always find ([Blips and markers](blips-and-markers.md)) |
+| [`Fight.SetFriendlyFire`](ref:function/Fight.SetFriendlyFire), [`player:SetInvincible`](ref:method/Player:SetInvincible) | The shooter's game shows no hit marker on whoever they cannot hurt | Nothing ([Hit markers](fights.md#hit-markers)) |
+| [`vehicle:IsDoorOpen`](ref:method/Vehicle:IsDoorOpen), [`vehicle:SetDoorOpen`](ref:method/Vehicle:SetDoorOpen), [`vehicle:GetOpenDoors`](ref:method/Vehicle:GetOpenDoors), `doorsOff` of [`VehicleCondition`](ref:shape/VehicleCondition) | Door numbers go to 31, not 5: every door of a vehicle is the same for everyone. 6 and up no longer raise, and both lists can name them | Nothing, unless you count on the six doors ([Doors](vehicles.md#doors)) |
+| [`ParticleEffect`](ref:class/ParticleEffect) | New: the game's particle effects, once or looped, for every player near them | Use it instead of starting effects in each player's game ([Particle effects](particle-effects.md)) |
+| [`player:GetHeading`](ref:method/Player:GetHeading), [`entity:GetHeading`](ref:method/Entity:GetHeading), [`entity:GetRotation`](ref:method/Entity:GetRotation), [`entity:AskBone`](ref:method/Entity:AskBone) | Give degrees | Nothing |
+| [`player:Spawn`](ref:method/Player:Spawn), [`entity:SetHeading`](ref:method/Entity:SetHeading), [`entity:SetRotation`](ref:method/Entity:SetRotation), [`ped:TurnTo`](ref:method/Ped:TurnTo), the rotation in `AttachTo` and of a [`Marker`](ref:class/Marker) | Take degrees, and every game shows them so | Nothing |
+| `player.Native` and `Native` | The game's own natives count radians | `math.rad` for what you give, `math.deg` for what you get ([Natives](natives.md)) |
+| [`entity:GetSimulator`](ref:method/Entity:GetSimulator), [`Entity.OnSimulatorChanged`](ref:hook/Entity.OnSimulatorChanged) | What a game goes silent about goes to another game after 3 seconds, or waits with no simulator | Nothing ([Who simulates it](vehicles.md#who-made-it-and-who-simulates-it)) |
+| [`Map.SetBounds`](ref:function/Map.SetBounds), [`Map.ClearBounds`](ref:function/Map.ClearBounds), [`Map.GetBounds`](ref:function/Map.GetBounds), [`Map.GetAllBounds`](ref:function/Map.GetAllBounds) | New: a resource says which box its map fills. On a map outside the game's own world, thrown and fired things then live, and nobody dies for being out of bounds | Call it when a resource with such a map starts ([Maps far from the game's own world](custom-assets.md#maps-far-from-the-games-own-world)) |
+| [`vehicle:SetAlarm`](ref:method/Vehicle:SetAlarm), [`vehicle:IsAlarmOn`](ref:method/Vehicle:IsAlarmOn), [`Vehicle.OnAlarmChanged`](ref:hook/Vehicle.OnAlarmChanged) | New: a car's alarm sounds for every player near it, also when the game itself sets one off; the server starts and ends it and tells you | Use them instead of starting an alarm in each player's game ([Alarm](vehicles.md#alarm)) |
+| [`vehicle:GetFuel`](ref:method/Vehicle:GetFuel), [`vehicle:SetFuel`](ref:method/Vehicle:SetFuel), [`Vehicle.OnFilledUp`](ref:hook/Vehicle.OnFilledUp) | New: the server holds what is in every vehicle's tank, the same for whoever drives it next. A level that rises in one player's game without the server's word is put back | Fill a tank with `SetFuel`, not with a native in one player's game ([Fuel](vehicles.md#fuel)) |
+
+### Notices are always whole
+
+[`player:Notify(text)`](ref:method/Player:Notify) without a `kind` is the game's help box
+(`'tip'`), which shows the whole text; `kind = 'toast'` is a line of the feed. A text that a card, a headline or a banner has no room for is shown in the help box
+instead of being cut, and a text may have 200 letters, with line breaks. `<`, `>` and `&` are shown as
+they are, not taken as markup.
+
+## What protocol 41 adds
+
+Nothing for your scripts. ROME VI also runs [as a mod in other game runtimes](../players/other-launchers.md), and such a
+game names its runtime to the server, which writes it in its log. Everything below holds there as well.
+
+## What protocol 40 adds
+
+### Bones and sizes
+
+Nothing you have stops working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`Model`](ref:class/Model), [`entity:GetBonePosition`](ref:method/Entity:GetBonePosition), [`entity:GetBones`](ref:method/Entity:GetBones), [`entity:GetSize`](ref:method/Entity:GetSize) | New: a model's size and bones, on the server | Use them for trunks, doors and handles instead of offsets of your own ([Bones and sizes](peds-and-objects.md#bones-and-sizes)) |
+| [`entity:AskBone`](ref:method/Entity:AskBone), [`player:AskBone`](ref:method/Player:AskBone) | New: where a bone is now, from the simulating game | Use them where you ran `GET_WORLD_POSITION_OF_ENTITY_BONE` in a game |
+
+### How one vehicle drives
+
+Nothing you have stops working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`vehicle:SetHandling`](ref:method/Vehicle:SetHandling), [`vehicle:GetHandling`](ref:method/Vehicle:GetHandling) | New: power, top speed and grip of one vehicle, in percent, for every driver | Use it instead of running handling natives in the driver's game and again at each `Entity.OnSimulatorChanged` ([Handling](vehicles.md#handling)) |
+
+### Doors the server holds open
+
+Nothing you have stops working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`door:SetOpen`](ref:method/Door:SetOpen), [`door:GetOpen`](ref:method/Door:GetOpen) | New: a door, gate or garage door opened, shut and held there for everyone, over a time you choose | Use it instead of moving a door in each player's game ([Garage doors, gates and vaults](peds-and-objects.md#garage-doors-gates-and-vaults)) |
+| [`door:Remove`](ref:method/Door:Remove) | A door that was locked is unlocked again when it goes back to the game | Nothing |
+
+### The items the game lays out
+
+A game system an owner can turn off, and a resource for one player or one bucket
+([`player:SetGameSystem`](ref:method/Player:SetGameSystem),
+[`bucket:SetGameSystem`](ref:method/Bucket:SetGameSystem)): [`world_loot`](ref:setting/world_loot),
+whether the guns, drugs, jewellery, cash and other items the game itself lays out are there to take,
+and whether its safes and cash registers hold anything. On unless set, as before. Five more decide for
+one kind of place each and follow it until somebody sets them:
+[`gun_shop_loot`](ref:setting/gun_shop_loot), [`jewelry_store_loot`](ref:setting/jewelry_store_loot),
+[`shop_loot`](ref:setting/shop_loot), [`register_loot`](ref:setting/register_loot) and
+[`safe_loot`](ref:setting/safe_loot).
+
+## What protocol 39 changes
+
+### How tall a person stands
+
+A skin may say how tall the person stands (see [Height and
+build](characters.md#height-and-build)). Skins without a height are as before.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| The shape [`Skin`](ref:shape/Skin) | New field `height`: 162 to 192 centimetres in steps of 5 | A clothing menu that builds a new skin from the player's copies `height` too, or they go back to the model's own |
+| The shape [`SkinResult`](ref:shape/SkinResult) | New field `reason`: `'unsupported'` when their game could not give the height | Nothing, unless you want to tell them |
+| Three natives | They set a height, not dirt: `_SET_MISSION_ENTITY_DIRT_PRESET` is now [`_SET_PED_HEIGHT_IN_CENTIMETRES`](ref:native/_SET_PED_HEIGHT_IN_CENTIMETRES), `_SET_MISSION_ENTITY_DIRT_LEVEL` is [`_SET_PED_HEIGHT_IN_FEET_AND_INCHES`](ref:native/_SET_PED_HEIGHT_IN_FEET_AND_INCHES), `_SET_DIRT_PRESET_ON_OUTFIT_COLLECTION` is [`_SET_HEIGHT_OF_OUTFIT_COLLECTION`](ref:native/_SET_HEIGHT_OF_OUTFIT_COLLECTION) | Use the new names; for a height everyone sees, use the skin |
+
+### Vehicles held in place and invincible
+
+Vehicles held in place and invincible vehicles. Nothing you have stops working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`vehicle:SetFrozen`](ref:method/Vehicle:SetFrozen), [`vehicle:IsFrozen`](ref:method/Vehicle:IsFrozen) | New: a vehicle no game moves | Use it where you ran `FREEZE_ENTITY_POSITION` in every game |
+| [`vehicle:SetInvincible`](ref:method/Vehicle:SetInvincible), [`vehicle:IsInvincible`](ref:method/Vehicle:IsInvincible) | New: a vehicle nothing damages | Use it where you ran `SET_ENTITY_INVINCIBLE` in every game |
+| [`entity:SetShownTo`](ref:method/Entity:SetShownTo), [`entity:GetShownTo`](ref:method/Entity:GetShownTo) | New: a vehicle, ped or object always or never sent to one player | Nothing |
+
+### Prompts on models
+
+Prompts on every object of a model, words for one player, and an offset that turns with what it is on.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| `offset` of [`Interaction.Create`](ref:function/Interaction.Create) | It is in metres to the right, the front and up of the vehicle, ped, object or player, and turns with it. It was along the world's axes, and the game put such a prompt in the wrong place | Check the offsets you set; one that is only up stays as it is |
+| [`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) | New: a prompt on every object of a model ([On every object of a model](interactions-and-menus.md#on-every-object-of-a-model)) | Use it instead of one interaction for each place |
+| [`interaction:SetLabelFor`](ref:method/Interaction:SetLabelFor) | New: other words for one player | Nothing |
+| [`Interaction.OnUsed`](ref:hook/Interaction.OnUsed) | A third argument: where it was used | Nothing |
+
+### Objects and vehicles fastened to something
+
+Objects and vehicles fastened to something, and objects without collision. Nothing you have stops
+working.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`object:AttachTo`](ref:method/Object:AttachTo), [`vehicle:AttachTo`](ref:method/Vehicle:AttachTo), their `Detach` and `GetAttachedTo`, [`Entity.OnDetached`](ref:hook/Entity.OnDetached) | New: a prop in a hand, a car on a truck, the same in every game | Use them where you ran `ATTACH_ENTITY_TO_ENTITY` in every game ([A prop in a hand, a car on a truck](peds-and-objects.md#a-prop-in-a-hand-a-car-on-a-truck)) |
+| [`player:GetAttachedEntities`](ref:method/Player:GetAttachedEntities), [`entity:GetAttachedEntities`](ref:method/Entity:GetAttachedEntities) | New: what is fastened to them. `player:GetAttached` still lists players only | Nothing |
+| [`object:SetCollision`](ref:method/Object:SetCollision), [`object:HasCollision`](ref:method/Object:HasCollision) | New | Use it for previews |
+
+### Weapons taken
+
+`RemoveWeapon` takes the weapon out of the player's game.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`player:RemoveWeapon`](ref:method/Player:RemoveWeapon) | The weapon leaves the player's hands and their weapon wheel (before, the server only forgot it) | Nothing; drop a workaround that disabled or replaced the weapon |
+| [`player:RemoveWeapon(weapon)`](ref:method/Player:RemoveWeapon) | New: name a weapon to take that one, whoever gave it | Use it for a weapon a player picked up, or the old one after a second `GiveWeapon` |
+| [`ped:RemoveWeapon`](ref:method/Ped:RemoveWeapon) | The same for a shared person | Nothing |
+
+### Ammunition is the server's
+
+The server holds every player's rounds ([Weapons and ammunition](weapons-and-ammunition.md)). A shot
+without a round hurts nobody, a session starts with what the server holds, and rounds the game's
+own world hands out are taken back unless a resource agrees.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| Ammunition set with natives (`SET_PED_AMMO_BY_TYPE`, `SET_AMMO_IN_CLIP`...) | It does not last: the player's game goes back to what the server holds | Use [`player:GiveAmmo`](ref:method/Player:GiveAmmo), [`SetAmmo`](ref:method/Player:SetAmmo) and [`RemoveAmmo`](ref:method/Player:RemoveAmmo) |
+| [`player:GiveWeapon`](ref:method/Player:GiveWeapon) | New option `ammo`; without it the player keeps what the game gives the weapon with, as before | Nothing, or say how many rounds |
+| The game's own shops and crates | Their rounds need a yes | Return `true` in [`Player.OnAmmoChanging`](ref:hook/Player.OnAmmoChanging) for what players may keep |
+
+### Deaths: the server brings players back
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| A player's death | The server spawns a dead player by itself after 8 seconds ([`death_system`](ref:setting/death_system), on by default). Before, a dead player stayed dead until a resource spawned them | **A game mode with a downed state, or a wait longer than 8 seconds, calls `Bucket.Get(0):SetGameSystem('death_system', false)`** ([Respawning after a death](fights.md#respawning-after-a-death)). One that spawns its dead sooner changes nothing: its spawn comes first |
+| [`death_filter`](ref:setting/death_filter) | On by default: the game's own death look shows. It and `wasted_screen` count only with `death_system` on | Set it off to keep the look away |
+| [`minimap_auto_hide`](ref:setting/minimap_auto_hide) | On by default: hiding the minimap is the player's own choice again | Set it off to keep the minimap on for everyone |
+
+## Moving to protocol 38: Pluto
+
+**Most resources need no change.** Start yours and read the console: a line that starts with
+`warning:` names the script, the line and what to look at. No class, method, hook or setting of the
+API is renamed by this move. Players need a game build of protocol 38.
+
+What you may use now is in [The language: Pluto](pluto.md).
+
+### File names
+
+New resources use `manifest.pluto` and scripts that end in `.pluto`. **Renaming a resource you have is
+optional:** `manifest.lua` and `.lua` scripts are read exactly the same and stay supported, and one
+resource may have both kinds of script. If you do rename:
+
+1. Rename the manifest and the scripts, and change the names in `scripts` and `maps`.
+2. Do not leave the old file beside the new one. A folder with both manifests does not start, nor
+   does a resource that lists `lib/util.pluto` and `lib/util.lua`; the console says which.
+3. `require('lib.util')` needs no change: it finds `lib/util.pluto`, then `lib/util.lua`. A
+   `require` that names the extension does.
+
+The in-game functions of a renamed script are sent to players once more. On GitHub, add
+`*.pluto linguist-language=Lua` to the repository's `.gitattributes` to keep the colours.
+
+### What changed from Lua 5.4 to 5.5
+
+| What | Before | Now |
+| --- | --- | --- |
+| A number with a fraction, as text | `tostring(0.1 + 0.2)` is `0.3` | `0.30000000000000004`: every digit needed to read it back. The same for `print`, `..` and keys made from numbers. `0.1` and `3.0` print as before. Write `string.format('%.2f', x)` |
+| The length of a list with a nil inside | `#{ 1, nil, 3 }` is 3 | 1: it stops at the first gap, and so does `table.unpack(t)`. Use `table.pack(...)` and its `n`, `select('#', ...)` and `table.unpack(t, 1, n)` |
+| A list with a gap given to the API | What followed the gap could be lost | An error: `a list has no gaps` |
+| A `for` loop's own variable | `for i = 1, 3 do i = i + 1 end` ran | Does not compile. Use a second variable: `local following = i + 1` |
+| `error(nil)` under `pcall` | Gives nil | Gives the text `<no error object>` |
+| Chains of `__call` metamethods | No such limit | At most 15 deep |
+| `utf8.offset` | One value | Two: where the character starts and ends |
+| `_VERSION` | `Lua 5.4` | `Lua 5.5`; `_PVERSION` is `Pluto 0.14.0` |
+| `global x` | A mistake | Declares a global. `global` as a name still works |
+
+A list that may have gaps, before and after:
+
+```lua before
+local function report(...)
+    local values = { ... }
+    for i = 1, #values do print(values[i]) end
+end
+```
+
+```lua
+local function report(...)
+    local values = table.pack(...)
+    for i = 1, values.n do print(values[i]) end
+end
+
+report('red', nil, 'blue')
+```
+
+A number in a text, before and after:
+
+```lua before
+print('Distance: ' .. distance)
+```
+
+```lua
+local distance = Vector3(0.0, 0.0, 0.0):Distance(Vector3(1.0, 2.0, 3.0))
+print(string.format('Distance: %.1f', distance))
+```
+
+### What Pluto changes
+
+| What | Before | Now |
+| --- | --- | --- |
+| `switch`, `continue`, `enum`, `new`, `class`, `parent`, `export` as names | Plain names | Keywords. See [below](#my-resource-uses-one-of-the-seven-words-as-a-name) |
+| `case`, `default`, `as`, `begin`, `extends`, `instanceof` as names | Plain names | Still plain names; they mean something only inside the syntax they belong to |
+| `!=`, `a += 1`, `a ?? b`, `a?.b`, `c ? a : b`, `$"..."`, short functions with `->` | Mistakes | Pluto's syntax. Nothing that was valid changes its meaning |
+| `'a' .. true` | An error | `atrue` |
+| `text[1]`, `text[-1]` on a string | nil | A character |
+| `string.split`, `table.contains`, `math.round` and others | Not there | There ([Library additions](pluto.md#library-additions)). If your resource puts its own function under such a name, yours is used |
+| `os` | `time`, `clock`, `date`, `difftime` | Also `seconds`, `millis`, `micros`, `nanos` and `unixseconds` |
+| `warn('...')` | Did nothing you could see | Prints a `warning:` line on the console |
+
+### My resource uses one of the seven words as a name
+
+A script that declares the name itself runs, with a warning. One that reads such a global from
+another file does not compile:
+
+```text
+server.lua line 2: this is not valid Pluto: function arguments expected near '<eof>'. 'new' is a keyword of Pluto: rename it, or put compatible_mode 'on' in the manifest to write this resource as plain Lua
+```
+
+As a field (`t.new`, `{ class = 1 }`, `shop:new()`) or a `goto` label, a word needs nothing. For the
+rest there are three ways out:
+
+1. **Say so in the manifest.** The seven words are then plain names in every script and in-game
+   function of the resource:
+
+   ```lua
+   compatible_mode 'on'
+   script 'server.lua'
+   ```
+
+2. **Rename the variable.** Best for a resource you go on working on.
+3. **Turn them off in one file**, with `pluto_use * = false` as its first statement. In-game functions
+   do not follow it: they follow the manifest only.
+
+### I matched on error text
+
+Most messages are as they were. These differ:
+
+| When | Before | Now |
+| --- | --- | --- |
+| A script does not compile | `this is not valid Lua: ...` | `this is not valid Pluto: ...` |
+| `'x' + 1` | Lua 5.4's text | `attempt to add a 'string' with a 'number'` |
+| Assigning to a loop's variable | Ran | `attempt to assign to const variable 'i'` |
+| Out of instructions | `(100,000 Lua instructions)` | `(100,000 instructions)` |
+| Out of memory | `keep less in Lua tables` | `keep less in tables` |
+| A missing manifest | `has no manifest.lua` | `has no manifest.pluto (or manifest.lua)` |
+
+## Moving from protocol 18 to 37
+
+The rest of this page is for resources written before protocol 37. **Manifests do not change, and
+scripts change only if they use safe zones, a player's look, a vehicle's look or the `name_plates` or
 `character_wheel` game systems** (see [Safe zones are gone](#safe-zones-are-gone),
 [Looks are now skins](#looks-are-now-skins),
 [A vehicle's look is now its parts](#a-vehicles-look-is-now-its-parts) and
 [Names over heads are gone](#names-over-heads-are-gone)).
+
+### Telemetry has no setting
+
+| Where | What is new | What you do |
+| --- | --- | --- |
+| `telemetry` | Gone: a server can no longer turn telemetry off ([Telemetry](../owners/server-toml.md#telemetry)) | Nothing |
 
 ## What protocol 37 adds
 
@@ -110,7 +413,7 @@ set and put back those objects, and hear each change. Nothing you have stops wor
 | --- | --- | --- |
 | [`World.GetMapObjects`](ref:function/World.GetMapObjects), [`World.SetMapObject`](ref:function/World.SetMapObject), [`World.ResetMapObjects`](ref:function/World.ResetMapObjects) | New: the objects of the map the server holds as broken or looted, by bucket | Use them for robberies and the like ([Broken and looted map objects](map-objects.md)) |
 | [`World.OnMapObjectChanged`](ref:hook/World.OnMapObjectChanged) | New: heard for each change, with the player who made it | Pay or punish there |
-| `server.cfg` | [`map_object_reset_seconds`](ref:setting/map_object_reset_seconds): how long an object stays broken or looted | Nothing, unless 30 minutes does not suit you |
+| `server.toml` | [`map_object_reset_seconds`](ref:setting/map_object_reset_seconds): how long an object stays broken or looted | Nothing, unless 30 minutes does not suit you |
 
 ### Bodies and weapons left behind
 
@@ -169,7 +472,7 @@ was added, and nothing else renamed.
 
 | Where | What changed | What you do |
 | --- | --- | --- |
-| `set name_plates`, `set map_idle_entry`, `set body_poses`, `set body_pose_clips`, `set character_wheel` | Removed: a line that still sets one is skipped with a one-line note in the log, and the server starts as before | Remove the lines |
+| `name_plates`, `map_idle_entry`, `body_poses`, `body_pose_clips`, `character_wheel` | Removed: they are no settings any more | Nothing |
 | [`player:SetGameSystem`](ref:method/Player:SetGameSystem), [`player:IsGameSystemEnabled`](ref:method/Player:IsGameSystemEnabled) | `'name_plates'` and `'character_wheel'` are no game systems any more: the call raises an error that names the closest one | Take the call out; draw names yourself ([below](#names-over-heads-are-gone)) |
 | [`player:GetGameSystems`](ref:method/Player:GetGameSystems) | The table has no `name_plates` and no `character_wheel` | Nothing, unless you read them: names over heads are never drawn and the character wheel is always disabled |
 | [`Server.GetSetting`](ref:function/Server.GetSetting) | The five names are no settings any more: it gives the default you pass | Don't ask for them |
@@ -291,6 +594,18 @@ you have stops working, but an armoured player or ped now loses less health to t
 | [`ped:GetArmour`](ref:method/Ped:GetArmour) | Hits lower it, and a death takes it (before, hits left it alone) | Nothing |
 | [`Ped.OnDamaged`](ref:hook/Ped.OnDamaged) | [`PedHit`](ref:shape/PedHit) has `armourDamage` and `armour`; `damage` is the health taken | Read them where you show or log a ped's damage |
 
+### Money the game hands out
+
+[`money_from_game`](ref:setting/money_from_game) takes `log` and `spend` besides `on` and `off`, and
+is `log` when `server.toml` does not set it. `log` changes no balance: money the game hands out
+counts as before, and the server's log says when no resource agreed to it. With `spend` such money
+counts only when a handler of [`Player.OnMoneyChanging`](ref:hook/Player.OnMoneyChanging) returns
+`true`.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`Player.OnMoneyChanging`](ref:hook/Player.OnMoneyChanging) | Returning `true` now means your resource agrees; before, it meant nothing | Return `true` for the game's own money your resource wants to count ([Money](money.md)) |
+
 ### Emergency vehicles
 
 Emergency vehicles. A resource can mark a shared vehicle as one the game's traffic gives way to,
@@ -347,8 +662,7 @@ stops working.
 
 | Where | What changed | What you do |
 | --- | --- | --- |
-| [`player:TakePhoto`](ref:method/Player:TakePhoto) | New: a photo of the player's game as a PNG, only while they share `screenshots` with your server | Use it where your server needs to see a player's screen ([Photos of the player's game](player-profiles.md#photos-of-the-players-game)) |
-| [`player:GetProfile`](ref:method/Player:GetProfile) | The field `screenshots`: the permission `player:TakePhoto` needs | Ask it when you want to know the player's decision without taking a photo |
+| [`player:TakePhoto`](ref:method/Player:TakePhoto) | New: a photo of the player's game as a PNG, if the player allows it | Use it where your server needs to see a player's screen ([Screenshots of players](captures.md)) |
 | [`player:GetProfile`](ref:method/Player:GetProfile) | `avatar`, `username` and `nickname` are always shared: a player can no longer refuse them | Nothing; code that handled their refusal still works, it is no longer needed |
 
 ### Letting players in
@@ -394,7 +708,7 @@ balance back. Nothing renamed; nothing you have stops working.
 ## What protocol 26 adds
 
 The main world's weather and time, when the server's owner allows it. With
-[`set resources_set_weather_time on`](ref:setting/resources_set_weather_time) in `server.cfg`,
+[`resources_set_weather_time = true`](ref:setting/resources_set_weather_time) in `server.toml`,
 `Bucket.Get(0)` takes [`SetWeather`](ref:method/Bucket:SetWeather),
 [`SetTime`](ref:method/Bucket:SetTime), [`SetTimeFrozen`](ref:method/Bucket:SetTimeFrozen) and
 the new [`SetTimeSpeed`](ref:method/Bucket:SetTimeSpeed) as every other bucket does. Every bucket
@@ -411,7 +725,7 @@ also tells how fast its clock runs and whether it stands still. Nothing renamed.
 ## Explosions respect walls
 
 Not a protocol change, but one your game modes may notice. An explosion no longer hurts a player
-an occluder box shields from its centre: a box of the owner's (`occluder` in server.cfg) or of a
+an occluder box shields from its centre: a box of the owner's (`[visibility.occluders.<name>]` in `server.toml`) or of a
 resource ([`Occluder`](ref:class/Occluder)). Before, every player within the blast's radius was
 hurt, whatever stood between. Without boxes nothing changes, and the owner's
 [`hit_cover off`](ref:setting/hit_cover) brings back the old behaviour. On doubt the explosion
@@ -422,8 +736,8 @@ hits. See [Visibility](visibility.md).
 Structs and GUIDs for natives. A native that takes a struct gets a
 [`Native.Struct`](ref:function/Native.Struct), placed where the game places its own; a native
 that takes a weapon's GUID gets the handle [`Native.Out('guid')`](ref:function/Native.Out) gave.
-Natives that were refused only because a script could not give them that now run, and natives
-that end the game when handed an empty buffer are now refused. Nothing renamed; nothing you
+Natives that were refused only because a script could not give them that now run, and some
+others are now refused. Nothing renamed; nothing you
 have stops working unless it called one of the natives now refused.
 
 | Where | What changed | What you do |
@@ -431,17 +745,17 @@ have stops working unless it called one of the natives now refused.
 | [`Native.Struct`](ref:function/Native.Struct) | New: a struct to fill with `Set` and read with `Get`; an awaited call updates it | Use it where a native's reference says a parameter takes a struct ([Structs](natives.md#structs)) |
 | [`Native.Out`](ref:function/Native.Out) | The kind `'guid'`: a handle for a weapon's GUID | Give the handle to a native whose parameter is `InventoryGuid*` |
 | Now callable | `TASK_FOLLOW_NAV_MESH_TO_COORD`, `ATTACH_ENTITY_TO_ENTITY_PHYSICALLY`, `_CONSTRAIN_ENTITY_TO_ENTITY`, `_REPORT_PED_CRIME_WITH_ID`, `REPORT_CRIME`, `_MAKE_PED_REPORT_CRIME`, `_CREATE_SCRIPT_AREA`, `_SET_SCRIPT_AREA_SHAPE`, `GIVE_PLAYER_RAGDOLL_CONTROL`, `_GET_RANDOM_POINT_NEAR_COORDS`, `_STRING_TO_TEXT_LABEL` | Give them a `Native.Struct` as their reference says |
-| Retyped parameters | `_GET_WANTED_INCIDENT_INFO`'s `outInfo` (was `Any`, now a struct); `_CAN_PED_EQUIP_WEAPON_GUID`'s and `_RELOAD_PED_WEAPON_BY_GUID`'s `guid` and `_GET_PED_EQUIPPED_WEAPON_GUID`'s `outGuid` (were `Any`, now `InventoryGuid*`); `_STRING_TO_TEXT_LABEL`'s `text` (now a string) | A number there was never valid (it ended the game); give a struct or a GUID's handle |
+| Retyped parameters | `_GET_WANTED_INCIDENT_INFO`'s `outInfo` (was `Any`, now a struct); `_CAN_PED_EQUIP_WEAPON_GUID`'s and `_RELOAD_PED_WEAPON_BY_GUID`'s `guid` and `_GET_PED_EQUIPPED_WEAPON_GUID`'s `outGuid` (were `Any`, now `InventoryGuid*`); `_STRING_TO_TEXT_LABEL`'s `text` (now a string) | A number there was never valid; give a struct or a GUID's handle |
 | Limits | `_STRING_TO_TEXT_LABEL`'s `bufferSize` is 1 to 512 | Nothing, unless you gave more |
-| Now refused | 23 natives that read through an address stored in what they are given: the `_ANIMSCRIPT_` setters and `_ANIMSCRIPT_APPLY_ENTITY_ANIM_PARAM`, ten `_PLAY_HUD_MESSAGE_` natives, `_MODIFY_MARKER`, `_EVALUATE_NODE_TRANSFORMS`, `_PARSEDDATA_GET_SUBNODES`, `_INVENTORY_SET_TRANSACTION_ITEM_COLLECTION_INFO`, `START_NEW_SCRIPT_WITH_NAME_HASH`, `_SET_ENTITY_WEAPON_STORAGE` | They ended the game when called from a resource; remove the calls |
-| Strings for pointers | A string given for a pointer parameter (`Any*`, `int*` and the others) is refused: no native reads its pointer as text, so the game read the letters as a struct's fields | Give a `Native.Struct` or `Native.Out(kind)`; text goes only to `ScriptString` and `const char*` parameters ([Arguments and results](natives.md#arguments-and-results)) |
-| Values the game reads through | 34 parameters of 31 natives that took a number were buffers the game reads or writes: `_CREATE_LOCALIZED_TEXT`'s `args`, the `_CREATE_PED_` creators' `any6`, `_SET_ENTITY_OWNER`'s `owner`, `_TAG_GET_TRANSFORM`'s and `_GET_OBJECT_EFFECT_PARAM_`'s outputs and others (each is `Any*`, `int*` or `float*` in its reference now) | A number there was read as an address (any but 0 ended the game); give `nil`, `Native.Out(kind)` or a `Native.Struct` |
-| Now refused | 6 more: `_EVENTS_UI_NOTIFY_FIELD_CHANGED`, `_EVENTS_UI_NOTIFY_FIELD_CHANGED_BY_HASH`, `_INVOKE_SCRIPT_THREAD_METHOD`, `_SET_ENTITY_RENDER_TARGETS`, `_SUBMIT_SCRIPT_EVENT_TO_THREAD`, `_FIND_SCRIPT_HANDLER_THREADS` | They take a game object's address, run a game script's code with the value, size a stack block by a count or write to an address made of an entity; remove the calls |
-| Now refused | 32 more: 11 natives that keep the buffer they are given as a callback (`_ADD_CONVERSATION_CALLBACK`, the `_ADD_RADIO_` and `_ADD_SCRIPTED_MUSIC_` callback natives, `_REGISTER_ENTITY_EVENT_HANDLER` and its `_DEFERRED` form, `_REGISTER_INTERACTION_CALLBACK`, `_REGISTER_TRACKED_CALLBACK`) and 21 that read a game object out of it (`INVENTORY_COMPARE_GUIDS` and 14 `_INVENTORY_` item requests, `_REGISTER_OBJECT`, `_GET_AREA_DATA_CUSTOM_STRUCT`, `_GET_AREA_DATA_STRUCT_FROM_ARRAY`, `_GET_FIXTURE_ROBBERY_INFO`, `_SET_FIXTURE_ROBBERY_INFO`, `_ADD_PLAYER_INTERACTIVE_FOCUS_AREA_ON_ENTITY`); `_CREATE_MARKER` is the framework's only (use the markers API) | The game kept an address that was gone after the call, or read a type from an empty buffer: each ended the game; remove the calls |
-| Limits | `IS_VEHICLE_TYRE_BURST`, `SET_VEHICLE_TYRE_BURST` and `SET_VEHICLE_TYRE_FIXED` take a wheel from 0 to 7 (`wheelIndex`); `SET_VEHICLE_DIRT_LEVEL` takes a level from 0.0 to 1.0 | A wheel past 7 read another table; a dirt level outside 0.0 to 1.0 did nothing: both are an error now |
+| Now refused | 23 natives: the `_ANIMSCRIPT_` setters and `_ANIMSCRIPT_APPLY_ENTITY_ANIM_PARAM`, ten `_PLAY_HUD_MESSAGE_` natives, `_MODIFY_MARKER`, `_EVALUATE_NODE_TRANSFORMS`, `_PARSEDDATA_GET_SUBNODES`, `_INVENTORY_SET_TRANSACTION_ITEM_COLLECTION_INFO`, `START_NEW_SCRIPT_WITH_NAME_HASH`, `_SET_ENTITY_WEAPON_STORAGE` | They are not available to resources; remove the calls |
+| Strings for pointers | A string given for a pointer parameter (`Any*`, `int*` and the others) is refused: no native reads its pointer as text | Give a `Native.Struct` or `Native.Out(kind)`; text goes only to `ScriptString` and `const char*` parameters ([Arguments and results](natives.md#arguments-and-results)) |
+| Values the game reads through | 34 parameters of 31 natives that took a number were buffers the game reads or writes: `_CREATE_LOCALIZED_TEXT`'s `args`, the `_CREATE_PED_` creators' `any6`, `_SET_ENTITY_OWNER`'s `owner`, `_TAG_GET_TRANSFORM`'s and `_GET_OBJECT_EFFECT_PARAM_`'s outputs and others (each is `Any*`, `int*` or `float*` in its reference now) | A number there is refused; give `nil`, `Native.Out(kind)` or a `Native.Struct` |
+| Now refused | 6 more: `_EVENTS_UI_NOTIFY_FIELD_CHANGED`, `_EVENTS_UI_NOTIFY_FIELD_CHANGED_BY_HASH`, `_INVOKE_SCRIPT_THREAD_METHOD`, `_SET_ENTITY_RENDER_TARGETS`, `_SUBMIT_SCRIPT_EVENT_TO_THREAD`, `_FIND_SCRIPT_HANDLER_THREADS` | They are not available to resources; remove the calls |
+| Now refused | 32 more: 11 natives that take a callback (`_ADD_CONVERSATION_CALLBACK`, the `_ADD_RADIO_` and `_ADD_SCRIPTED_MUSIC_` callback natives, `_REGISTER_ENTITY_EVENT_HANDLER` and its `_DEFERRED` form, `_REGISTER_INTERACTION_CALLBACK`, `_REGISTER_TRACKED_CALLBACK`) and 21 that take a game object (`INVENTORY_COMPARE_GUIDS` and 14 `_INVENTORY_` item requests, `_REGISTER_OBJECT`, `_GET_AREA_DATA_CUSTOM_STRUCT`, `_GET_AREA_DATA_STRUCT_FROM_ARRAY`, `_GET_FIXTURE_ROBBERY_INFO`, `_SET_FIXTURE_ROBBERY_INFO`, `_ADD_PLAYER_INTERACTIVE_FOCUS_AREA_ON_ENTITY`); `_CREATE_MARKER` is the framework's only (use the markers API) | They are not available to resources; remove the calls |
+| Limits | `IS_VEHICLE_TYRE_BURST`, `SET_VEHICLE_TYRE_BURST` and `SET_VEHICLE_TYRE_FIXED` take a wheel from 0 to 7 (`wheelIndex`); `SET_VEHICLE_DIRT_LEVEL` takes a level from 0.0 to 1.0 | Any other value is an error now |
 | Renamed parameters | `WASH_DECALS_FROM_VEHICLE` `washAmount`, `_SET_VEHICLE_CAN_START_ENGINE` `canStart`, `HAS_OBJECT_BEEN_BROKEN` `includeNotSetUp` | Names only; the values are as before |
-| Now refused | 37 more that keep the address of the buffer they are given after the call: the `_REGISTER_ON_DOOR_` and `_REGISTER_ON_ANY_DOOR_EVENT` callbacks, seven `_REGISTER_INTERACTION_` callbacks, the two `_REGISTER_PERSCHAR_OUTFIT_` callbacks, the three `_TAG_` scope callbacks, `_SET_ACTIVITY_CALLBACK`, `_SET_INSTANCE_CALLBACK`, `_SET_RUNNING_SCRIPT_CALLBACK`, `_SET_THIS_SCRIPT_STATE_CALLBACK`, `_REGISTER_GAMEMODE_CALLBACK`, the two `_REGISTER_LAW_RECORD_` callbacks, `_REGISTER_GOAL_CONTEXT_CALLBACKS`, `_REGISTER_SCRIPT_EVENT_HANDLER`, `_REGISTER_SCRIPT_TIMER`, `_SYNC_TRY_REGISTER_SCREENSHOT_CALLBACK`, the three save data registrations, `_INVENTORY_LISTENER_CREATE`, `_INVENTORY_SET_ITEM_CHANGED_CALLBACK`, `_INVENTORY_SET_TRANSFER_CALLBACK`, `_ADD_LISTENER_TO_PED_BLACKBOARD_KEY`, `_SERIALIZE_SCRIPT_OBJECT`, `SETTIMERA` | The game later used an address that was gone; remove the calls |
-| Rotation orders | `ATTACH_ENTITY_TO_ENTITY`'s last parameter is `rotationOrder` (was `vertexIndex`), and `_ATTACH_VOLUME_TO_ENTITY`'s `p8` and `CREATE_PICKUP_ROTATE`'s `i5` are `rotationOrder` too; each takes 0 to 5 | The game read the order from a table of six without checking it, so a larger value could end the game; it is an error now. Pass 2, as the game's own scripts do |
+| Now refused | 37 more: the `_REGISTER_ON_DOOR_` and `_REGISTER_ON_ANY_DOOR_EVENT` callbacks, seven `_REGISTER_INTERACTION_` callbacks, the two `_REGISTER_PERSCHAR_OUTFIT_` callbacks, the three `_TAG_` scope callbacks, `_SET_ACTIVITY_CALLBACK`, `_SET_INSTANCE_CALLBACK`, `_SET_RUNNING_SCRIPT_CALLBACK`, `_SET_THIS_SCRIPT_STATE_CALLBACK`, `_REGISTER_GAMEMODE_CALLBACK`, the two `_REGISTER_LAW_RECORD_` callbacks, `_REGISTER_GOAL_CONTEXT_CALLBACKS`, `_REGISTER_SCRIPT_EVENT_HANDLER`, `_REGISTER_SCRIPT_TIMER`, `_SYNC_TRY_REGISTER_SCREENSHOT_CALLBACK`, the three save data registrations, `_INVENTORY_LISTENER_CREATE`, `_INVENTORY_SET_ITEM_CHANGED_CALLBACK`, `_INVENTORY_SET_TRANSFER_CALLBACK`, `_ADD_LISTENER_TO_PED_BLACKBOARD_KEY`, `_SERIALIZE_SCRIPT_OBJECT`, `SETTIMERA` | They are not available to resources; remove the calls |
+| Rotation orders | `ATTACH_ENTITY_TO_ENTITY`'s last parameter is `rotationOrder` (was `vertexIndex`), and `_ATTACH_VOLUME_TO_ENTITY`'s `p8` and `CREATE_PICKUP_ROTATE`'s `i5` are `rotationOrder` too; each takes 0 to 5 | Any other value is an error now. Pass 2, as the game's own scripts do |
 | Protocol | 24 | 25. Players need a game build of protocol 25 |
 
 ## What protocol 24 adds
@@ -478,7 +792,7 @@ working.
 
 | Where | What is new | What you do |
 | --- | --- | --- |
-| `server.cfg` | [`sv_maxclients`](ref:command/sv_maxclients) is 1 to 2048 | Nothing, unless you want more slots or a single one |
+| `server.toml` | [`sv_maxclients`](ref:command/sv_maxclients) is 1 to 2048 | Nothing, unless you want more slots or a single one |
 | Resources | [`Player.All`](ref:function/Player.All) and every loop over the players may see up to 2048 of them | Keep work done for every player each frame small |
 | Protocol | 21 | 22. Players need a game build of protocol 22 |
 
@@ -504,7 +818,7 @@ Players' own characters. Five methods of [`Player`](ref:class/Player) make a pla
 their own and hold their spawn for a screen. See [Characters and clothing](characters.md).
 
 It also adds the game systems: the phone, the wheels, the police and the rest, switches in
-`server.cfg` that a resource may change for one player
+`server.toml` that a resource may change for one player
 ([`player:SetGameSystem`](ref:method/Player:SetGameSystem)).
 
 It also adds what the server and the games say to each other for a few things that need
@@ -541,15 +855,12 @@ that tools read.
 | Console | `voice_radius <m>` | [`set voice_radius <m>`](ref:setting/voice_radius) | Use `set`, in `Command.Run` too |
 | Permissions | `command.hostname`, `command.maxclients`, `command.voice_radius` | `command.sv_hostname`, `command.sv_maxclients`, `command.set` | Tell the server's owner which one your resource needs |
 | Console | `set hostname ...`, `set maxclients ...` | Plain variables that change nothing | Use `sv_hostname` and `sv_maxclients` |
-| Console | `set` of a line read at start only (the license key, the endpoint, the blocked names) | Refused, with a note to change `server.cfg` and restart | Nothing |
+| Console | `set` of a line read at start only (the license key, the endpoint, the blocked names) | Refused, with a note to change `server.toml` and restart | Nothing |
 | Server program | `romevi-server inspect --name <x>` (the option did nothing) | Refused | Leave the option out |
 | Protocol | 18: the server's orders to a game (spawn, teleport, damage, the time and weather...) as named messages | 19: each order in a typed form of its own | Nothing in a resource. Players need a game build of protocol 19 |
 | Protocol | A game tolerated an older server | Only a game and a server of the same protocol talk | Nothing |
 | Reference | Schema 2, with a list of events | Schema 3: no events | Tools: see [below](#for-tools-that-read-the-reference) |
 
-`server.cfg` and the console share one list of commands now, so a command has the same name in
-both. [`server.cfg`](../owners/server-cfg.md) files load as before, and lines that are gone keep
-their notes.
 
 ## Entity data is new
 
@@ -704,7 +1015,7 @@ calls:
 | `vehicle:ClearLook()` | [`vehicle:ClearParts()`](ref:method/Vehicle:ClearParts) |
 | Shape `VehicleLook` | [`VehicleParts`](ref:shape/VehicleParts) |
 
-## Your Lua and manifests do not change otherwise
+## Your scripts and manifests do not change otherwise
 
 Apart from safe zones, [damage asked first](#damage-is-asked-first) and the
 [methods that only ran a native](#methods-that-only-ran-a-native-are-gone), classes, groups,
@@ -728,11 +1039,14 @@ Command.Run('set voice_radius 30')
 
 The same goes for a line a player runs through [`player:RunCommand`](ref:method/Player:RunCommand).
 A resource needs the new command's permission to run it, given by the server's owner in
-`permissions.cfg`:
+`permissions.toml`:
 
-```cfg
-add_ace resource.my-admin command.sv_hostname allow
-add_ace resource.my-admin command.set allow
+```toml
+[permissions.resource.my-admin]
+allow = [
+    "command.sv_hostname",
+    "command.set",
+]
 ```
 
 ## Damage is asked first
@@ -769,7 +1083,7 @@ read) changed with the protocol:
   [`population_crowd`](ref:setting/population_crowd) no longer links to an event.
 - **Commands.** `ref:command/hostname`, `ref:command/maxclients` and `ref:command/voice_radius`
   are gone. [`ref:command/sv_hostname`](ref:command/sv_hostname) and
-  [`ref:command/sv_maxclients`](ref:command/sv_maxclients) cover `server.cfg`, the console and
+  [`ref:command/sv_maxclients`](ref:command/sv_maxclients) cover the console and
   resources (their `contexts`), and [`ref:setting/voice_radius`](ref:setting/voice_radius) says
   `"console": "set"`.
 - **`defined_in`** says where an entry is described in the server's source. Some of those

@@ -13,6 +13,7 @@ with a hard rule, the rule wins: stop and say so in your answer.
 | Path | What |
 |---|---|
 | `content/` | Synced from romevi-server: the guides (`site/`), the sidebar (`nav.json`), the reference (`romevi-api.json`), the source commit (`SOURCE.json`), the catalog (`catalog/`) |
+| `public/schema/` | Synced too: the JSON Schemas of a server's `.toml` files, which editors fetch from `/schema/...` |
 | `pages/` | The site's own pages (today the **Use with AI** page) |
 | `shared/` | Types, names, hashes, the catalog's kinds, `reference-aliases.json`: used by the build and the browser |
 | `docs-build/` | The build (a Vite plugin): `generate/` one file per step, the golden test |
@@ -92,14 +93,16 @@ build code. A sync of new content changes it on purpose: look at what changed, t
 - Read the files you change and the tests beside them first.
 - Run the checks yourself and report their real result lines. Say what you could not run.
 - Keep the diff to what was asked; put other ideas in your report, not in the code.
-- Open design questions go to the owner first. Once the owner has decided, the planning model
-  (Fable) researches and writes the plan, and the implementing model (Opus) carries it out right
-  after, with no second approval. While working, don't stop to ask what you can decide sensibly:
-  decide, and list the decisions in your report.
+- Open design questions go to the owner first. Once the owner has decided, Opus 5.6
+  researches, writes the plan and carries it out right after, with no second approval. While
+  working, don't stop to ask what you can decide sensibly: decide, and list the decisions in your
+  report.
 - Subagents: as many as help, one per coherent piece of work, never one per file. Agents working
   in parallel each get their own worktree and branch; the coordinating agent merges.
 - Bulk repetitive content (such as native examples, written in romevi-server) goes to a cheaper
   model, and its output is reviewed.
+- An agent that only runs tests or checks and reports the result uses a light model (Sonnet, low
+  effort); judging a failure and fixing it stays with Opus.
 - Check long-running subagents regularly; resume work a usage limit stopped once it resets.
 - Stop only processes you started (a dev server you launched included). Never read or print
   secrets.

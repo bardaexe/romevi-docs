@@ -25,5 +25,5 @@ export function baseEntry(html: ReferenceHtml, apiEntry: Json, kind: string): Re
   };
 }
 
-/** "At once" or "On the next start", for commands and settings. */
+/** "At once" or "On the next start", for settings. */
 export const takesEffect = (live: boolean): [string, string] => ['Takes effect', live ? 'At once, while the server runs' : 'On the next start'];

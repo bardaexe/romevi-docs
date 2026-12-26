@@ -34,6 +34,9 @@ What it copies, into content/ (read by the site's build, which also publishes it
   SOURCE.json         where it all came from: the server commit, whether its docs had
                       uncommitted changes, the catalog's counts, and when the copy was made
 
+The JSON Schemas of server.toml and relay.toml go to public/schema/, which the site serves as
+/schema/server.json and /schema/relay.json: the address the first line of the files names.
+
 With --catalog, the images the entries name (vehicles, weapon icons, peds, blips, and the
 item pictures of hair, tattoos, clothing and vehicle parts in items/) are copied to
 public/catalog/<folder>/, which the site serves as /catalog/<folder>/<name>.webp; an
@@ -60,8 +63,11 @@ from romevi_hashes import joaat, model_key  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 IMAGES = ROOT / "public" / "catalog"
+# The JSON Schemas of a server's files, served at the address the files' first line names.
+SCHEMAS = ROOT / "public" / "schema"
+SCHEMA_FILES = {"server.schema.json": "server.json", "relay.schema.json": "relay.json"}
 PICTURES_COLUMNS = ("kind", "entry", "picture", "texture_key", "linked_by")
-API_SCHEMA_VERSION = 3  # the romevi-api.json schema_version the site reads
+API_SCHEMA_VERSION = 4  # the romevi-api.json schema_version the site reads
 # Where each field of an outfit row sits (shared/types.ts, WardrobeOutfit).
 OUTFIT_HASH, OUTFIT_NAME, OUTFIT_PICKED = 0, 1, 2
 
@@ -119,6 +125,17 @@ def copy_reference(server):
         sys.exit(f"romevi-api.json has schema_version {data.get('schema_version')}; the site reads version {API_SCHEMA_VERSION}")
     (CONTENT / "romevi-api.json").write_text(text, encoding="utf-8", newline="\n")
     return data["counts"]
+
+
+def copy_schemas(server):
+    """The schemas of server.toml and relay.toml, which editors fetch from the site."""
+    SCHEMAS.mkdir(parents=True, exist_ok=True)
+    for source, name in SCHEMA_FILES.items():
+        text = with_lf_endings((server / "docs" / "api" / source).read_text(encoding="utf-8"))
+        address = json.loads(text).get("$id", "")
+        if not address.endswith(f"/schema/{name}"):
+            sys.exit(f"{source} says it is served at {address}, not at /schema/{name}")
+        (SCHEMAS / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 # The kinds the website shows. Objects are names only (their keys follow from the names);
@@ -359,6 +376,7 @@ def main(argv):
     pages = copy_site(server)
     write_nav()
     counts = copy_reference(server)
+    copy_schemas(server)
 
     previous = CONTENT / "SOURCE.json"
     record = {

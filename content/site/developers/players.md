@@ -141,13 +141,16 @@ end)
   them at the spawn until the ground around them is loaded, then takes its loading screen down
   and confirms. So `Player.OnSpawned` and whatever your resource does then (a notice, a weapon)
   happen in view. A first spawn after a held spawn, or after the game
-  reconnected, arrives under a short black fade the same way. Later spawns (respawns) are
-  placed and confirmed at once.
+  reconnected, arrives under a short black fade the same way.
+- **A later spawn (a respawn) 150 metres or more from where the player is** arrives like that too:
+  the screen is black until the ground there is loaded, 5 seconds at most. Until then the other
+  players don't see them and cannot hit them. A nearer one is placed and confirmed at once.
 - The game confirms the spawn with the spawn's one-time token. Only then is the player shown to
   everyone, and resources hear [`Player.OnSpawned`](ref:hook/Player.OnSpawned). A wrong, old or
   reused token is refused.
-- A spawn brings a dead player back, with full health. A dead player stays dead until a resource
-  spawns them (see [Fights and damage](fights.md#respawning-after-a-death)).
+- A spawn brings a dead player back, with full health. The server spawns a dead
+  player by itself after a while, unless your resource does it first or turns that off (see
+  [Fights and damage](fights.md#respawning-after-a-death)).
 - [`player:IsSpawned()`](ref:method/Player:IsSpawned) is true from the game's confirmation until
   the player is taken out. It is false after `player:Despawn()`, while a new spawn is on its way,
   and after their game reconnects. A dead player is still spawned.
@@ -223,14 +226,16 @@ rest comes off the health (see [Fights and damage](fights.md#armour)).
 | [`player:GetArmour()`](ref:method/Player:GetArmour) | Their armour as the server keeps it: 0 until a resource sets it, lowered by every hit that reaches it. |
 | [`player:GiveWeapon(weapon, options?)`](ref:method/Player:GiveWeapon) | Puts this weapon in their hands, by its `WEAPONSPEC_` name or its 32-bit hash, or a weapon of your own ([`Weapon.Define`](ref:function/Weapon.Define), see [Fights](fights.md#your-own-weapons)). `options.attachments` is a list of attachments to put on it (see below). Another call replaces both. `true`, or `false` and [`'dead'`](ref:reason/dead) or [`'gone'`](ref:reason/gone). |
 | [`player:GetWeapon()`](ref:method/Player:GetWeapon) | The 32-bit hash of the weapon the server gave (the `Weapon` when it is one of your own), or nil. |
-| [`player:RemoveWeapon()`](ref:method/Player:RemoveWeapon) | Makes the server forget the weapon it gave, and its attachments. |
+| [`player:RemoveWeapon(weapon?)`](ref:method/Player:RemoveWeapon) | Takes the weapon the server gave, or the one named, out of their hands and their inventory. |
 | [`player:SetWeaponAttachments(attachments)`](ref:method/Player:SetWeaponAttachments) | Replaces the attachments on the weapon the server gave; `{}` takes them all off. `true`, or `false` and [`'unarmed'`](ref:reason/unarmed) when the server gave no weapon, or [`'gone'`](ref:reason/gone). |
 | [`player:GetWeaponAttachments()`](ref:method/Player:GetWeaponAttachments) | The 32-bit hashes of the attachments on it, in the order given; `{}` when none. |
 
 - **A death takes the armour**: it is 0 afterwards until a resource sets it again.
 - The weapon stays through deaths and spawns, until `player:RemoveWeapon()` or the player leaves.
-- `player:RemoveWeapon()` only makes the server forget the weapon: it is no longer given at a
-  spawn. In this version of the game a weapon already given stays in the player's inventory.
+- `player:RemoveWeapon()` takes the weapon out of the player's hands and their inventory, the weapon
+  wheel included, within a moment, and it is no longer given at a spawn. Name a weapon to take that
+  one instead: one the player picked up, or one given before (`GiveWeapon` with another weapon
+  leaves the old one in the wheel). The ammunition is not touched. Not checked in the game yet.
 
 ```lua
 Player.OnJoining(function(player)
@@ -675,9 +680,14 @@ Command.Register('sitbench', function(player)
 end)
 ```
 
-This is built on the server and in the game client, and **not tried in the game yet**: which bone
-names a vehicle or an object has, and whether a fastened person can walk off on their own, are
-still to be checked in the game.
+Objects and vehicles are fastened the same way: a prop in a hand, a car on a truck. See
+[Peds, objects, doors and pickups](peds-and-objects.md#a-prop-in-a-hand-a-car-on-a-truck).
+
+[`Model.GetBones`](ref:function/Model.GetBones) lists the bone names of a vehicle's or an object's
+model.
+
+This is built on the server and in the game client, and **not tried in the game yet**: whether a
+fastened person can walk off on their own is still to be checked in the game.
 
 ## Vehicles
 
@@ -760,8 +770,9 @@ first:
 
 The list is empty once they left. With `identifier.` in front, each names the player in an ACE:
 
-```cfg
-add_principal identifier.account:3f2a-77 group.admin
+```toml
+[permissions.group.admin]
+members = ["identifier.account:3f2a-77"]
 ```
 
 [`player:IsAdmin()`](ref:method/Player:IsAdmin) says whether they are in `group.admin`, and
@@ -852,10 +863,8 @@ end)
 - **Not known yet**: which numbers `_SET_PED_WALK_STYLE` takes and what each looks like, and how
   to make a player ragdoll on demand (the game's `_REQUEST_RAGDOLL_FOR_PED` takes a struct whose
   fields nobody has found). None of these natives is tried in the game yet.
-- **What the others see.** With the server's [`body_poses`](ref:setting/body_poses) on (the
-  default), the other games draw each player's body as their own game posed it, so a fall or a
-  walk shows without anything more. With it off, they show their own animation for the player's
-  movement instead.
+- **What the others see.** The other games draw each player's body as their own game posed it, so a
+  fall or a walk shows without anything more.
 - **After a respawn.** Whether the game keeps a walk style through a respawn or a change of
   model is not known yet; setting it again in [`Player.OnSpawned`](ref:hook/Player.OnSpawned)
   is right either way.
@@ -877,10 +886,12 @@ weapon, health and aim. It is sent the players within 250 m, as compact binary u
 changed.
 
 Each player near you appears in your game as a **stand-in**: a ped of their model that walks,
-runs and aims where they do, about 100 ms behind. Your game measures each player's updates as
+runs and aims where they do, about 60 ms behind on a good connection. Your game measures each player's updates as
 they arrive: a player whose updates come late or seldom (a poor connection, a slow game) is
 drawn further behind, up to 250 ms, so they still move smoothly instead of stopping and
-hurrying; once their line is steady again the delay comes back down slowly. A player standing
+hurrying; once their line is steady again the delay comes back down slowly. When an update is
+late, the stand-in goes on the way its player went and then over to where they are; it jumps
+only when the player was put somewhere else. A player standing
 still is sent to the others at most four times a second; their first move goes at once. A stand-in cannot be hurt or pushed around by
 your game on its own; what happens to the player is the server's decision (see
 [Fights and damage](fights.md)).
@@ -903,8 +914,8 @@ A resource can keep a player out of every other game with
 ## What a character looks like
 
 A player is the game's story character until a resource makes them a person of their own with
-[`player:SetSkin`](ref:method/Player:SetSkin): a model and the pieces of its wardrobe, made in
-their game and seen so by everyone, and kept for their portal account. What a model can wear,
+[`player:SetSkin`](ref:method/Player:SetSkin): a model, the pieces of its wardrobe and how tall
+they stand, made in their game and seen so by everyone, and kept for their portal account. What a model can wear,
 by category, comes from [`Wardrobe`](ref:class/Wardrobe): a clothing menu builds itself from it.
 See [Characters and clothing](characters.md).
 
@@ -914,12 +925,17 @@ See [Characters and clothing](characters.md).
 
 | Reason | When |
 | --- | --- |
-| `'disconnected'` | They left, or their connection was lost. Players also leave when they close the launcher: online play needs it open. |
+| `'left'` | They left on purpose: **Leave the server**, another server, quitting the game or closing its window, or closing the launcher, which online play needs. Heard at once. |
+| `'disconnected'` | Their connection was lost and they did not come back in time. |
 | `'kicked'` | A resource (`player:Kick`) or the server (the console's [`kick`](ref:command/kick), a ban) removed them. |
 | `'reconnected'` | Their game came back. `Player.OnJoining` follows for the **same** object, and they need a new spawn. |
-| `'crashed'` | Their game told the server it was closing itself after a fault, then its connection ended. A game that comes back in time is heard as `'reconnected'` instead. |
+| `'crashed'` | Their game crashed or was ended from outside, or closed itself after a fault. Heard at once when their game or launcher could still say so. |
 
-A player who switches to another server from the launcher is heard as `'disconnected'`, once,
+To act on every player who is gone for good, look for anything but `'reconnected'`, as the example
+below does. The reason is what the player's own game or launcher says: good for a message or a
+statistic, never proof of anything.
+
+A player who switches to another server from the launcher is heard as `'left'`, once,
 when their game leaves. Nothing of your resource survives in their game, whether the launcher
 restarts it or it switches in place: your pages, in-game functions, entities, blips, streamed
 files and the settings your server gave the game are all gone before the next server's start.

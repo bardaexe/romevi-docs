@@ -18,17 +18,31 @@ amount.**
 - The server checks the hit against where the target was **when the shooter saw it**, looking
   back at most [`hit_rewind_ms`](ref:setting/hit_rewind_ms) (200 ms by default, at most 1000). A
   shooter on a slow connection is not punished for it, within that limit. The shooter's game
-  names the moment it drew that target at: about 100 ms back, up to 250 ms for a target whose
+  names the moment it drew that target at: about 60 ms back, up to 250 ms for a target whose
   own connection is poor (see [Players](players.md)), so a server whose players often have poor
   lines may raise `hit_rewind_ms` to 300.
-- It checks that the hit point was near the target then, that the shot's ray passed near it and
-  left near the shooter, that a blow landed within reach (fists and melee: 3.5 m), and that no
-  game shoots more than 30 times a second.
-- Walls count only where there are boxes ([Cover](#cover)). These are sanity checks, not
-  anti-cheat.
+- The server then checks what the game reported of the shot. The owner says with
+  [`shot_check`](ref:setting/shot_check) what a hit that does not pass gets; a refused hit hurts
+  nobody.
+- Walls count only where there are boxes ([Cover](#cover)).
 - A hit on a player a resource made invincible
   ([`player:SetInvincible`](ref:method/Player:SetInvincible)) or on an invincible shared ped is
   refused; explosions and fires leave an invincible player alone too.
+
+## Hit markers
+
+The shooter's game shows its own hit marker at the crosshair, if the player has hit markers on in the
+game's settings. There is nothing to script:
+
+- A hit on a player or a shared ped is marked **at once**, before the server has judged it: the
+  answer takes a round trip, which would feel late on every shot.
+- A **kill** is marked only when the server says they died.
+- Whom the shooter **cannot hurt** gets no marker: a teammate while friendly fire is off, and whoever
+  your resource made invincible. The server tells the game beforehand, for those it shows it.
+- What your resource forbids case by case ([`Player.OnDamaged`](ref:hook/Player.OnDamaged) returns
+  `false`) nobody can know beforehand: the first hit still shows a marker. The next ones on that target do
+  not, until the server counts one or ten seconds pass without a hit.
+- A fire marks nothing but the death. An explosion is marked when the server deals its damage.
 
 ## Armour
 
@@ -36,7 +50,8 @@ The server keeps each player's armour as it keeps their health: a resource sets 
 [`player:SetArmour`](ref:method/Player:SetArmour), and every hit, explosion and fire the server
 deals **takes the armour first, until it is empty, and the rest comes off the health**. A hit of
 40 on a player with 25 armour leaves them no armour and 15 less health. Armour never kills: at
-zero health the player is dead until a resource spawns them again, and a death takes the armour.
+zero health the player is dead until a spawn, a resource's or [the server's
+own](#respawning-after-a-death), and a death takes the armour.
 
 The game's own share of a blow between armour and health may differ from this rule; on a server
 the server's rule is the one that counts, and the player's game is set to the server's armour
@@ -106,6 +121,9 @@ yet.
 | Function | What it does |
 | --- | --- |
 | [`Fight.SetWeaponDamage(weapon, damage?)`](ref:function/Fight.SetWeaponDamage) | A weapon's damage per hit, 0 to 1000 points of a 100-point bar. nil goes back to the table above. |
+| [`Fight.SetWeaponAllowed(weapon, allowed)`](ref:function/Fight.SetWeaponAllowed) | Whether hits with a weapon count; `'all'` for every weapon (each one's own setting is forgotten). |
+| [`Fight.SetWeaponFireRate(weapon, perSecond?)`](ref:function/Fight.SetWeaponFireRate) | The most shots a second that count, up to 30. nil takes your limit away. |
+| [`Fight.SetWeaponRange(weapon, metres?)`](ref:function/Fight.SetWeaponRange) | How far hits count, up to 1500 m. nil takes your limit away. |
 | [`Fight.SetFriendlyFire(enabled)`](ref:function/Fight.SetFriendlyFire) | Whether players of the same team hurt each other. On until a resource turns it off. |
 
 A player's team is set on the player: [`player:SetTeam(team)`](ref:method/Player:SetTeam), a name,
@@ -362,9 +380,15 @@ end)
 
 ## Respawning after a death
 
-A dead player stays dead until a resource spawns them. A handler runs as its own thread, so it
-can wait with [`Thread.Wait`](ref:function/Thread.Wait) and then call
-[`player:Spawn`](ref:method/Player:Spawn):
+By default the server does it. A dead player sees the game's own death screen and comes back by
+themselves 8 seconds later, near where they died or at the nearest of the owner's respawn points
+([`death_system`](ref:setting/death_system), [`death_respawn_ms`](ref:setting/death_respawn_ms),
+[`death_respawn_points`](ref:setting/death_respawn_points)). Health is full again, armour is gone
+as after any death, and weapons and money stay.
+
+**Your resource always wins.** Any [`player:Spawn`](ref:method/Player:Spawn) for a dead player ends
+the server's wait, so nobody is spawned twice: a revive is a spawn where they lie, and a spawn
+elsewhere is a respawn. A handler runs as its own thread, so it can wait first:
 
 ```lua
 Player.OnDied(function(player, death)
@@ -372,6 +396,31 @@ Player.OnDied(function(player, death)
     player:Spawn(Vector4(-990.0, -2700.0, 20.0, 90.0))
 end)
 ```
+
+**A game mode with deaths of its own** (a downed state, a spectator round, a wait longer than the
+server's) says so, and the server leaves the dead alone:
+
+```lua
+-- Everyone in the main world. The rule ends when your resource stops.
+Bucket.Get(0):SetGameSystem('death_system', false)
+```
+
+Set it for the buckets your mode uses, or for one player with
+[`player:SetGameSystem`](ref:method/Player:SetGameSystem). With it off there is no death screen
+either, and a dead player stays dead until you spawn them. **Without this line, a mode that waits
+longer than the server finds its players already back.**
+
+| When a player dies | What the server's respawn does |
+| --- | --- |
+| In a vehicle, in the water or falling | They come back on foot where they last walked, 25 to 300 metres away; without such a place at the last spawn a resource gave them |
+| Again, within 10 seconds of coming back | They come back at the last spawn a resource gave them |
+| While carried or fastened | The spawn lets them go, as every spawn does |
+| And loses the connection | The wait goes on, and they come back once their game is in the world again |
+| And leaves | Nothing: the wait ends with the seat |
+| While they spectate | It waits until they no longer do |
+| And your resource takes them out with `player:Despawn` | Nothing: they are yours |
+
+The automatic respawn is **not checked in the game yet**.
 
 A spawn brings the player back with full health. A player who left during the wait is no
 problem: `player:Spawn` then does nothing and returns `false`.

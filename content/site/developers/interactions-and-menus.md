@@ -40,16 +40,18 @@ local counter = Interaction.Create(Vector3(-990.0, -2700.0, 20.0), {
 
 Interaction.OnUsed(function(interaction, player)
     if interaction ~= counter then return end
-    player:Notify('Here you go.', { kind = 'toast' })
+    player:Notify('Here you go.')
 end)
 ```
 
 | Call | Returns | Meaning |
 | --- | --- | --- |
 | [`Interaction.Create(target, options)`](ref:function/Interaction.Create) | `Interaction` | A new interaction at a place (`Vector3`), on a shared vehicle, ped or object, or on a player. |
+| [`Interaction.CreateOnModel(model, options)`](ref:function/Interaction.CreateOnModel) | `Interaction` | A new interaction on every object of a model ([below](#on-every-object-of-a-model)). |
 | [`Interaction.Get(id)`](ref:function/Interaction.Get) | `Interaction?` | This resource's interaction with this id. |
 | [`Interaction.All()`](ref:function/Interaction.All) | `Interaction[]` | Every interaction of this resource. |
 | [`interaction:SetLabel(text)`](ref:method/Interaction:SetLabel) | `boolean` | New words; the games showing it follow. |
+| [`interaction:SetLabelFor(player, text)`](ref:method/Interaction:SetLabelFor) | `boolean` | Other words for one player; `nil` gives them the interaction's own again. |
 | [`interaction:SetEnabled(on)`](ref:method/Interaction:SetEnabled) | `boolean` | Shows it, or hides it from everyone. |
 | [`interaction:SetEnabledFor(player, on)`](ref:method/Interaction:SetEnabledFor) | `boolean` | Shows it to one player, or hides it from them; `nil` follows `SetEnabled` again. |
 | [`interaction:SetVisibleTo(players)`](ref:method/Interaction:SetVisibleTo) | `boolean` | Only these players see it; `nil` for everyone. |
@@ -63,14 +65,14 @@ The options:
 | `label` | | The words, 1 to 60 bytes. |
 | `hold` | `0` | 0 for a press, or 200 to 10000 milliseconds the player holds the key. |
 | `radius` | `1.5` | How near a player must be, 0.5 to 10 metres. |
-| `offset` | | On a vehicle, ped, object or player: where on it, in metres. |
+| `offset` | | On a vehicle, ped, object, player or a model's object: where on it, in metres to its right, its front and up. It turns with it. |
 | `enabled` | `true` | Shown at all. |
 | `visibleTo` | everyone | A player or a list of players who see it. |
 | `bucket` | every bucket | A routing bucket. |
 | `facing` | `true` | `false` shows it as a button prompt while the player is in reach, wherever they look. |
 | `onFoot` | `true` | Hidden from players in a vehicle. |
 
-[`Interaction.OnUsed(interaction, player)`](ref:hook/Interaction.OnUsed) runs when a player used
+[`Interaction.OnUsed(interaction, player, position)`](ref:hook/Interaction.OnUsed) runs when a player used
 one of this resource's interactions and the server agreed: it is there and enabled, that player
 may see it, they are spawned, alive, on foot when it asks, within its radius (and 2 m of slack)
 by the server's own place for them, and its hold (at least 250 ms) has passed since their last
@@ -78,8 +80,33 @@ use of it. Charge money, give items and open menus in the hook, on the server.
 
 An interaction on a vehicle, ped, object or player goes when they go, and all of a resource's go
 when it stops. A game is sent the 64 nearest within 60 m. The owner sets how many a server and a
-resource may have with `interaction_limit` and `interaction_resource_limit` in server.cfg (2048
+resource may have with `interaction_limit` and `interaction_resource_limit` in `server.toml` (2048
 and 256).
+
+### On every object of a model
+
+[`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) puts one prompt on every object
+of a model: every cash machine, every bin. A player sees it on the nearest one in reach.
+
+```lua
+-- Where on the machine its screen is: right, front, up.
+local SCREEN = Vector3(0.0, 0.3, 1.2)
+local MACHINES = { 'the_first_model', 'the_second_model' }   -- your models' names
+
+for _, model in ipairs(MACHINES) do
+    Interaction.CreateOnModel(model, { label = 'Use the machine', offset = SCREEN })
+end
+
+Interaction.OnUsed(function(interaction, player, position)
+    print(player.Name, 'used', interaction:GetLabel(), 'at', position)
+end)
+```
+
+The player's game finds the objects, because the server does not know what stands on the map. So
+`position` is what that game says, and the server checks only that the player is there: a modified game
+could claim a machine where none is. When that matters, compare `position` with places you know. For a
+menu there, pass it: `menu:Open(player, { at = position })`. Only objects the game keeps as objects count;
+a thing that is part of a building does not. A game has at most 64 of these, the first made.
 
 ## Menus
 
@@ -188,11 +215,34 @@ end)
 | [`player:ClearNotices(kind?)`](ref:method/Player:ClearNotices) | `true`, or `false` and why | Takes down the notices shown, of one kind or all. |
 | [`player:SetObjective(text?)`](ref:method/Player:SetObjective) | `true`, or `false` and why | The line that says what to do now; nil clears it. |
 
-The kinds: `'toast'` (a small message at the side, the default), `'tip'` (a help box), `'card'`
-(a card with a title), `'big'` (a big message in the middle) and `'banner'` (a banner across the
-screen). `title` is shown where the kind has one; `duration` is 1000 to 30000 milliseconds. Text
-is at most 200 bytes. A player gets at most ten notices a second; past that `Notify` answers
-`false, 'limit'`.
+The kinds are the game's own, each in its own place:
+
+| `kind` | What it is | What it has room for |
+| --- | --- | --- |
+| `'tip'` (the default) | The game's help box, at the top left. A `title` is a bold line over the text. | The whole text, over as many lines as it takes. |
+| `'toast'` | A line of the game's feed, at the right. No title. | The whole text, over as many lines as it takes. |
+| `'card'` | A box at the top right with a title. | A title of about 20 letters and a text of about 44. |
+| `'big'` | A headline in the middle of the screen, with a line under it. | A headline of about 24 letters. The line under it wraps. |
+| `'banner'` | The game's words for a place the player comes to: the `title`, or the text without one. | About 40 letters. |
+
+A text is never cut: when a `'card'`, a `'big'` or a `'banner'` has no room for it, the player gets
+it as a `'tip'`. A text is at most 200 letters, and a title at most 60 bytes.
+
+The table is for the game's normal text size. A player can set larger letters in the game's settings,
+and each kind has less room then: a `'card'` comes as a `'tip'` sooner, and a long `'tip'` or
+`'toast'` comes in parts, one after the other. You don't have to do anything for that.
+
+- **A new line** in the text is a new line on the screen.
+- **Letters.** Letters the game's own fonts don't have, such as Hebrew, show as empty boxes.
+- **`<`, `>` and `&`** are shown as they are: a text cannot bring markup of its own.
+- **A `~`** is shown as `-`, except in the game's own marks: `~b~` before and after bold words, and
+  `~INPUT_SPRINT~` and the like for the player's own key or button.
+- **How long.** `duration` is 1000 to 30000 milliseconds. Without it a notice stays as long as the
+  game keeps that kind, and a long text long enough to be read.
+- **Several at once.** A player gets at most ten notices a second; past that `Notify` answers
+  `false, 'limit'`. For news that comes in quick succession use `'toast'`: the feed is a list.
+- **The player's settings.** The game's settings can turn its help and its feed off. A `'tip'` is
+  then shown at the top right, a long one in parts, one after the other. A `'toast'` is not shown.
 
 ## What the player sees
 

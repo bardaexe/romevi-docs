@@ -16,8 +16,8 @@ once, checks them again and gives them to the game.
 ```text
 resources/
   garage-props/
-    manifest.lua
-    server.lua
+    manifest.pluto
+    server.pluto
     stream/
       garage_shelf.zdr      a model
       garage_shelf.ztyp     its archetypes: what the game knows the model by
@@ -25,12 +25,12 @@ resources/
 ```
 
 ```lua
--- manifest.lua
-scripts { 'server.lua' }
+-- manifest.pluto
+scripts { 'server.pluto' }
 ```
 
 ```lua
--- server.lua
+-- server.pluto
 Assets.OnReady(function(player)
     print(player.Name, 'has the streamed assets')
 end)
@@ -71,7 +71,7 @@ Rules for the files:
   `stream/` the same, at most 8 deep. A name is the game's name for the asset: `garage_shelf.zdr`
   is the model `garage_shelf`. Case does not matter.
 - No code of any kind: a file whose extension is not one of the table's stops the resource
-  (`.lua`, `.dll`, `.exe`, scripts, archives of any sort).
+  (`.pluto`, `.lua`, `.dll`, `.exe`, scripts, archives of any sort).
 - Each file must start with the game's resource header and be exactly as long as the header
   says. A file a tool cut short, or another kind of file renamed, stops the resource. A `.dds`
   file is checked by its own rules instead ([Textures](#textures)).
@@ -135,7 +135,7 @@ replace { 'prop_bench_01a.ztd' }
 Then it stands in for the game's own in every player's game. An asset the game already has
 loaded when the file arrives is replaced after the player's next restart of the game; their
 state is then `restart` (see below). A server can forbid replacing with
-`set assets_replace off`.
+`replace = false` under `[assets]`.
 
 Textures replace in two ways. A streamed `.dds` listed in `replace` stands in for the game's
 texture of its own name (`replace { 'road_sign_a.dds' }`). And a script can make any texture
@@ -216,6 +216,22 @@ Wrote data/handling_fast.zmt
 | Every running resource together | 8192 MiB | [`assets_max_total_mb`](ref:setting/assets_max_total_mb) |
 | Files of every running resource | 4096 | [`assets_max_files`](ref:setting/assets_max_files) |
 | `replace` entries | 1024 | |
+| New archetype files (`.ztyp`) in a player's game | About 17,500 | |
+
+ROME VI gives the game 16,384 more places for archetype files than it has by itself (7,500, of
+which its own files take about 6,300): as many as one server may stream files. Each new archetype
+file takes a place until the game is closed, also after the player went on to another server; one
+that replaces a file of the game's own takes none. When no place is free the file is refused
+(`Assets.OnFailed` hears `limit`): its models do not appear, and the resource's other files still
+go. The server prints how many archetype files a resource has when it starts, and `asset check`
+does too.
+
+The added places are there in a game that was started into a server. One that was started for the
+story has only its own, about 1,200 free: the player is told to start the game again into your
+server when that is not enough.
+
+The game also has room for 55,000 models in all, its own included; about 23,000 were free when we
+looked. That limit is the game's as it is, so a map of many thousand models may still be too much.
 
 A resource that breaks one does not start, and the console names the file and the rule:
 
@@ -235,7 +251,7 @@ romevi-server asset check resources/garage-props
 model          0.1 MiB  stream/garage_shelf.zdr
 archetypes     0.0 MiB  stream/garage_shelf.ztyp
 texture        0.5 MiB  stream/garage_shelf.ztd
-3 files, 0.6 MiB
+3 files, 0.6 MiB; archetype files: 1
 ```
 
 `romevi-server asset survey <folder>` counts, for a folder of files you extracted from your own
@@ -260,8 +276,9 @@ game, the header versions and sizes of each kind: what the server's header check
    One run of the game loads up to 16 new stores; after that its state is `restart` until the
    player restarts it.
 
-Players can say no to streamed assets, or ask before downloads over a size, in the launcher's
-settings. A player whose game took none reports `declined`; your resource decides what that
+Players are asked before a server's files are downloaded, with their size, and can join without
+them; they can also refuse every server's in the launcher's settings. A player whose game took
+none reports `declined`; your resource decides what that
 means, for example by keeping them out of a place that needs the assets.
 
 The game does not spawn an entity whose model it does not have yet: other players see it, and
@@ -273,13 +290,13 @@ A map file places props the server keeps in the world: list it under
 [`maps`](ref:manifest/maps), and it returns its placements. Nothing else runs in it.
 
 ```lua
--- manifest.lua
-scripts { 'server.lua' }
-maps { 'maps/garage.lua' }
+-- manifest.pluto
+scripts { 'server.pluto' }
+maps { 'maps/garage.pluto' }
 ```
 
 ```lua
--- maps/garage.lua
+-- maps/garage.pluto
 return {
     { model = 'garage_shelf', position = { x = -1000.0, y = -2705.0, z = 20.0 }, heading = 90.0 },
     { model = 'garage_shelf', position = { -1000.0, -2708.0, 20.0 }, frozen = false },
@@ -307,9 +324,9 @@ which one.
 | [`Map.List()`](ref:function/Map.List) | The manifest's map files. |
 | [`Map.GetObjects(name)`](ref:function/Map.GetObjects) | The map's objects still there. |
 
-`name` is the path in the manifest (`maps/garage.lua`) or the file's name without `.lua`
-(`garage`). The game's own map files (`.zmap`) are not placed this way: a resource can stream
-them, and the game does not take them yet.
+`name` is the path in the manifest (`maps/garage.pluto`) or the file's name without its extension
+(`garage`). A map file may end in `.lua` too. The game's own map files (`.zmap`) are not placed this
+way: a resource can stream them, and the game does not take them yet.
 
 ## The game's own map parts and scenery
 
@@ -349,6 +366,54 @@ Map.HideObject('prop_am_barrier_rope_01c', Vector3(-990.0, -2700.0, 20.0))
 - The server keeps at most 1024 parts and 1024 hidden objects for all resources together; past
   that the call returns `false, 'limit'`.
 - Map parts and hidden objects are the same in every routing bucket.
+
+## Maps far from the game's own world
+
+A map does not have to stand on the game's own land. Every place the server takes (a spawn, a
+teleport, a placement, a hidden object, what players' games report of where they and their
+vehicles are) may be up to 30,000 m from the map's centre on each axis, east, north or both. The
+game itself ends at 32,768 m, and the space between is kept so that the camera's view never
+reaches past the game's edge.
+
+A resource whose map is out there says which box it fills, once, when it starts:
+
+```lua
+-- An island far out at sea: from its low corner to its high corner, in metres.
+Map.SetBounds(Vector3(27000, -29000, -50), Vector3(29500, -26000, 800))
+```
+
+| Function | What it does |
+| --- | --- |
+| [`Map.SetBounds(low, high)`](ref:function/Map.SetBounds) | Says which box this resource's map fills, for every player's game; set again, it replaces it. |
+| [`Map.ClearBounds()`](ref:function/Map.ClearBounds) | Takes it back. |
+| [`Map.GetBounds()`](ref:function/Map.GetBounds) | This resource's box, as its low and high corners. |
+| [`Map.GetAllBounds()`](ref:function/Map.GetAllBounds) | Every running resource's box. |
+
+- One box per resource, at most 32 for all resources together; past that `Map.SetBounds` returns
+  `false, 'limit'`. Each corner is on the map, and `low` is at or under `high` on every axis.
+- The server tells every player's game the boxes, a player who joins later too, and a box goes
+  when its resource stops. They are the same in every routing bucket.
+- A box changes nothing the server allows or refuses: places outside it are taken as before. It is
+  for players' games: the game has rules of its own that end at the edge of its world, and the
+  boxes say where a server's map reaches past it.
+
+While a box reaches outside the game's own world (seen from above), every player's game holds two
+of those rules off:
+
+- **Thrown and fired things live there.** The game takes away a grenade, a rocket or a thrown item
+  that leaves its own world. It lets them live in the declared maps too, with 1,000 m around each.
+- **No out-of-bounds death.** The game has a rule that kills a player whom it has counted out of
+  its world for a minute, and changes the car they sit in. It can't count a player out meanwhile.
+
+Both go back to the game's own when no such box is declared, when the resource stops and when the
+player leaves the server. A box within the game's own world changes nothing in the game. Each
+player's game checks first that it is the build these rules were read from; on another build it
+leaves them as the game has them and says so in its log.
+
+What a far map is made of today: [placements](#map-placements) of the game's models and of the
+models a resource streams. The game's own map files (`.zmap`) and their collision (`.zbn`) can be
+streamed, but the game is not given them yet, so they do not appear. The game's own land and sea
+stay where they are: a box neither hides the game's own map nor moves the sea's height.
 
 ## Interiors
 
@@ -404,12 +469,13 @@ again for each.
 
 | What you see | Why |
 | --- | --- |
-| `` `assets off` in server.cfg `` when the resource starts | The server's owner set `assets off`. |
-| `` `assets_replace off` in server.cfg `` | The resource lists `replace` and the server does not allow it. |
+| `` enabled = false under [assets] in server.toml `` when the resource starts | The server's owner turned streamed assets off. |
+| `` replace = false under [assets] in server.toml `` | The resource lists `replace` and the server does not allow it. |
 | `is not an asset file this place takes` | The extension is not in the table above (or a data file's is not `.meta`, `.xml` or `.zmt`). |
 | `is refused: ...` | The file is not one the game's tools wrote, or it was cut short. |
 | `the same game asset` | Two files stream one name with other content: rename one. |
 | A player's state stays `downloading` | Their download is slow, or the server's download rates are low. |
+| `Assets.OnFailed` with `limit`, and some streamed models do not appear | The player's game has no room for another archetype file, perhaps after other servers with many: they start the game again, and you put the archetypes in fewer `.ztyp` files. |
 | `Assets.OnFailed` with `build` | Their game is not the build ROME VI knows: nothing is given to it, to keep it safe. It is also what a game says when it would not load a texture store. |
 | `is refused: it is not a DDS file` | The `.dds` is another kind of file renamed, or was cut short. |
 | `is refused: ... save it without mip levels` (or another advice) | The texture fits none of the shapes of [Textures](#textures): do what the line says. |

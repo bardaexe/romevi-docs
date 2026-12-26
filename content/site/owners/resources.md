@@ -1,6 +1,6 @@
 ---
 title: Resources
-description: What a resource is, its manifest.lua, category folders, starting and stopping, dependencies, and what players download.
+description: What a resource is, its manifest, category folders, starting and stopping, dependencies, and what players download.
 audience: owners
 order: 4
 section: Configuration
@@ -8,24 +8,24 @@ section: Configuration
 
 # Resources
 
-A **resource** is a folder of Lua scripts, and sometimes a web page, that adds something to
+A **resource** is a folder of scripts, and sometimes a web page, that adds something to
 your server: a chat, spawn points, a job, a game mode. The server itself does almost nothing
 without them. This page shows what a resource is, where it goes, and how to start and stop it.
 
 ## What a resource is
 
-Resources live in the `resources` folder beside `server.cfg`. Each resource is a folder with a
-`manifest.lua` in it:
+Resources live in the `resources` folder beside `server.toml`. Each resource is a folder with a
+`manifest.pluto` in it:
 
 ```text
 resources/
   chat/
-    manifest.lua
-    server.lua
+    manifest.pluto
+    server.pluto
     ui/index.html
   spawn/
-    manifest.lua
-    server.lua
+    manifest.pluto
+    server.pluto
 ```
 
 - A resource is named after its folder: the folder `chat` is the resource `chat`.
@@ -33,9 +33,10 @@ resources/
 - It may have a page: HTML, CSS and JavaScript drawn over each player's game, such as a HUD,
   a menu or a chat box.
 
-## manifest.lua
+## The manifest
 
-Every resource has a `manifest.lua`, and only a file of that name is a manifest. It says what
+Every resource has a `manifest.pluto`. Resources written earlier have a `manifest.lua`, which is
+read the same way; a folder with both does not start until you delete one. The manifest says what
 the resource is made of:
 
 ```lua
@@ -43,17 +44,17 @@ description 'Spawn points for free roam'
 author 'Ana'
 version '1.0.0'
 
-scripts { 'server.lua' }
+scripts { 'server.pluto' }
 dependency 'chat'
 ```
 
 A folder without one is not started, and the console says so:
 
 ```text
-resources/spawn has no manifest.lua; every resource needs one, listing its scripts (scripts { 'server.lua' })
+resources/spawn has no manifest.pluto (or manifest.lua); every resource needs one, listing its scripts (scripts { 'server.pluto' })
 ```
 
-The manifest takes eleven keys, and no others:
+The manifest takes fourteen keys, and no others:
 
 | Key | What it says |
 | --- | --- |
@@ -62,9 +63,12 @@ The manifest takes eleven keys, and no others:
 | [`dependencies`](ref:manifest/dependencies) (`dependency`) | Resources that must start before it |
 | [`ui_page`](ref:manifest/ui_page) | Its page, drawn over each player's game |
 | [`ui_sites`](ref:manifest/ui_sites) (`ui_site`) | The sites on the web its page may reach; none by default |
+| [`permissions`](ref:manifest/permissions) | What it wants of players, with the reasons they read before they join |
 | [`replace`](ref:manifest/replace) | Files of its `stream/` folder that stand in for the game's own |
 | [`data_files`](ref:manifest/data_files) (`data_file`) | Data files that stand in for the game's own |
 | [`maps`](ref:manifest/maps) (`map`) | Its map placements |
+| [`dui_pages`](ref:manifest/dui_pages) (`dui_page`) | Pages its in-game functions may draw into the world |
+| [`compatible_mode`](ref:manifest/compatible_mode) | Whether its scripts are written as plain Lua, with Pluto's own keywords free as names |
 | [`description`](ref:manifest/description) | What it is; `resources` on the console shows it |
 | [`author`](ref:manifest/author) | Who made it |
 | [`version`](ref:manifest/version) | Its version |
@@ -100,19 +104,22 @@ resources/
 - A category that does not exist is an error that names it.
 
 The server package ships its examples in `resources/[examples]`. They do not start unless you
-`ensure` them.
+list them.
 
 ## Starting resources at boot
 
-List them in `server.cfg`. They start in that order, each after the resources it depends on:
+List them in `server.toml`. They start in that order, each after the resources it depends on:
 
-```cfg
-ensure [core]
-ensure chat
-ensure nui-demo
+```toml
+[resources]
+start = [
+    "[core]",
+    "chat",
+    "nui-demo",
+]
 ```
 
-`server.cfg` is the only start list: a server with no `ensure` lines starts with no resources. There is
+`server.toml` is the only start list: with an empty list the server starts without resources. There is
 no limit on how many resources a server runs: a full game mode with a few hundred resources
 starts like a small one.
 
@@ -128,7 +135,7 @@ These work on the console while the server runs. Each takes a resource or a `[ca
 | [`restart name`](ref:command/restart) | Stop it, then start it again from its files |
 | [`refresh`](ref:command/refresh) | Restart every running resource from its files |
 | [`resources`](ref:command/resources) | List every resource: running, stopped, or why it failed |
-| [`exec file.cfg`](ref:command/exec) | Run a .cfg file's lines as console commands |
+| [`exec file.toml`](ref:command/exec) | Read a file of the server's folder again and start the resources of its list that do not run |
 
 A few things to know:
 
@@ -143,7 +150,7 @@ A few things to know:
 
 ### Example: update a resource while the server runs
 
-You changed `resources/[gameplay]/shops/server.lua`. On the console:
+You changed `resources/[gameplay]/shops/server.pluto`. On the console:
 
 ```text
 romevi › ensure shops
@@ -157,7 +164,7 @@ that one first, or restart the whole category with `ensure [gameplay]`.
 
 A resource lists the resources it needs with `dependencies` in its manifest.
 
-- At boot, a resource's dependencies start before it, even ones `server.cfg` does not list.
+- At boot, a resource's dependencies start before it, even ones `server.toml` does not list.
 - If a dependency does not load or start, the resource that needs it does not start either,
   and the console says which one failed and why.
 - On the console, `start` refuses a resource whose dependency is not running:
@@ -172,7 +179,7 @@ Players' games download a resource's **page** (the `ui_page` and the files it li
 page: HTML, CSS, JavaScript, images, fonts) and its **streamed assets** (the files of its
 `stream/` folder and its `data_files`: models, textures and the game's other formats).
 
-- A resource's scripts and its `manifest.lua` stay on the server. They are never sent to a
+- A resource's scripts and its manifest stay on the server. They are never sent to a
   player.
 - A resource can also run a short **in-game function** in a player's game. Only that
   function's text is sent, when the server runs it.
@@ -191,22 +198,23 @@ page: HTML, CSS, JavaScript, images, fonts) and its **streamed assets** (the fil
 - The server checks every file when its resource starts: only the game's own formats, each with
   its header, no code of any kind. A file that fails stops its resource, and the console says
   which and why. Players' games check every file again, and its hash, before the game sees it.
-- What you allow is in `server.cfg`:
+- What you allow is in `server.toml`, under `[assets]`:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| [`assets`](ref:setting/assets) | `on` | Whether resources may stream assets at all. |
-| [`assets_replace`](ref:setting/assets_replace) | `on` | Whether a resource may replace the game's own assets, its textures among them (`replace`, `Textures.Replace`). |
-| [`assets_max_file_mb`](ref:setting/assets_max_file_mb) | `256` | The largest file, in MiB (at most 2048). |
-| [`assets_max_resource_mb`](ref:setting/assets_max_resource_mb) | `2048` | The most one resource streams, in MiB. |
-| [`assets_max_total_mb`](ref:setting/assets_max_total_mb) | `8192` | The most every running resource streams together, in MiB. |
-| [`assets_max_files`](ref:setting/assets_max_files) | `4096` | The most files every running resource streams together. |
-| [`assets_download_kib_player`](ref:setting/assets_download_kib_player) | `0` | Each player's download rate in KiB a second; 0 for no limit. |
-| [`assets_download_kib_total`](ref:setting/assets_download_kib_total) | `0` | Every player's downloads together, in KiB a second; 0 for no limit. |
+| [`enabled`](ref:setting/assets) | `true` | Whether resources may stream assets at all. |
+| [`replace`](ref:setting/assets_replace) | `true` | Whether a resource may replace the game's own assets, its textures among them (`replace`, `Textures.Replace`). |
+| [`max_file_mb`](ref:setting/assets_max_file_mb) | `256` | The largest file, in MiB (at most 2048). |
+| [`max_resource_mb`](ref:setting/assets_max_resource_mb) | `2048` | The most one resource streams, in MiB. |
+| [`max_total_mb`](ref:setting/assets_max_total_mb) | `8192` | The most every running resource streams together, in MiB. |
+| [`max_files`](ref:setting/assets_max_files) | `4096` | The most files every running resource streams together. |
+| [`download_kib_player`](ref:setting/assets_download_kib_player) | `0` | Each player's download rate in KiB a second; 0 for no limit. |
+| [`download_kib_total`](ref:setting/assets_download_kib_total) | `0` | Every player's downloads together, in KiB a second; 0 for no limit. |
 
-```cfg
-set assets_max_total_mb 4096
-set assets_download_kib_player 8192
+```toml
+[assets]
+max_total_mb = 4096
+download_kib_player = 8192
 ```
 
 - A resource whose files would go over a limit does not start, and the console says which
@@ -216,30 +224,26 @@ set assets_download_kib_player 8192
 - The server keeps the files' hashes in `db/asset-hashes.json`, so a restart does not read every
   file again. Deleting it costs one read of each file at the next start.
 
-## exec: more .cfg files
+## A list in a file of its own
 
-`exec file.cfg` runs another file's lines. It is how `server.cfg` pulls in
-`permissions.cfg`, and you can use it to split a long configuration:
+A long list can live in its own file. `include`, above the first `[table]` line of `server.toml`,
+reads other `.toml` files of the server's folder first:
 
-```cfg
-# server.cfg
-exec permissions.cfg
-exec resources.cfg
+```toml
+include = ["permissions.toml", "resources.toml"]
 ```
 
-```cfg
-# resources.cfg
-ensure [core]
-ensure [gameplay]
+```toml
+# resources.toml
+[resources]
+start = ["[core]", "[gameplay]"]
 ```
 
-- At start, `exec` reads the file as part of `server.cfg`. A loop of files including each
-  other, a file outside server.cfg's folder, or an unknown command stops the server, naming
-  the file and line.
-- On the console, `exec file.cfg` runs the file line by line while the server runs, and shows
-  each line. `set`, `ensure`, `add_ace` and the rest take effect at once. Lines that are only
-  read at start (`endpoint_add_udp`, `set license_key` and the like) are refused with a note.
-- A file must be inside server.cfg's folder, and files may nest at most 8 deep.
+The lists of all files add up, in the order the files are read: those a file includes, then its own.
+[More than one file](server-toml.md#more-than-one-file) has the rules.
+
+On the console, `exec resources.toml` reads the file while the server runs and starts what does not
+run yet. Resources that run are left alone.
 
 ## When a resource fails
 
@@ -247,9 +251,9 @@ A broken resource never stops the server. It is reported on the console and left
 others start normally. The report says what is wrong, in which file and on which line:
 
 ```text
-resource  error: chat did not start: manifest.lua:9: in `files`, `html/index.html` is not a .lua, .json or .txt file; scripts and their data are only those. A page's files (HTML, CSS, JavaScript, images, fonts) go in `files` of a resource with `ui_page`
-resource  error: jobs did not start: server.lua line 42: attempt to index a nil value (local 'job')
-resource  error: shops did not start: it depends on `money`, which did not load: `scripts` names money.lua, which does not exist in resources/[core]/money
+resource  error: chat did not start: manifest.pluto:9: in `files`, `html/index.html` is not a .pluto, .lua, .json, .txt or .png file; scripts and their data are only those. A page's files (HTML, CSS, JavaScript, images, fonts) go in `files` of a resource with `ui_page`
+resource  error: jobs did not start: server.pluto line 42: attempt to index a nil value (local 'job')
+resource  error: shops did not start: it depends on `money`, which did not load: `scripts` names money.pluto, which does not exist in resources/[core]/money
 ```
 
 `resources` on the console lists each resource with the same reason. Send that line to the
@@ -265,10 +269,11 @@ runs their resources from the `resources` folder, as above.
 On the portal a developer can upload resources as **assets** and assign them to their server
 (Assets, then the asset's page). When the server starts, it downloads each assigned asset, checks it
 against its SHA-256, and keeps it in memory only. An asset is a resource like any other, with
-its own `manifest.lua`. Start one by its asset name:
+its own manifest. Start one by its asset name:
 
-```cfg
-ensure my-asset
+```toml
+[resources]
+start = ["my-asset"]
 ```
 
 A new version of an asset loads at the next server start.
@@ -290,12 +295,39 @@ files. A resource reaches only its own folder, with plain names, and these limit
 | [`files_max_resource_mb`](ref:setting/files_max_resource_mb) | `256` | The most one resource keeps, every file together, in MiB. |
 | [`files_max_count`](ref:setting/files_max_count) | `1000` | The most files one resource keeps (at most 10000). |
 
-```cfg
-set files_max_resource_mb 1024
+```toml
+[files]
+max_resource_mb = 1024
 ```
 
 A write past a limit fails in the resource's script, which is told which limit; the files
 already kept stay as they were.
+
+## Recordings of players
+
+A resource may record a player's microphone or game ([Recordings of
+players](../developers/recordings.md)), if that player allowed it in their launcher before they joined. The
+recordings are kept in `db/recordings/`, one folder per resource, apart from its files. Voice
+takes about 14 MB an hour; the game's picture and sound about 400 MB an hour at 800 kbit/s and 720 MB at 1500.
+These limits hold:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| [`recordings_max_resource_mb`](ref:setting/recordings_max_resource_mb) | `1024` | The most one resource keeps, every recording together, in MiB; `0` turns recordings off. |
+| [`recordings_max_total_mb`](ref:setting/recordings_max_total_mb) | `8192` | The most every resource keeps together, in MiB. |
+| [`recordings_max_at_once`](ref:setting/recordings_max_at_once) | `32` | The most recordings under way on the whole server. |
+| [`recordings_max_minutes`](ref:setting/recordings_max_minutes) | `10` | The longest one recording runs, in minutes (at most 60). |
+| [`recordings_max_screen_kbps`](ref:setting/recordings_max_screen_kbps) | `1500` | The most kbit/s a screen recording is encoded at, 200 to 4000; a script that asks for more gets this. A recording made on a PC without an H.264 encoder keeps to it with a smaller picture, a lower quality and fewer frames. |
+
+```toml
+[recordings]
+max_resource_mb = 0
+```
+
+A recording that would pass a limit ends and keeps what it had, and a new one is refused. A
+recording cut off (the server stopped, the player left) is still a file that plays: the server
+keeps it as it was at its next start. Nothing deletes a recording by itself. Recordings are players' voices: delete those your server no
+longer needs, and say on your server's page what you record and why.
 
 ## Next
 

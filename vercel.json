@@ -5,7 +5,8 @@
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/docs", "destination": "/", "permanent": true },
-    { "source": "/docs/:path*", "destination": "/:path*", "permanent": true }
+    { "source": "/docs/:path*", "destination": "/:path*", "permanent": true },
+    { "source": "/owners/server-cfg", "destination": "/owners/server-toml", "permanent": true }
   ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
@@ -32,6 +33,13 @@
     {
       "source": "/catalog/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/schema/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
     },
     {
       "source": "/content/api.(.*).json",

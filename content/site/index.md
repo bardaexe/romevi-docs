@@ -11,7 +11,7 @@ section: Home
 ROME VI (Runtime Online Modding Engine VI) is a multiplayer platform for GTA VI. Players bring
 their own copy of the game, install ROME VI's launcher, and join servers that other people
 run. Each server has one mode, free roam, and its owner decides what happens there by adding
-**resources**: small programs written in Lua.
+**resources**: small programs written in Pluto, a superset of Lua.
 
 A resource's scripts run **on the server only**. The server owns the world, and it tells each
 player's game what to do. What a resource needs in a player's game it sends there: a page drawn
@@ -27,7 +27,7 @@ over the game, or a short in-game function the server runs in that game.
 
 ## The reference
 
-Every class and its members, hook, game native, `server.cfg` command and manifest key has its
+Every class and its members, hook, game native, `server.toml` setting, console command and manifest key has its
 own entry in the reference. The guides link to it like this:
 [`player:Spawn`](ref:method/Player:Spawn). The guides explain how things fit together; the
 reference lists every parameter.

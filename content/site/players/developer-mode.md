@@ -2,7 +2,7 @@
 title: Developer mode and custom builds
 description: Turn on Developer mode, play the Dev channel, start a build as the plain single-player game, and run a ROME VI build of your own from its folder.
 audience: players
-order: 6
+order: 7
 section: Playing
 ---
 
@@ -27,6 +27,11 @@ With it on, the launcher shows:
 - **Add your own build** on the PLAY page;
 - **Switch servers in place** under **Settings › Developer** (see
   [Switch servers in place](#switch-servers-in-place)).
+
+While Developer mode is on, your game records and sends no
+[gameplay telemetry](privacy.md#gameplay-telemetry). When you turn it off, recording on servers
+starts again at once, even while you play. The launcher does not ask you to accept the notice
+about it while Developer mode is on; it asks before your first join without it.
 
 ## Single player for testing
 

@@ -17,7 +17,7 @@ A script sees three kinds of names that ROME VI adds, and nothing else:
 
 | Kind | What it is | Called as | Names |
 | --- | --- | --- | --- |
-| Class | Something with objects: a player, a vehicle, a promise. | `Class.Function(...)` to find or make one, `object:Method(...)` on one. | `Player`, `Entity`, `Vehicle`, `Ped`, `Object`, `Pickup`, `Bucket`, `Door`, `RelationshipGroup`, `Interaction`, `Menu`, `Area`, `InGameFunction`, `Promise`, `Timer`, `Vector2`, `Vector3`, `Vector4` |
+| Class | Something with objects: a player, a vehicle, a promise. | `Class.Function(...)` to find or make one, `object:Method(...)` on one. | `Player`, `Entity`, `Vehicle`, `Ped`, `Object`, `Pickup`, `Bucket`, `Door`, `RelationshipGroup`, `WorldEvent`, `Interaction`, `Menu`, `Area`, `InGameFunction`, `Promise`, `Timer`, `Vector2`, `Vector3`, `Vector4` |
 | Group | Functions with no object. | `Group.Function(...)` | `Server`, `Resource`, `Event`, `Command`, `Permission`, `Storage`, `Files`, `Database`, `Json`, `Hash`, `Thread`, `Http`, `Nui`, `Discord`, `Fight`, `World`, `Streets`, `Key`, `Dialog`, `Voice`, `Textures` |
 | Natives | The game's own functions, by domain. | `player.Native.Ped.NAME(...)` on the server, `Native.Ped.NAME(...)` in an in-game function | `Native` |
 
@@ -27,7 +27,7 @@ function gives), [`Handler`](ref:class/Handler) (what registering a hook gives) 
 [`Arrival`](ref:class/Arrival) (a player while they connect, handed to
 [`Player.OnConnecting`](ref:hook/Player.OnConnecting)).
 
-Lua's own names stay as Lua has them: [`print`](ref:global/print),
+The language's own names stay as [Pluto](pluto.md) and Lua have them: [`print`](ref:global/print),
 [`require`](ref:global/require), `pairs`, `ipairs`, `tostring`, `pcall`, `string`, `table`,
 `math` and the rest of what the sandbox keeps ([Server scripts](server-scripts.md) lists it).
 Those are the only lower-case globals. Any other name does not exist, and using it is an
@@ -48,7 +48,7 @@ attempt to call a nil value (global 'GetPlayers')
 | Fields of plain tables (options, what a hook hands over, an HTTP response) | `camelCase` | `{ followRedirects = false }`, `hit.damage`, `response.status` |
 | Vector fields | Lower case | `position.x` |
 | Words for a fixed choice | Lower case, `-` between words | `'strict'`, `'owner-left'` |
-| Server settings | As in `server.cfg` | `Server.GetSetting('sv_maxclients', 32)` |
+| Server settings | As on the console | `Server.GetSetting('sv_maxclients', 32)` |
 | The game's names for its things | As the game has them | `'WEAPONSPEC_PISTOL_SERVICE_DEFAULT'`, `'airbus'` |
 
 Abbreviations are words: `Http`, `Nui`, `Json`, `Id`.
@@ -235,10 +235,12 @@ handler = Player.OnSpawned(function(player)
 end)
 ```
 
-**Hooks that ask.** Seven hooks are questions: [`Vehicle.OnProposed`](ref:hook/Vehicle.OnProposed),
+**Hooks that ask.** Ten hooks are questions: [`Vehicle.OnProposed`](ref:hook/Vehicle.OnProposed),
 [`Vehicle.OnEntering`](ref:hook/Vehicle.OnEntering), [`Pickup.OnPickingUp`](ref:hook/Pickup.OnPickingUp),
 [`Streets.OnProposed`](ref:hook/Streets.OnProposed), [`Player.OnMoneyChanging`](ref:hook/Player.OnMoneyChanging),
-[`Player.OnDamaged`](ref:hook/Player.OnDamaged) and [`Player.OnConnecting`](ref:hook/Player.OnConnecting). A handler that returns `false`
+[`Player.OnAmmoChanging`](ref:hook/Player.OnAmmoChanging),
+[`Player.OnDamaged`](ref:hook/Player.OnDamaged), [`WorldEvent.OnStarting`](ref:hook/WorldEvent.OnStarting),
+[`WorldEvent.OnRewarding`](ref:hook/WorldEvent.OnRewarding) and [`Player.OnConnecting`](ref:hook/Player.OnConnecting). A handler that returns `false`
 refuses; any other result allows. One refusal is enough, and every handler still runs. The
 answer is what the handler returns before it first waits: a handler that waits first has
 allowed.
@@ -282,7 +284,7 @@ give.
 | [`'taken'`](ref:reason/taken) | Someone or something already has it: a seat, a name. |
 | [`'locked'`](ref:reason/locked) | It is locked. |
 | [`'too-far'`](ref:reason/too-far) | It is too far away. |
-| [`'in-vehicle'`](ref:reason/in-vehicle) | The player sits in a vehicle. |
+| [`'in-vehicle'`](ref:reason/in-vehicle) | The player or ped sits in a vehicle. |
 | [`'bucket'`](ref:reason/bucket) | The two are in different routing buckets. |
 | [`'not-yours'`](ref:reason/not-yours) | Another resource made it, and only that one may change it. |
 | [`'refused'`](ref:reason/refused) | A handler of a hook that asks refused it. |

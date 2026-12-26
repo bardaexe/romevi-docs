@@ -5,7 +5,7 @@
 import type { Json } from './context.ts';
 
 /** The reference's schema this generator reads. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** The kinds that have a list page, in the order of the reference's index and the sidebar. */
 export const KINDS: { kind: string; key: string; title: string; description: string }[] = [
@@ -15,9 +15,9 @@ export const KINDS: { kind: string; key: string; title: string; description: str
     title: 'Classes and groups',
     description: 'Everything a script calls, by its home: `Player`, `Vehicle`, `Thread`, `Event`… Each page has the functions, methods, properties and hooks, with an example of each.',
   },
-  { kind: 'manifest', key: 'manifest', title: 'Manifest keys', description: 'What a resource’s `manifest.lua` may say.' },
-  { kind: 'command', key: 'commands', title: 'Commands', description: 'Console commands and server.cfg lines.' },
-  { kind: 'setting', key: 'settings', title: 'Settings', description: 'The server’s own `set <name> <value>` settings.' },
+  { kind: 'manifest', key: 'manifest', title: 'Manifest keys', description: 'What a resource’s `manifest.pluto` may say; `manifest.lua` is read too.' },
+  { kind: 'command', key: 'commands', title: 'Commands', description: 'What the server’s console takes, and resources and players with permission.' },
+  { kind: 'setting', key: 'settings', title: 'Settings', description: 'The keys of `server.toml`, each with its table, its range and its name on the console.' },
   { kind: 'shape', key: 'shapes', title: 'Tables', description: 'Plain tables with named fields: what a hook hands over, options, answers.' },
   { kind: 'reason', key: 'reasons', title: 'Reasons', description: 'The words a method gives after `false`, when it could not do what it was asked.' },
   { kind: 'global', key: 'globals', title: 'Lua globals', description: 'Lua’s own names whose behaviour ROME VI defines.' },

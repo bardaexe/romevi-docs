@@ -2,7 +2,7 @@
 title: In the game
 description: Running and sprinting indoors, how other players are shown, the keys the game shows, the map, and a world that never pauses, on every server.
 audience: players
-order: 5
+order: 6
 section: Playing
 ---
 
@@ -119,6 +119,14 @@ sound and work as the game's own: the use key you set, the menu keys to move, ch
 While such a menu is open, attacking, aiming, the phone and getting into a vehicle do nothing;
 go back on its first page to close it. The pause menu and the map close it too.
 
+## A server's files that arrive while you play
+
+A server can start new resources with their own textures, models and map files while you play. They are
+downloaded at once if you allowed the server that before you joined (**Download files while you play**),
+up to 512 MB a visit. Otherwise they wait: you see the game's own things in their place, and your next join
+asks about them. Nothing asks you while you play
+([What you are asked before you join](joining.md#what-you-are-asked-before-you-join)).
+
 ## The map
 
 On most servers the whole map is uncovered from the start: no fog on the radar or on the pause
@@ -145,9 +153,19 @@ you are in a server's world:
   D-pad), the other menus that slow the game, the focus ability, slow motion when you die, and a
   server's own scripts all keep the game at normal speed. A server's resources may speed time up,
   but never slow it below normal.
+- **Traffic lights are the same for everyone.** The lights at a junction follow the server's
+  clock, so you and the drivers next to you see the same light at the same moment. When you
+  arrive in a server's world the lights may change at once, as they move from your game's own
+  timing to the server's.
 
 In the story, and while you join, the game pauses and slows as it always does. Neither you nor a
 server can turn this off.
+
+## The pause menu on a server
+
+The pause menu has no **Game** entry on a server: saving, loading and starting a new game belong to
+the story. It is back when you play the story. To leave, open ROME VI's overlay, which has **Leave
+the server** and **Quit game**, or press Alt+F4.
 
 ## Parts of the game a server turns off
 

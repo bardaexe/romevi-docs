@@ -12,7 +12,7 @@ In the story, a player earns weapons, parts, clothes and styles as they play. A 
 story, so nobody could ever earn them there. ROME VI opens them all from the first minute, for
 every player, and gives you one setting per kind to turn the game's own locks back on.
 
-Every setting is on by default, and you can change it in `server.cfg` or on the console while
+Every setting is on by default, and you can change it in `server.toml` or on the console while
 the server runs.
 
 | Setting | What it opens |
@@ -28,11 +28,13 @@ the server runs.
 | [`unlock_hair`](ref:setting/unlock_hair) | Hair, facial hair and eyebrows, and their colours |
 | [`unlock_makeup`](ref:setting/unlock_makeup) | Make-up |
 | [`unlock_tattoos`](ref:setting/unlock_tattoos) | Every tattoo |
+| [`unlock_radio`](ref:setting/unlock_radio) | The radio station and the songs and shows the story adds later |
 
-```cfg
+```toml
+[unlocks]
 # Players earn their tattoos and their weapon looks here.
-set unlock_tattoos off
-set unlock_weapon_skins off
+tattoos = false
+weapon_skins = false
 ```
 
 ## What off looks like
@@ -49,10 +51,10 @@ only a few vehicle parts, liveries and wheels. No paint was locked at all, so
 ## Doors
 
 The doors the story keeps locked are open by default too, with a switch of their own that works
-the other way round, because it is about the locks: `set story_door_locks on` gives the story's
+the other way round, because it is about the locks: `story_door_locks = true` under `[game]` gives the story's
 locks back. A door a resource locks stays locked either way. About one locked door in ten is held
 shut by the game in another way and may stay shut. See
-[Deaths and doors](server-cfg.md#game-systems).
+[Deaths and doors](server-toml.md#game-systems).
 
 ## Off does not mean earned
 
@@ -61,7 +63,7 @@ players should earn them, a resource has to open them, for one player or for a
 [routing bucket](../developers/routing-buckets.md):
 
 ```lua
--- server.cfg has: set unlock_vehicle_liveries off
+-- server.toml has, under [unlocks]: vehicle_liveries = false
 Command.Register('liveries', function(admin, args)
     local player = Player.Get(args[1])
     if player then player:SetGameSystem('unlock_vehicle_liveries', true) end
@@ -69,12 +71,13 @@ end, { params = { { name = 'id', type = 'integer' } }, restricted = true })
 ```
 
 The developer guide's [Game systems](../developers/game-systems.md#liveries-a-player-has-to-earn)
-has complete examples.
+has complete examples, also for selling
+[single items](../developers/game-systems.md#one-item-for-one-player).
 
 ## What the settings do not do
 
 - They open no shop and no place. The kinds of place have
-  [settings of their own](server-cfg.md#map-and-places), such as `gun_shops` and `mod_shops`.
+  [settings of their own](server-toml.md#map-and-places), such as `gun_shops` and `mod_shops`.
 - They start no mission, activity or street event (`activities` and `world_events` do that part).
 - They do not reveal the map (`map_revealed`).
 - They give nobody anything. A player still has to buy, find or be given an item.
@@ -87,15 +90,27 @@ has complete examples.
 | --- | --- |
 | What comes with a paid edition of the game, an early order or a subscription | It is bought, not earned by playing. The game decides it for each player as it always does. |
 | The game's features and story steps, such as the bank's savings account, the phone's locked parts, ammunition crafting and the tools for stealing cars | They are not items of these kinds, and some of them would do harm: one freezes the player's bank account. |
-| Radio stations the story adds later | Not opened by these settings. |
 | The special ability | Always off on a server: it slows time, which players share. |
 | The story's characters, their contacts and messages | They belong to the story, which a server does not run. |
+
+## The radio
+
+A new game has 22 stations on its radio wheel. One more station, and some of the songs and shows of
+most stations, come only as the story goes on. With `unlock_radio on` every player has them from
+the start. Some shows may talk about things that happen in the story.
+
+The radio is the one unlock that changes something in the player's game: it is opened when the
+player is in your world and locked again, exactly as far as it was opened, when the setting is
+off or the player leaves. A game on a ROME VI server also refuses to save the story, so this does
+not stay with the player. If a player's game cannot refuse that, the radio is left as it is, and
+`framework.log` says so. **Not checked in the game yet.**
 
 ## Changing a setting while the server runs
 
 `set unlock_clothing off` on the console reaches every game within a moment; nobody has to join
 again. A list a player has open may have to be closed and opened once. When a player leaves, their
-game has its own locks again: nothing is written to the game, and nothing gets into a save.
+game has its own locks again. Apart from the radio, nothing in the game is changed for an
+unlock, so there is nothing a save could keep.
 
 A player's `framework.log` names the kinds that are open (`unlocks: open: ...`). If it says that
 the game build is not known, the settings do nothing in that game until ROME VI is updated for it.

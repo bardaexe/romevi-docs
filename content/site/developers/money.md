@@ -19,8 +19,8 @@ database, across visits and restarts. Your resources read and change them with m
 - A change that takes more than there is is **refused with `not-enough`, and nothing is taken**.
 - The money belongs to the player's portal account ([`player.Account`](ref:property/Player.Account)),
   on this server only. It is the same whichever routing bucket they are in.
-- A player the server sees for the first time starts with what the owner set in `server.cfg`:
-  `set money_start_cash` and `set money_start_bank` (both 0 unless set).
+- A player the server sees for the first time starts with what the owner set in `server.toml`:
+  `start_cash` and `start_bank` under `[money]` (both 0 unless set).
 
 ## In the player's game
 
@@ -212,7 +212,7 @@ end)
 | --- | --- |
 | `account` | `'cash'` or `'bank'`. |
 | `old`, `new` | The balance before and after. |
-| `cause` | Why: `'script'` (a resource), `'console'` (the console's `money`), and from the player's game `'transfer'` (an ATM or the bank app), `'gain'` (money the game handed out: loot, a sale) or `'spend'` (money the game took: a fee, a bet, a purchase). `'purchase'` is kept for a later update that tells a purchase apart from other spends; the game does not report it yet. |
+| `cause` | Why: `'script'` (a resource), `'console'` (the console's `money`), and from the player's game `'transfer'` (an ATM or the bank app), `'gain'` (money the game handed out: loot, a sale) or `'spend'` (money the game took: a fee, a bet, a purchase in a shop). `'purchase'` is a price the server set itself: a fill-up at a gas station ([Fuel](vehicles.md#fuel)). Refused, the tank is not filled either. |
 
 The hook runs shortly after the change, never in the middle of the call that made it: a
 handler that changes money again does not run inside your own `AddCash`.
@@ -235,28 +235,68 @@ end)
 Refused, the server's balances stay as they were, and the player's game is given them back: the
 cash it handed out leaves the wallet again.
 
+For cash from one of the game's own street events, `change.event` is the
+[`WorldEvent`](world-events.md) it is from. The server has cut it to the owner's limit by then.
+
 A transfer asks once for each balance it moves; refusing either refuses both. As with every hook
 that asks, the answer is what the handler returns before it first waits.
 
-The owner can also turn the game's handouts off for the whole server with
-`set money_from_game off`: then every `'gain'` is refused before any handler is asked, while
-transfers and spends still count.
 With `set money_enabled off` nothing is asked: every change the game makes is refused (see
-[Running your own money](#running-your-own-money)).
+[Running your own money](#running-your-own-money)). Otherwise the owner says with
+[`money_from_game`](ref:setting/money_from_game) what a `'gain'` needs:
 
-**Until anti-cheat exists, what a player's game reports is the game's word.** A modified game can
-report money it never had. `Player.OnMoneyChanging` and `money_from_game off` are the tools
-against that for now.
+| `money_from_game` | A `'gain'` counts |
+| --- | --- |
+| `on` | unless a handler refuses it |
+| `log` (the default) | the same, and the server's log says when no handler agreed to it |
+| `spend` | only when a handler agrees, by returning `true` |
+| `off` | never; no handler is asked |
+
+Transfers and spends count in every case, unless a handler refuses them. A resource that wants
+some of the game's own money to count returns `true` for it, so it works whatever the owner set:
+
+```lua
+Player.OnMoneyChanging(function(player, change)
+    if change.cause == 'gain' and change.new - change.old <= 200 then
+        return true
+    end
+end)
+```
+
+### While a page has the machine
+
+A resource can put its own page on the glass of the game's cash machines while players use them
+(see "A screen the player uses" in [Pages in the world](world-pages.md)). While a player's
+screen shows such a page, the game's own menu still runs under it, unseen: so every transfer the
+player's game makes by itself in that time is refused at once, without asking
+`Player.OnMoneyChanging`, and the game is given the server's balances back. Gains and spends are
+asked as always, and other players' transfers too. When the visit ends, the player's transfers are
+asked again. The page moves money with the server's methods instead:
+[`player:Deposit`](ref:method/Player:Deposit) and `player:Withdraw`, called from the page's
+`Nui.call` handlers on the server.
+
+This keeps a hidden menu from moving money by accident; it is no rule of your bank. Whether a page
+is up is the word of the player's game, and a transfer it makes without one is asked like any
+other. A bank with rules of its own, such as fees or limits, refuses every transfer of the game:
+
+```lua
+Player.OnMoneyChanging(function(player, change)
+    if change.cause == 'transfer' then return false end
+end)
+```
 
 ## Running your own money
 
 A server whose resources keep money their own way (per character, in several currencies, shown
-in their own page) turns the server's money off in `server.cfg`:
+in their own page) turns the server's money off in `server.toml`:
 
-```cfg
-set money_enabled off
-set banks off
-set atms off
+```toml
+[places]
+banks = false
+atms = false
+
+[money]
+enabled = false
 ```
 
 While it is off:
@@ -273,6 +313,10 @@ While it is off:
   owner leaves on (banks, cash machines, shops) still run the game's own money, which is why the
   example turns `banks` and `atms` off with it.
 - The console's `money` answers "Money is off on this server (set money_enabled on)."
+
+A resource that runs its own bank can still use the game's cash machines as its own: with
+`atms = false` under `[places]`, it finds them with `MapProp.FindNear` and puts its page there
+([Pages in the world](world-pages.md#at-one-of-the-maps-own-props)).
 
 A resource reads the switch with
 [`Server.GetSetting('money_enabled', true)`](ref:function/Server.GetSetting) and keeps its own
@@ -329,6 +373,7 @@ it changes nothing and says so.
 
 ## What the server keeps
 
-The balances are in the server's `db/world.sqlite`, one row per portal account. Every change is
-written at once, in one transaction, and the database itself refuses a balance below 0 or above
-2,147,483,647. Keep this file when moving the server: it holds everyone's money.
+The balances are in the server's `db/world.sqlite`, one row per portal account. Every change
+counts at once and is written to the file right behind it, so nobody waits for the disk
+([what a crash can lose](../owners/index.md#when-the-disk-is-slow)). The database itself refuses a
+balance below 0 or above 2,147,483,647. Keep this file when moving the server: it holds everyone's money.

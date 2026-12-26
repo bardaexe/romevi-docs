@@ -8,7 +8,7 @@ section: The shared world
 
 # Voice
 
-When the server's owner turns voice on (`set voice_radius` in `server.cfg`), players hear the
+When the server's owner turns voice on (`radius` under `[voice]` in `server.toml`), players hear the
 players near them. Each player's game sends its speech to the server, and the server hands it on
 at once to everyone who should hear it: the game never decides who hears whom. Your resources
 decide how far each voice carries, and who hears whom from anywhere, with the
@@ -29,6 +29,23 @@ decide how far each voice carries, and who hears whom from anywhere, with the
 
 While the server has no voice, every change answers `false, 'unsupported'` and nothing is kept.
 [`Voice.IsEnabled()`](ref:function/Voice.IsEnabled) says which.
+
+While a player talks, their mouth moves: each game plays the game's own talking clip on the face of every
+player whose voice it plays, and on its own player's while their voice goes out. Nothing more is sent for
+it, so nobody sees a mouth move whose voice they do not hear.
+
+- The clip is short and starts again while the player talks: a mouth may move for up to a second and a
+  half after they stopped.
+- A player who holds the talk key without speaking moves no mouth. Loud noise from their microphone does.
+- The dead do not talk, and a face your resource animates with `PLAY_FACIAL_ANIM` is left alone for ten
+  seconds.
+- While your resource [records a player's game](recordings.md#recording-the-game), that game moves only the
+  mouths of those whose voice is in the recording.
+- The owner turns it off with [`voice.talking_faces = false`](ref:setting/talking_faces); a resource turns
+  it off for one player's game, or a bucket's, as any [game system](game-systems.md)
+  (`player:SetGameSystem('talking_faces', false)`).
+
+Not checked in the game yet.
 
 ## Ranges
 
@@ -346,6 +363,41 @@ stops, and any resource may change them. So do effects, and the effect of a chan
 channel is empty. A player's range, transmitting, channels, mutes, volumes, channel volumes and
 effects go when they leave the server. Nothing of it is saved across restarts: set your ranges and
 effects when your resource starts.
+
+## Recording a player
+
+A resource can record a player's microphone into a file, if the player allows it before they join:
+see [Recordings of players](recordings.md).
+
+## Playing a recording
+
+[`VoicePlayback.Play(name, options)`](ref:function/VoicePlayback.Play) plays one of your
+resource's voice recordings through voice, in real time:
+
+- `players`: these players hear it wherever they are in the world, as on a channel;
+- or `position` (with `range`, 1 to 100 metres, 25 unless set, and `bucket`): everyone near
+  hears it from there, faded with distance, as a player standing there would be;
+- `effect` (a voice effect's name), `volume` (0 to 200 percent) and `from` (seconds in);
+- `recordable = true`: a recording of a listener's game ([`player:RecordScreen`](recordings.md#recording-the-game))
+  holds it too. Without it, it is left out there. Say so only for a recording whose speaker your server
+  may still record.
+
+```lua
+Command.Register('listen', function(player, args)
+    local playback = VoicePlayback.Play(args[1], { players = { player }, effect = 'radio' })
+    return 'Playing ' .. playback.Name
+end, { params = { { name = 'name', type = 'string' } } })
+```
+
+It plays as a speaker no player is: a player's mute or volume of another player never reaches it.
+A listener hears at most 4 playbacks at once, and the server plays at most 16.
+[`playback:Stop()`](ref:method/VoicePlayback:Stop) ends one, and
+[`VoicePlayback.OnEnded`](ref:hook/VoicePlayback.OnEnded) says how each ended (`finished`,
+`stopped`, `missing`).
+
+**Listeners cannot tell a recording from live speech.** Their game shows no sign of it. Say in your
+resource that it is one (a line of chat, a phone's voicemail screen, a tone before it), and never play
+a recording as if the player were speaking now.
 
 ## Limits
 

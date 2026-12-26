@@ -173,6 +173,10 @@ A value out of range is a mistake and raises. A vehicle's health, and whether it
 its simulating game's word: that game's physics damages it. The server computes no damage to
 vehicles itself.
 
+The owner's setting [`vehicle_repair_from_game`](ref:setting/vehicle_repair_from_game) says whether
+that game may also raise the health. With `off` it only falls in a game's reports, so a repair is
+your resource's: set the health with the methods above.
+
 ```lua
 Command.Register('fix', function(player)
     if not player then return end
@@ -186,7 +190,8 @@ end)
 
 ## Doors
 
-The server keeps each of a vehicle's six doors open or shut, and every game shows them so.
+The server keeps every door of a vehicle open or shut, and every game shows them so: the four
+side doors, the hood, the boot and any further door the model has.
 
 | Method | Returns | Meaning |
 | --- | --- | --- |
@@ -194,7 +199,7 @@ The server keeps each of a vehicle's six doors open or shut, and every game show
 | [`vehicle:GetOpenDoors()`](ref:method/Vehicle:GetOpenDoors) | `integer[]` | The open doors' numbers, rising. Empty when none is open or the vehicle is gone. |
 | [`vehicle:SetDoorOpen(door, open)`](ref:method/Vehicle:SetDoorOpen) | `boolean, reason?` | Opens or shuts it in every game. `gone`, or `destroyed` for a wreck. |
 
-A door is the game's number, 0 to 5; any other number raises:
+A door is the game's number, 0 to 31; any other number raises:
 
 | Door | Number |
 | --- | --- |
@@ -204,9 +209,11 @@ A door is the game's number, 0 to 5; any other number raises:
 | Rear right | 3 |
 | Hood | 4 |
 | Boot | 5 |
+| A vehicle's further doors | 6 to 31 |
 
 These numbers were read on one car; whether a two-door car, a van or a motorbike uses them the
-same way is not known yet.
+same way, and which number each further door has, is not known yet (the game's own missions open
+door 17 most often). Open the door in the game and look at `GetOpenDoors`.
 
 - The game that drives the car opens or shuts that door alone and drives on: a door opened at
   speed does not set the car back. While the door swings, the server keeps it as the resource
@@ -214,7 +221,9 @@ same way is not known yet.
 - A player who opens or shuts a door by hand changes it too: the game that simulates the car tells
   the server, parked or driven. There is no hook for it; a resource that needs to know reads
   `IsDoorOpen`.
-- A door the model lacks, or one torn off, takes the value and shows nothing.
+- A door the model lacks, or one torn off, takes the value and shows nothing, and reads as shut
+  again once a game simulates the vehicle. Each game asks its copy which doors it has and touches
+  only those.
 - A car nobody is near keeps its doors: a player who comes to it finds them as the server has
   them.
 - One door is open or shut: there is no angle, no "keep open" and no "held shut". Those stay the
@@ -232,32 +241,94 @@ Command.Register('openboot', function(player)
 end)
 ```
 
+## Where its parts are
+
+`car:GetBonePosition('boot')`, `'bonnet'`, `'engine'`, `'fuel_cap'`, `'door_dside_f'` (the driver's door),
+`'wheel_lf'` or `'seat_pside_f'` say where that part of a car is: see
+[Bones and sizes](peds-and-objects.md#bones-and-sizes).
+
+## Towing
+
+[`vehicle:AttachTo(truck, { offset = ... })`](ref:method/Vehicle:AttachTo) hangs a vehicle on another
+one, the same in every game, until [`vehicle:Detach()`](ref:method/Vehicle:Detach): see
+[A prop in a hand, a car on a truck](peds-and-objects.md#a-prop-in-a-hand-a-car-on-a-truck).
+
 ## Fuel
 
 The game has fuel of its own: an engine that runs, electric or not, slowly empties its vehicle's
 tank, down to empty. How fast is the server owner's
-[`vehicle_fuel_use`](ref:setting/vehicle_fuel_use): 1 is the game's own amount, 0 none at all. The
-game that simulates a vehicle uses its fuel. The level is not shared: when another player's game
-takes a vehicle over, it goes on from the level its own copy has.
+[`vehicle_fuel_use`](ref:setting/vehicle_fuel_use): 1 is the game's own amount, 0 none at all.
 
-The game's gas stations fill no tank on a server yet, so a resource does it, with the game's own
-call in the game that simulates the vehicle:
+The server holds what is in every tank, from `0.0` (empty) to `1.0` (full) in steps of 0.005. A
+vehicle starts with the level its game gave it. From then on the level falls as the game that
+simulates the vehicle uses fuel, and rises only by the server's word. The next player who drives the
+car goes on from the same level.
+
+| Call | Returns | Meaning |
+| --- | --- | --- |
+| [`vehicle:GetFuel()`](ref:method/Vehicle:GetFuel) | `number?` | The level the server holds; nil until it is known, and for a vehicle without a tank. |
+| [`vehicle:SetFuel(level)`](ref:method/Vehicle:SetFuel) | `boolean, reason?` | Sets it in every game, 0 to 1; another level raises. |
 
 ```lua
 Command.Register('refuel', function(player)
-    if not player then return end
-    local vehicle = player:GetVehicle()
-    local simulator = vehicle and vehicle:GetSimulator()
-    if simulator then
-        -- 0.0 is an empty tank, 1.0 a full one.
-        simulator.Native.Vehicle._SET_PETROL_LEVEL_FRACTION(vehicle, 1.0)
-    end
+    local vehicle = player and player:GetVehicle()
+    if vehicle then vehicle:SetFuel(1.0) end
 end)
 ```
 
-A resource with a fuel system of its own keeps its number on the vehicle
-([data on entities](entity-data.md)), and its server sets `vehicle_fuel_use 0` so the game's tank
-does not empty beside it. None of this is checked in the game yet.
+Use `SetFuel`, not `_SET_PETROL_LEVEL_FRACTION` in one player's game: a level that rises there without
+the server's word is put back within seconds. What a car does with an empty tank is not checked in the
+game yet, nor is anything else in this section.
+
+### At the game's gas stations
+
+> The game does not offer its pumps on a server yet, so nobody can fill up at one so far. The server's
+> side is ready for when it does.
+
+While the owner's [`gas_stations`](ref:setting/gas_stations) is on (it is off unless they turn it on), a
+player can fill up a car that stands still at one of the game's gas stations. The server knows where
+those are, and the price is the server's: the litres that went in, times the owner's
+[`fuel_price`](ref:setting/fuel_price). The game that simulates the car only says that it was filled up;
+what it says of a price does not count.
+
+[`Player.OnMoneyChanging`](ref:hook/Player.OnMoneyChanging) is asked first, with the cause
+`'purchase'`. It is paid in cash, and what that lacks from the bank. When a resource refuses it, or the
+player has too little, nothing is paid and the tank goes back to what it held. It costs nothing on a
+server that keeps no money and for a player without a portal account.
+[`Vehicle.OnFilledUp`](ref:hook/Vehicle.OnFilledUp) hears each one that went through:
+
+```lua
+Vehicle.OnFilledUp(function(vehicle, player, fillUp)
+    -- from and to: 0 is an empty tank, 1 a full one. cost: whole dollars.
+    print(('%s filled up from %.2f to %.2f for $%d'):format(player.Name, fillUp.from, fillUp.to, fillUp.cost))
+end)
+```
+
+A tank counts as one of 50 litres until the games of two players with an account said the same size for
+the vehicle's model; from then on it is that size.
+
+### A fuel system of your own
+
+Set `vehicle_fuel_use 0`, so the game's tank does not empty beside yours, and leave `gas_stations`
+off when your resource has pumps of its own. Keep the level in the vehicle's
+[entity data](entity-data.md), so every resource reads the same number and a HUD hears each change
+with [`Entity.OnDataChanged`](ref:hook/Entity.OnDataChanged). The resource's own timer burns it
+while the engine runs:
+
+```lua
+-- Litres a second at a standstill with the engine on, and more for each metre a second.
+local IDLE_BURN, BURN_PER_SPEED = 0.01, 0.002
+
+Timer.Every(1000, function()
+    for _, vehicle in ipairs(Vehicle.All()) do
+        local level = vehicle:GetData('fuel')
+        if level and vehicle:IsEngineOn() then
+            level = math.max(0, level - IDLE_BURN - BURN_PER_SPEED * (vehicle:GetSpeed() or 0))
+            vehicle:SetData('fuel', level)
+        end
+    end
+end)
+```
 
 ## Seats
 
@@ -306,13 +377,13 @@ it again afterwards, and the last choice wins.
 | [`vehicle:GetRadioStation()`](ref:method/Vehicle:GetRadioStation) | `integer\|'off'\|'server'\|nil` | The station: the hash of the game's name for it, `'off'`, `'server'` for the server's own station, or nil when nothing is known yet. |
 | [`vehicle:SetRadioStation(station)`](ref:method/Vehicle:SetRadioStation) | `boolean, reason?` | Tunes it for everyone: a station's name or hash, `'off'`, `'server'`, or nil to leave it to the games again. |
 
-The **server's own station** is a stream on the web that the owner names in server.cfg
+The **server's own station** is a stream on the web that the owner names in `server.toml`
 ([`radio_station_url`](ref:setting/radio_station_url) and
 [`radio_station_name`](ref:setting/radio_station_name)). A car tuned to `'server'` turns the
 game's radio off and plays the stream instead: loudest in the car, a little softer just outside
 it, and fading out 25 m away. Each player's game fetches the stream itself, so it must be an
-`https://` address on a host name. A player hears it only once they allowed its site for your
-server (the game asks them once, as for the sites your pages list); until then it is silent for
+`https://` address on a host name. A player hears it only if they allowed its site for your
+server before they joined, as for the sites your pages list; otherwise it is silent for
 them. A driver can only leave the server's station with the game's own
 controls (by tuning another station): only a resource puts a car on it.
 
@@ -437,6 +508,67 @@ end)
 
 Being fireproof is built and unit-tested, and not yet tried in the game.
 
+### Held in place, and invincible
+
+| Method | Returns | Meaning |
+| --- | --- | --- |
+| [`vehicle:SetFrozen(on)`](ref:method/Vehicle:SetFrozen) | `boolean, reason?` | Holds it where it is in every game, or lets it go. `SetPosition` and `SetRotation` still move it. |
+| [`vehicle:IsFrozen()`](ref:method/Vehicle:IsFrozen) | `boolean` | Whether a resource holds it. |
+| [`vehicle:SetInvincible(on)`](ref:method/Vehicle:SetInvincible) | `boolean, reason?` | Nothing damages it in any game, or things do again. |
+| [`vehicle:IsInvincible()`](ref:method/Vehicle:IsInvincible) | `boolean` | Whether a resource made it invincible. |
+
+```lua
+-- A car on show: it neither moves nor gets a scratch, and nobody gets in.
+local function show(model, position)
+    local car = Vehicle.Create(model, position)
+    car:SetFrozen(true)
+    car:SetInvincible(true)
+    return car
+end
+```
+
+The server holds both: it does not take a new place of a frozen vehicle, nor damage of an invincible
+one, from any game. A resource's own calls (`SetBodyHealth`, `SetCondition`, `Destroy`) still count.
+Not yet tried in the game.
+
+## Alarm
+
+A car's alarm sounds for every player near it, at the same car. The server keeps whether it
+sounds: a player who comes near later hears it too.
+
+| Call | Returns | Meaning |
+| --- | --- | --- |
+| [`vehicle:IsAlarmOn()`](ref:method/Vehicle:IsAlarmOn) | `boolean` | Whether its alarm sounds, as the server has it. |
+| [`vehicle:SetAlarm(on)`](ref:method/Vehicle:SetAlarm) | `boolean, reason?` | Starts it in every game, or ends it. A wreck's does not start (`'destroyed'`). |
+
+An alarm starts when a resource starts it, or when a player's game says one went off on its car:
+the game that simulates the car, the game of a player who sits in it, or of one who stands within
+30 metres of it. It ends in one of these ways, whichever comes first:
+
+- the game's own alarm runs out in the game that simulates the car;
+- a resource ends it;
+- the car is wrecked or leaves the world;
+- it has sounded for about two minutes (the game's own lasts one to two).
+
+Each start and end is told to [`Vehicle.OnAlarmChanged`](ref:hook/Vehicle.OnAlarmChanged) with
+its reason: `'game'` (the player's game that said it is the fourth argument: they were at or near
+the car, which is no proof they set it off), `'resource'`, `'timeout'` or `'destroyed'`. A car
+whose model has no alarm may take `SetAlarm(true)` and end at once with `'game'`.
+
+```lua
+Vehicle.OnAlarmChanged(function(vehicle, on, reason, player)
+    if not on or reason ~= 'game' then return end
+    local owner = vehicle:GetCreator()
+    if Player.Is(owner) then
+        owner:Notify('The alarm of your car went off')
+    end
+end)
+```
+
+A car that is not shared yet, such as a parked car of the streets nobody has driven, sounds only in
+the game that has it. Once it is shared (a player drives off in it), it arrives sounding and every
+game near hears it.
+
 ## Locking the engine
 
 A resource can lock a car's engine: it is turned off, and it stays off for everyone, in every
@@ -482,7 +614,7 @@ The numbers are the game's:
 
 | List | Numbers | Which |
 | --- | --- | --- |
-| `doorsOff` | 0 to 5 | The six doors, the bonnet and the boot among them. |
+| `doorsOff` | 0 to 31 | The doors, the bonnet and the boot among them, by the numbers of [Doors](#doors). |
 | `tyresBurst` | 0 to 5 | The wheels. |
 | `windowsGone` | 0 to 11 | The windows and the windscreens. A model has some of them. |
 
@@ -572,6 +704,7 @@ end)
 | [`Vehicle.OnLeft(fn)`](ref:hook/Vehicle.OnLeft) | `fn(vehicle, player, seat)` | A player left a seat. |
 | [`Vehicle.OnPedLeft(fn)`](ref:hook/Vehicle.OnPedLeft) | `fn(vehicle, ped, seat)` | A ped left a seat. |
 | [`Vehicle.OnConditionChanged(fn)`](ref:hook/Vehicle.OnConditionChanged) | `fn(vehicle, condition, previous)` | A door, tyre or window broke, or a resource changed them. |
+| [`Vehicle.OnAlarmChanged(fn)`](ref:hook/Vehicle.OnAlarmChanged) | `fn(vehicle, on, reason, player)` | Its alarm started or ended ([Alarm](#alarm)). |
 | [`Vehicle.OnDestroyed(fn)`](ref:hook/Vehicle.OnDestroyed) | `fn(vehicle)` | It was wrecked: in its simulating game, or by `vehicle:Destroy()`. |
 | [`Entity.OnCreated(fn)`](ref:hook/Entity.OnCreated) | `fn(entity, creator)` | An entity came into the world. `creator` is a `Player`, a resource's name, or nil. |
 | [`Entity.OnRemoved(fn)`](ref:hook/Entity.OnRemoved) | `fn(entity, reason)` | An entity left the world. Its properties still read. |
@@ -616,6 +749,15 @@ creator.
 Once a vehicle has left the world its properties still read, its `Get...` methods return nil, its
 `Is...` methods return false, and anything that would change it returns `false, 'gone'`. That is
 never an error.
+
+**When that game stops answering.** A game can hang or load while its player is still connected.
+What it says nothing about for 3 seconds goes to another game nearby, which goes on from there; this
+holds for vehicles, peds and loose objects alike, and a vehicle goes with the peds in it. When no
+other game is near, it **waits**: it stands where it is, in the air and on the water too, with
+everything the server keeps of it (seats, health, damage, doors, a ped's task), and goes on as fast
+as it was once a game can take it. While it waits `GetSimulator()` is nil and its speed is 0. A
+vehicle a player drives stays that player's and stands still until their game answers.
+[`Entity.OnSimulatorChanged`](ref:hook/Entity.OnSimulatorChanged) tells you of each change.
 
 ## When vehicles leave the world
 
@@ -731,82 +873,42 @@ higher one off.
 Parts, their removal and the upgrades are built on the server and in the game client, unit-tested,
 and **not tried in the game yet**; the names a preset or a part goes by depend on the game.
 
-## Fuel
-
-The server has no fuel of its own: fuel is a number a resource keeps, and how fast a car burns
-it is that resource's choice. Keep the level in the vehicle's [entity data](entity-data.md), so
-every resource reads the same number and a HUD hears each change with
-[`Entity.OnDataChanged`](ref:hook/Entity.OnDataChanged). The resource's own timer burns it while
-the engine runs.
-
-```lua
--- Litres a second at a standstill with the engine on, and more for each metre a second.
-local IDLE_BURN, BURN_PER_SPEED = 0.01, 0.002
-
-Timer.Every(1000, function()
-    for _, vehicle in ipairs(Vehicle.All()) do
-        local level = vehicle:GetData('fuel')
-        if level and vehicle:IsEngineOn() then
-            level = math.max(0, level - IDLE_BURN - BURN_PER_SPEED * (vehicle:GetSpeed() or 0))
-            vehicle:SetData('fuel', level)
-        end
-    end
-end)
-```
-
-The game has a tank of its own, which a resource can set in the game that simulates the car if
-it wants the game's gauge and leaks to agree with its number:
-`VEHICLE._SET_PETROL_LEVEL_FRACTION(vehicle, fraction)`,
-`VEHICLE._SET_MIN_PETROL_LEVEL_FRACTION(vehicle, fraction)` and
-`VEHICLE._GET_VEHICLE_PETROL_CAPACITY_AND_LEVEL(vehicle, capacity, level)`; the tank's health is
-`GET_VEHICLE_PETROL_TANK_HEALTH` and `SET_VEHICLE_PETROL_TANK_HEALTH`. Whether the game burns its
-own tank by itself, and what a car does with an empty one, is not known yet: none of these is
-tried in the game.
-
 ## Handling
 
-Handling acts only in the game that simulates the vehicle; every other game shows the car
-moving as that game drives it. So a resource calls the handling natives in the simulator's game,
-through [`player.Native`](ref:property/Player.Native), and again whenever another game takes the
-car over ([`Entity.OnSimulatorChanged`](ref:hook/Entity.OnSimulatorChanged)): the new simulator's
-game starts from the model's own handling.
+[`vehicle:SetHandling(handling)`](ref:method/Vehicle:SetHandling) changes how one vehicle drives, in
+percent of what its model does, for whoever drives it:
 
 ```lua
-local tuned = {}
+local TUNES = {
+    { power = 20, topSpeed = 5 },
+    { power = 40, topSpeed = 12 },
+    { power = 70, topSpeed = 20 },
+}
 
-local function tune(vehicle)
-    local simulator = vehicle:GetSimulator()
-    if simulator then
-        simulator.Native.Vehicle.SET_VEHICLE_CHEAT_POWER_INCREASE(vehicle, 1.5)
-    end
-end
-
-Command.Register('tune', function(player)
-    if not player then return end
-    local vehicle = player:GetVehicle()
-    if not vehicle then return 'Not in a vehicle' end
-    tuned[vehicle] = true
-    tune(vehicle)
-end)
-
-Entity.OnSimulatorChanged(function(entity)
-    if tuned[entity] then tune(entity) end
-end)
-
-Entity.OnRemoved(function(entity)
-    tuned[entity] = nil
-end)
+Command.Register('tune', function(player, args)
+    local car = player and player:GetVehicle()
+    if not car then return 'Get into a car first' end
+    car:SetHandling(TUNES[args[1]])   -- none of them: as its model again
+end, { params = { { name = 'level', type = 'integer' } } })
 ```
 
-| To change | Native |
-| --- | --- |
-| Power | `VEHICLE.SET_VEHICLE_CHEAT_POWER_INCREASE(vehicle, value)` |
-| Top speed | `VEHICLE.MODIFY_VEHICLE_TOP_SPEED(vehicle, value)`, `VEHICLE.SET_VEHICLE_MAX_SPEED(vehicle, speed)`, `VEHICLE._OVERRIDE_VEHICLE_MAX_SPEED(vehicle, speed)`, `ENTITY.SET_ENTITY_MAX_SPEED(entity, speed)` |
-| Grip | `VEHICLE.SET_VEHICLE_REDUCE_GRIP(vehicle, toggle)` |
+| Part | Limits | Meaning |
+| --- | --- | --- |
+| `power` | 0 to 200 | How much stronger its engine pulls. |
+| `topSpeed` | -90 to 100 | How much faster or slower it can go. |
+| `grip` | -100 to 100 | Below 0 the tyres hold as if wet and worn; above 0 they lose less of their grip in the rain. It never gives more grip than new tyres have on a dry road. |
 
-What each value means, and its unit, is not known yet: none is tried in the game. No native is
-known yet for the handling's other fields (drive force, inertia, the drive and brake bias,
-steering, camber, wheel offsets, the game's nitrous).
+- **The server keeps it** while the vehicle is in the world, and every game puts it on its copy. A new
+  driver, a player who comes later or a vehicle that changes hands needs nothing of yours. Save it with
+  your garage's data to give it back the next day.
+- **Parts left out are the model's own**, so `car:SetHandling()` takes everything away.
+  [`vehicle:GetHandling()`](ref:method/Vehicle:GetHandling) reads it.
+- **The server's checks know it.** What it lets a game report of a vehicle's and its riders' movement
+  grows with `topSpeed`.
+- **Not there:** the brakes, the steering, the suspension and the drive's bias. This build of the game
+  has nothing that changes them for one vehicle alone.
+
+Read in the game's code and **not tried in the game yet**: how much each percent is felt.
 
 ## Natives on shared vehicles
 

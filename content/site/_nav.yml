@@ -16,12 +16,14 @@
         - owners/relay.md
     - title: Configuration
       pages:
-        - owners/server-cfg.md
+        - owners/server-toml.md
         - owners/unlocks.md
         - owners/resources.md
         - owners/permissions.md
         - owners/characters.md
+        - owners/world-events.md
         - owners/visibility.md
+        - owners/anti-cheat.md
     - title: Running a server
       pages:
         - owners/console.md
@@ -42,6 +44,7 @@
       pages:
         - developers/manifest.md
         - developers/server-scripts.md
+        - developers/pluto.md
         - developers/threads-and-timers.md
         - developers/events.md
         - developers/commands.md
@@ -55,6 +58,8 @@
         - developers/natives.md
         - developers/pages.md
         - developers/world-pages.md
+        - developers/screen-text.md
+        - developers/game-movies.md
         - developers/custom-assets.md
     - title: The shared world
       pages:
@@ -66,7 +71,10 @@
         - developers/player-data.md
         - developers/entity-data.md
         - developers/player-profiles.md
+        - developers/captures.md
+        - developers/recordings.md
         - developers/fights.md
+        - developers/weapons-and-ammunition.md
         - developers/vehicles.md
         - developers/peds-and-objects.md
         - developers/map-objects.md
@@ -76,7 +84,9 @@
         - developers/pause-menu.md
         - developers/phone.md
         - developers/explosions-and-fire.md
+        - developers/particle-effects.md
         - developers/streets.md
+        - developers/world-events.md
         - developers/routing-buckets.md
         - developers/blips-and-markers.md
         - developers/voice.md
@@ -91,6 +101,7 @@
         - developers/debugging.md
         - developers/ai-dev-server.md
         - developers/security.md
+        - developers/anti-cheat.md
         - developers/discord-presence.md
         - developers/telemetry.md
 
@@ -101,6 +112,7 @@
       pages:
         - players/index.md
         - players/launcher.md
+        - players/other-launchers.md
         - players/builds-and-channels.md
     - title: Playing
       pages:

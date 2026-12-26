@@ -32,7 +32,9 @@ and a resource 256 of each.
 [`Blip.Create(target, options)`](ref:function/Blip.Create) puts a blip on a place (a `Vector3`)
 or on a player, a vehicle, a ped or an object it then follows. A blip that follows something moves
 with it in each game, is seen only in its target's bucket, and goes when its target leaves or is
-deleted.
+deleted. A game too far away to have the target is told where it is about once a second, and the
+blip glides between the places it is told, a second behind; a jump of more than 100 metres (a
+teleport) is made at once.
 
 | Option | What it does |
 | --- | --- |
@@ -40,6 +42,7 @@ deleted.
 | `scale` | How big it is drawn: 0.1 to 10. |
 | `radius` | An area of this many metres around its place. |
 | `flashing` | It goes off and on. |
+| `everyZoom` | Its icon stays on the big map however far out the player zooms (see below). |
 | `label` | Its name on the map, in your own words: 1 to 64 bytes, no control characters. |
 | `colour` | `red`, `green`, `blue`, `yellow` or `white`: the game's own colours, as a marker's. |
 | `visibleTo`, `bucket` | Who sees it (above). |
@@ -56,6 +59,19 @@ Command.Register('meet', function(player)
     local mark = Blip.Create(player, { flashing = true })
     Timer.After(60000, function() mark:Delete() end)
 end)
+```
+
+The game's big map may draw a blip as a small square, or hide it, as the player zooms out. A blip made with `everyZoom = true` is drawn in the game's mission
+style instead, whose icon stays at every zoom, all the way out; the radar then shows it only while
+it is inside, rather than holding it at its edge. Give such a blip a `sprite`: without one it
+shows the mission style's own mark. Use it for what players must find from anywhere, such as a
+job's destination. [`blip:SetSeenAtEveryZoom`](ref:method/Blip:SetSeenAtEveryZoom) turns it on
+or off later (the blip is made again in each game).
+
+```lua
+local dropOff = Blip.Create(Vector3(-990.0, -2700.0, 20.0), {
+    sprite = 'blip_ambient_atm', label = 'Drop-off', everyZoom = true,
+})
 ```
 
 A named area that changes colour while something happens in it:

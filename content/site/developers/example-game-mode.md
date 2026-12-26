@@ -23,8 +23,8 @@ points are placeholders near one place of the map.
 
 ```text
 deathmatch/
-  manifest.lua
-  server.lua
+  manifest.pluto
+  server.pluto
 ```
 
 ## The manifest
@@ -33,7 +33,7 @@ deathmatch/
 description 'A small deathmatch'
 version '1.0.0'
 
-scripts { 'server.lua' }
+scripts { 'server.pluto' }
 ```
 
 ## The server script
@@ -158,7 +158,9 @@ same kit.
 The server judges every hit and tells the resource who died and who killed them. The handler
 counts the kill (not a player's own death), prints a line on the console, then waits five seconds
 with [`Thread.Wait`](ref:function/Thread.Wait). Every handler runs as its own thread, so waiting
-here holds up nothing else. A dead player stays dead until a resource spawns them;
+here holds up nothing else. The server brings a dead player back by itself after eight seconds;
+this spawn comes first and ends that wait ([Respawning after a
+death](fights.md#respawning-after-a-death)).
 [`player:IsConnected()`](ref:method/Player:IsConnected) makes sure they did not leave during the
 wait.
 
@@ -171,14 +173,15 @@ The `help` text shows in the console's `help`.
 
 ## Run it
 
-Put the folder in the server's resources folder, and add to `server.cfg`:
+Put the folder in the server's resources folder, and its name to the list in `server.toml`:
 
-```cfg
-ensure deathmatch
+```toml
+[resources]
+start = ["deathmatch"]
 ```
 
 Start the server, or type `ensure deathmatch` on its console, and join. After a change to
-`server.lua`, [`ensure`](ref:command/ensure) the resource again: it restarts, and the players
+`server.pluto`, [`ensure`](ref:command/ensure) the resource again: it restarts, and the players
 already on are spawned again by the loop at the top level.
 
 ## Ideas to take it further

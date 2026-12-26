@@ -8,9 +8,9 @@ section: The shared world
 
 # Game systems per player and bucket
 
-The server's owner turns parts of the game on or off for everyone in `server.cfg`: the phone, the
+The server's owner turns parts of the game on or off for everyone in `server.toml`: the phone, the
 weapon wheel, the police, the game's own prompts, the cash machines' icons and the rest (see
-[server.cfg](../owners/server-cfg.md#game-systems)). A resource can change any of them for one
+[server.toml](../owners/server-toml.md#game-systems)). A resource can change any of them for one
 player, or for everyone in one [routing bucket](routing-buckets.md):
 
 | Method | Returns | What it does |
@@ -22,7 +22,8 @@ player, or for everyone in one [routing bucket](routing-buckets.md):
 | [`bucket:IsGameSystemEnabled(name)`](ref:method/Bucket:IsGameSystemEnabled) | `boolean` | What a game in the bucket is told when its player has no rule of their own. |
 | [`bucket:GetGameSystems()`](ref:method/Bucket:GetGameSystems) | `table` | Every name, as above. |
 
-`name` is the setting's name, the same word the owner writes in `server.cfg`.
+`name` is the setting's name on the console; its reference page shows the key the owner writes in
+`server.toml` (`phone` is `enabled` under `[phone]`).
 
 ## Who wins
 
@@ -31,7 +32,7 @@ the first that has a rule for the name:
 
 1. a rule for the player (`player:SetGameSystem`);
 2. a rule for the bucket they are in (`bucket:SetGameSystem`);
-3. the owner's setting in `server.cfg`.
+3. the owner's setting in `server.toml`.
 
 When two resources set the same name for the same player (or the same bucket), the later call
 wins. When the winner takes its rule back with `nil`, or stops, the other's rule counts again;
@@ -119,20 +120,31 @@ end)
 | `police_incidents` | The game is told to start none of its own police incidents, investigations or police that appear on their own. |
 | `police` | No wanted level (off by default). On: this player's game runs its own police, which no other player sees. |
 | `robberies` | The game's own robberies. Not yet active. |
+| `world_events_crimes`, `world_events_encounters`, `world_events_police` | The game's own street events of that kind do not start in this player's game. Not yet active: no street event starts on a server yet. |
+| `world_events_ambient` | The reckless drivers, street crimes and chases of the game's own street population. Not yet active: the game has them whatever this says. |
 | `money_hud` | The cash and the bank leave the HUD. Always off while the server keeps no money (`set money_enabled off`), whatever was set: `player:IsGameSystemEnabled('money_hud')` reads false then. |
 | `health_hud` | The health bar leaves the HUD. Health itself works as before. |
 | `stamina` | Stamina never runs out; its bar leaves the HUD. On again: the game's own stamina. |
 | `game_hud` | The game's own HUD leaves the screen whole. On again: it comes back as it was. |
 | `minimap` | The game's minimap leaves the screen whole. On again: it comes back as it was. |
-| `death_filter` | The game's grey death look is stopped while the player is dead (off by default). On: the game's look. |
-| `minimap_auto_hide` | The minimap stays on when the player stands still (off by default). On: it hides as the player's own setting says. |
+| `death_system` | No death screen and no respawn by itself: your resource does both ([Respawning after a death](fights.md#respawning-after-a-death)). The game's HUD is not drawn while the player is dead. On: the game's own death screen, then the server brings them back. |
+| `death_filter` | Without the grey look of the death screen. Counts only with `death_system` on. |
+| `minimap_auto_hide` | The minimap stays on when the player stands still. On: as the player chose in the game's settings. |
 | `story_door_locks` | The doors the game's story keeps locked open, except the doors a `Door` locks (off by default). On: the story's locks count again. |
+| `talking_faces` | This player's game moves no mouths while players talk on voice, theirs or anyone else's. The other games still move this player's mouth by their own setting. Not checked in the game yet. |
+| `arrest_release` | An arrested player stays arrested until a resource lets them go ([A jail after an arrest](#a-jail-after-an-arrest)). On: they are let go after 5 seconds, without stars. |
 | `rentals` | The game's scooter rentals stay held: their icons leave the map. |
 | `trunk_loot` | The items the game stocks in cars' trunks are taken away, car by car. A car emptied stays empty when it is turned on again. |
 | `body_loot` | This player's game offers no search of people who are dead or knocked out, players or not. Bodies already lying there close within a moment. Not checked in the game yet. |
 | `weapon_drops` | In this player's game nobody leaves a weapon behind when they die or are knocked out, in hand or holstered, and none is shot out of a hand. Weapons already on the ground stay. What you give, place or drop yourself is not touched. Not checked in the game yet. |
+| `world_loot` | In this player's game the items the game lays out around its world (guns, ammunition, drugs, jewellery, cash and the like) are hidden and cannot be taken, and its safes and cash registers are empty. Food, drink, phones and notes stay. On again: they are back. What you create or place yourself is not touched. Not checked in the game yet. |
+| `gun_shop_loot` | The guns and other goods in the gun shops are hidden and cannot be taken. Follows `world_loot` while neither the owner nor a resource sets it. Not checked in the game yet. |
+| `jewelry_store_loot` | The same in the jewelry stores. On for a player while `world_loot` is off: they can empty a jeweler's cases, and find nothing elsewhere. Not checked in the game yet. |
+| `shop_loot` | The same in every other shop. Not checked in the game yet. |
+| `register_loot` | Cash registers can be broken open and are empty. Follows `world_loot` likewise. Not checked in the game yet. |
+| `safe_loot` | Safes, lockboxes and locked cash drawers are empty. Follows `world_loot` likewise. Not checked in the game yet. |
 | `personal_vehicles` | The game's own personal-vehicle system is held, as the cash machines are when `atms` is off. What that takes away in free roam is not checked in the game yet. |
-| `wasted_screen` | No Wasted text and no red screen while the player is dead, for your own downed and respawn screens. While they are dead the game's whole HUD is not drawn (the minimap, the wheels, the pause menu); everything is back the moment they live again. The death sound and the camera stay. Not checked in the game yet. |
+| `wasted_screen` | No Wasted text and no red screen while the player is dead. Counts only with `death_system` on. While they are dead the game's whole HUD is not drawn (the minimap, the wheels, the pause menu); everything is back the moment they live again. The death sound and the camera stay. Not checked in the game yet. |
 | `combat_roll` | No combat roll (off by default). On: Jump while aiming rolls the player along the way they move, their aim kept. |
 | `reduced_vehicle_damage` | The game's normal vehicle damage (off by default). On: the vehicle this player drives takes less damage and deforms less. The player's own choice in the game's settings has no effect either way. Not checked in the game yet. |
 
@@ -152,6 +164,7 @@ of the kind is open; off, the game's own locks count.
 | `unlock_hair` | Only the hair styles a new game leaves open are open. |
 | `unlock_makeup` | Only the make-up a new game leaves open are open. |
 | `unlock_tattoos` | Only the tattoos a new game leaves open are open. |
+| `unlock_radio` | The radio plays what a new game has: the station and the songs and shows the story adds later are locked again. |
 
 **The game's prompts:** each turns off the game's own prompt for one of its player actions, and
 the action behind it. All are on by default, and a prompt nobody turns off is never touched.
@@ -192,7 +205,8 @@ machines, property, and the shops once every shop type is off: the game has one 
 all its shops). The places themselves open in a later update.
 
 The map's switch (`map_revealed`), `activities` and `world_events` are the owner's alone: they
-are not names a resource can set for one player.
+are not names a resource can set for one player. The kinds of street event
+(`world_events_crimes` and the others) are names it can set.
 
 Some parts of the game are the same on every server and are no game system at all, so no
 resource can turn them on or off: the story's character switch wheel is always disabled, the
@@ -207,8 +221,8 @@ mean 'phone'?)`).
 
 ## Liveries a player has to earn
 
-On a server where upgrades are earned, the owner writes `set unlock_vehicle_liveries off` in
-`server.cfg`. A resource then opens the kind for each player who has earned it:
+On a server where upgrades are earned, the owner writes `vehicle_liveries = false` under
+`[unlocks]` in `server.toml`. A resource then opens the kind for each player who has earned it:
 
 ```lua
 Command.Register('licence', function(player)
@@ -233,6 +247,89 @@ player is here and your resource runs, so set it again when they join. To ask wh
 game thinks of one item, call the game's own native:
 `player.Native.Await.Unlock.UNLOCK_IS_UNLOCKED(item, 0)`, with the item's name hash (a vehicle
 part's is its shop item's, `vehiclemod_...`).
+
+## A jail after an arrest
+
+A player who is arrested, by the game's own police or by a ped you gave `TASK_ARREST_PED`, is let go
+after 5 seconds. A resource that has a jail turns that off and does the rest itself:
+
+```lua
+local CELL = Vector3(-990.0, -2700.0, 20.0)
+
+-- For everyone in the main world. The rule ends when your resource stops.
+Bucket.Get(0):SetGameSystem('arrest_release', false)
+
+Player.OnJoining(function(player)
+    while player:IsConnected() do
+        Thread.Wait(1000)
+        if player:IsSpawned() and player.Native.Await.Player.IS_PLAYER_BEING_ARRESTED(player, false) then
+            Thread.Wait(4000) -- the game's "Busted" screen
+            player.Native.Player.RESET_PLAYER_ARREST_STATE(player)
+            player.Native.Task.UNCUFF_PED(player)
+            player:SetPosition(CELL)
+        end
+    end
+end)
+```
+
+`RESET_PLAYER_ARREST_STATE` ends the arrest. The cuffs are a thing of their own: leave `UNCUFF_PED`
+out and the player goes to the cell in cuffs.
+## One item for one player
+
+A server that sells single items opens them one by one with
+[`player:SetUnlock(item, unlocked)`](ref:method/Player:SetUnlock). A rule for an item counts
+before the setting of its kind, in both directions:
+
+| Rule | What the player's game shows |
+| --- | --- |
+| `player:SetUnlock(item, true)` | Unlocked, also when the owner turned the kind off. |
+| `player:SetUnlock(item, false)` | The game's own lock, also while the kind is on. |
+| `player:SetUnlock(item, nil)` | Your resource's rule is gone: the kind's setting counts. |
+
+A shop for liveries, on a server with `vehicle_liveries = false` under `[unlocks]`, that remembers
+what each player bought:
+
+```lua
+local PRICE = 5000
+local FOR_SALE = {
+    stripes = 'vehiclemod_akane_livery_lyr2_dualstripes1',
+    trim = 'vehiclemod_akane_livery_lyr2_dualtrimstripes1',
+}
+local bought = {}   -- player -> { stripes = true, ... }; keep it in your own storage too
+
+local function open(player)
+    for name in pairs(bought[player] or {}) do
+        player:SetUnlock(FOR_SALE[name], true)
+    end
+end
+
+Player.OnJoining(open)
+
+Command.Register('buylivery', function(player, args)
+    local name = args[1]
+    if not player or not FOR_SALE[name] then return end
+    if not player:RemoveCash(PRICE) then return end
+    bought[player] = bought[player] or {}
+    bought[player][name] = true
+    open(player)
+end)
+
+Player.OnLeft(function(player)
+    bought[player] = nil
+end)
+```
+
+- `item` is the item's name or its hash. A vehicle part is named by its shop item, which starts
+  with `vehiclemod_`.
+- `false, 'unknown-item'`: the name is none the game locks, or it is a feature of the game, a
+  story step or part of a paid edition, which a resource cannot open.
+- One player can have 4,096 items with a rule. After that the call gives `false, 'limit'`.
+- Rules last as the ones for game systems do: until the player leaves or your resource stops.
+- [`player:IsUnlocked(item)`](ref:method/Player:IsUnlocked) says what the server tells their game,
+  and [`player:GetUnlocks()`](ref:method/Player:GetUnlocks) lists the rules.
+
+A player with a changed game can show themselves any item. Before your script puts a livery on a
+vehicle, look in your own list of what they bought.
 
 ## A roll for one team
 
@@ -275,5 +372,5 @@ server. A script written now keeps working when it does.
 - The player's game is told at once; it carries the change out within a second or so.
 - For everyone at once, loop over [`Player.All()`](ref:function/Player.All) and set it in
   [`Player.OnJoining`](ref:hook/Player.OnJoining) for those who come later, or ask the owner to
-  change `server.cfg`. [`Server.GetSetting('phone')`](ref:function/Server.GetSetting) reads the
+  change `server.toml`. [`Server.GetSetting('phone')`](ref:function/Server.GetSetting) reads the
   owner's own setting.

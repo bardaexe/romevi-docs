@@ -46,7 +46,7 @@ A resource's scripts never leave the server, so a player cannot read or change t
 
 | What | How it is on ROME VI |
 | --- | --- |
-| Resources | Folders of Lua 5.4 scripts, each with a `manifest.lua`; see [Resources](resources.md) |
+| Resources | Folders of scripts written in Pluto (a superset of Lua), each with a `manifest.pluto`; see [Resources](resources.md) |
 | Where scripts run | On the server only |
 | What players' games get | A resource's page (HTML, CSS, JavaScript, images), and the short in-game functions the server runs in their game |
 | Entities | The server owns every shared vehicle, ped and object |
@@ -55,13 +55,13 @@ A resource's scripts never leave the server, so a player cannot read or change t
 | Game assets | Resources stream no game assets: no maps, cars, clothes or loading screens |
 | Players' identity | One identity: the player's ROME VI portal account |
 | Chat | None until you add a chat resource |
-| Configuration | `server.cfg`, with `ensure` lines, `[category]` folders and ACE permissions |
+| Configuration | `server.toml`: the resources to start, `[category]` folders and ACE permissions among its settings, checked in your editor as you type |
 | Server key | A license key from the ROME VI portal |
 
 ## Where your data lives
 
 Every server owns its own world and its own database, in the `db` folder beside
-`server.cfg`:
+`server.toml`:
 
 | File | Holds |
 | --- | --- |
@@ -70,13 +70,30 @@ Every server owns its own world and its own database, in the `db` folder beside
 | `db/framework.sqlite` | What your resources save (characters, money, key-value data) |
 | `db/files/` | Your resources' own files (maps, saved layouts), a folder each |
 
+### When the disk is slow
+
+Players never wait for your disk. Profiles, bans, money, kept looks and saved player data are held
+in memory and written to their files right behind each change, in order. When another program keeps
+the disk busy, the console says so once, names the file and how long the save has taken, and says
+when it is saved again.
+
+- A server that stops (`quit`, Ctrl+C, an update) saves everything first, however long that takes.
+- A server that is killed or crashes loses only what was not written yet: usually the last
+  fraction of a second, with a disk that stands still everything since it stopped answering. The
+  files stay whole.
+- What resources save with `Storage` and `Database` survives a crash of the server. A PC that loses
+  power may lose the last minute of it.
+- Change these files only while the server is stopped: a running server does not read them again.
+
 A player's characters and money on your server are yours. They are not shared with other
 servers, and they never touch the player's single-player saves.
 
 ## Players, accounts and the launcher
 
 Every player signs in with a ROME VI portal account, through the launcher. The launcher asks
-the portal for a short-lived join ticket for your server, and your server checks it. Your
+the portal for a short-lived join ticket for your server, and your server checks it. The ticket
+says only which account it is: your server asks the portal itself for the player's username, nickname
+and picture, so it must reach `https://portal.romevi.net` while it runs. Your
 server never sees a password. There is no shared server password: if your server is listed,
 any signed-in player can join while there is room.
 
@@ -89,11 +106,10 @@ to set for it.
 
 ## Telemetry
 
-Each player's game records what the player does (positions, actions, shots, your server's
-orders) and sends it straight to the ROME VI portal, where it is kept for 90 days for future
-anti-cheat work. It never passes through your server, and you cannot read it. You can turn it
-off for your server with [`set telemetry off`](server-cfg.md#telemetry), and each player can
-turn it off for themselves in their launcher; it needs both.
+While someone plays on your server, their game records what their player does and sends it straight
+to ROME VI. **You cannot turn this off, and neither can your players.**
+[What is recorded](server-toml.md#telemetry) lists it. It never passes through your server, and you
+cannot read it, change it or add to it.
 
 ## What is not finished
 
@@ -105,5 +121,5 @@ builds and starts is not proof that every feature works in play.
 ## Next steps
 
 1. [Install and run a server](install.md), or [run it in Docker](docker.md).
-2. [Learn server.cfg](server-cfg.md).
+2. [Learn server.toml](server-toml.md).
 3. [Add resources](resources.md) and [set permissions](permissions.md).

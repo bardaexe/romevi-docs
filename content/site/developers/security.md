@@ -32,12 +32,12 @@ player's answer is to leave, and leaving is always possible.
 
 | It cannot | Because |
 | --- | --- |
-| Run its own machine code in the game | Natives are looked up by name in a table; Lua runs in a sandbox; pages run in a separate program |
-| Call a native the reference does not name | Natives without a name, the two known to crash the game and one that takes a script array cannot be called; there is no call by hash |
-| Hand the game a memory address | Numbers are cut to 32 bits, the game keeps the memory a 32-bit number could reach empty, and a native's arguments are checked against its signature (see [Natives](natives.md)) |
-| Read or write the player's files, start programs, open connections from Lua | The sandbox has no `io`, `os`, `debug`, `package`, `load` and the rest |
-| Freeze the game or eat its memory from Lua | 16 MiB a resource, 100,000 instructions between two waits, 2 ms a frame for all Lua together |
-| Let one resource read another's state | One Lua state per resource; a page is a site of its own |
+| Run its own machine code in the game | Natives are looked up by name in a table; scripts run in a sandbox; pages run in a separate program |
+| Call a native the reference does not name | Natives without a name and those the reference says are not available to resources cannot be called; there is no call by hash |
+| Hand the game a memory address | Numbers are cut to 32 bits, and a native's arguments are checked against its signature (see [Natives](natives.md)) |
+| Read or write the player's files, start programs, open connections from a script | The sandbox has no `io`, `os`, `debug`, `package`, `load` and the rest, and those libraries are not in the program at all |
+| Freeze the game or eat its memory from a script | 16 MiB a resource, 100,000 instructions between two waits, 2 ms a frame for all in-game functions together |
+| Let one resource read another's state | One state per resource; a page is a site of its own |
 | Reach files, devices, the clipboard or the network through a page | The page program is locked down, and reaches only the sites [`ui_sites`](ref:manifest/ui_sites) lists that the player allowed |
 | Run script through a game movie | A movie runs inside the game's own UI player, in the game itself, so [`gfx_movies`](ref:manifest/gfx_movies) takes only movies without script: the server refuses ActionScript, buttons and placements with actions, binary data, outside files, imports from anything but the game's font library and icon movie, and compressed movies, and the game checks each movie again before it loads |
 | Keep anything after the player leaves | Pages, queued natives and in-game functions end with the session |
@@ -45,18 +45,21 @@ player's answer is to leave, and leaving is always possible.
 
 ### What the sandbox allows
 
-A server script has Lua's `string`, `table`, `math`, `utf8` and `coroutine` libraries, `os.time`,
-`os.clock`, `os.date` and `os.difftime`, and ROME VI's own classes and groups. It has no `io`, no
-`debug`, no `package`, no `load`, `loadfile` or `dofile`, no `collectgarbage` and no
-`string.dump`: no bytecode is ever loaded or made. [`require`](ref:global/require) runs only the
-resource's own scripts. A script reaches files only through
-[`Resource.LoadFile`](ref:function/Resource.LoadFile) (its own files, as its manifest lists
+Scripts are [Pluto](pluto.md), built into ROME VI without the libraries that reach the machine
+(files, network, programs, native code). What is left is kept by a list of names: a function that is
+not on it is not there. A server script has the `string`, `table`, `math`, `utf8` and `coroutine`
+libraries, the clocks of `os`, and ROME VI's own classes and groups. It has no `io`, no `debug`, no
+`package`, no `load`, `loadfile` or `dofile`, no `collectgarbage` and no `string.dump`: no bytecode
+is ever loaded or made. Pluto can run a few functions while it compiles a script (`$math.max(1,
+2)`); only ones that work on numbers and text are there, and `$include` is refused.
+[`require`](ref:global/require) runs only the resource's own scripts. A script reaches files only
+through [`Resource.LoadFile`](ref:function/Resource.LoadFile) (its own files, as its manifest lists
 them), the network only through [`Http`](ref:class/Http), and saved data only through
 [`Storage`](ref:class/Storage) and [`Database`](ref:class/Database).
 
-An in-game function's sandbox in the player's game is narrower: no `os` at all, string patterns
-that count against the instruction limit, and running out of memory stops the run even when the
-script catches the error. It sees only the names of [In-game functions](in-game-functions.md).
+An in-game function's sandbox in the player's game is narrower: no `os` at all, string patterns and
+searches that count against the instruction limit, and running out of memory stops the run even when
+the script catches the error. It sees only the names of [In-game functions](in-game-functions.md).
 
 ### Limits of the protection
 
@@ -70,7 +73,8 @@ not been reviewed one by one.
 
 On Linux and the Steam Deck (Wine or Proton), the operating system's locks around the page
 program are not there, and more memory below 4 GiB is in use. The engine's own rules and the
-checks on arguments still hold.
+checks on arguments still hold, and so does the page program's own check of every connection:
+pages reach only addresses on the internet, never the player's PC or home network.
 
 ### Streamed textures
 
@@ -108,7 +112,9 @@ Anything their game sends:
 - what they type: a command's arguments and options;
 - a car their game proposes, and the pedestrians and traffic of their streets.
 
-Treat each as a request, never as a fact.
+Treat each as a request, never as a fact. When a page or a game says what an honest one cannot,
+refuse it, and tell the [anti-cheat](anti-cheat.md) with
+[`AntiCheat.Report`](ref:function/AntiCheat.Report).
 
 ## What a game is told of other players
 
@@ -267,7 +273,9 @@ report is an error. Send ids and values, and find the object on the server with
 
 A page is a site of its own, drawn over the game. It reaches only its resource's files and the
 sites its manifest names in [`ui_sites`](ref:manifest/ui_sites): none by default. List only the
-`https://` hosts the page needs. Each player is asked, once for your server, whether your pages
+`https://` hosts the page needs. A listed site is reached only at addresses on the internet: a
+name that leads to the player's PC, their home network or a reserved address is refused when the
+page connects, on Windows and on Linux and the Steam Deck (tried on Windows only), and pages use no proxy. Each player is asked, once for your server, whether your pages
 may reach those sites, and only their own click answers: a site they did not allow stays out of
 reach. Its only way to the server is `Nui.call`, answered by your `Nui.OnCallback`. See
 [Pages](pages.md).
@@ -280,8 +288,8 @@ your machine, not a player's game: in-game functions and pages have no other net
 - **Any `http://` or `https://` address**, the server's own network and `localhost` included,
   because the scripts are yours. A resource you did not write can call anything your server can
   reach: read a resource before you run it, as you would any program.
-- **Keep secrets out of scripts.** Put webhook addresses and API keys in `server.cfg` variables
-  (`set logs_webhook "https://example.com/hook"`) and read them with
+- **Keep secrets out of scripts.** Put webhook addresses and API keys in `secrets.toml`
+  (`logs_webhook = "https://example.com/hook"` under `[variables]`) and read them with
   [`Server.GetSetting`](ref:function/Server.GetSetting), not in files you share. The console never
   shows a variable whose name contains `key`, `secret`, `token`, `password` or
   `connection_string`.
