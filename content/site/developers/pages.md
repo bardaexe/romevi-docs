@@ -201,6 +201,8 @@ When a page lets go of the keyboard while a key is still down (it closed on Esca
 game gets the keyboard back once that key is let go, so the key is not taken again by the game
 (Escape would open its pause menu). Keys pressed meanwhile reach the game then.
 
+A page [in the world](world-pages.md#mouse-and-keyboard) can have the focus too, by the same rules.
+
 ## From an in-game function
 
 A page can also be driven from inside the game, without the server: an
@@ -211,7 +213,7 @@ player argument. That suits a HUD fed every frame.
 | --- | --- |
 | [`Nui.Send(data)`](ref:function/Nui.Send@ingame) | Sends the page a message. At most 256 messages and focus changes a frame, all together. |
 | [`Nui.SetFocus(focus, cursor?)`](ref:function/Nui.SetFocus@ingame) | Gives the page the keyboard, and the mouse too with `cursor`. |
-| [`Nui.OnCallback(name, fn)`](ref:hook/Nui.OnCallback@ingame) | `fn(data)` answers the page's calls of that name in that game while the function runs. The first handler answers; it cannot wait. At most 64 names in one game. |
+| [`Nui.OnCallback(name, fn)`](ref:hook/Nui.OnCallback@ingame) | `fn(data)` answers the page's calls of that name in that game while the function runs. The first handler answers; it cannot wait. At most 64 names in one game. When the function ends, its handlers go, and the page's calls of that name reach the server again. |
 
 ```lua
 local hud = InGameFunction(function()

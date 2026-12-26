@@ -1,6 +1,6 @@
 {
-  "apiVersion": "95a4ea14ab3b1197",
-  "manifest": "6014e76f2b089158706e38be394bf64956a95c30c4f0d223c31092ba77c49cb0",
+  "apiVersion": "05a6b4f2c1ecebc2",
+  "manifest": "ef47eb4fe1f7bf075e4eccb569985930b06e35aa39afd4a6a9138d4f4c9ea0e9",
   "urls": {
     "count": 10936,
     "sha256": "06453262aaf603c0e853172747549d4d55b1398a499c77f25a2878324542d28f"
@@ -18,7 +18,7 @@
     "class/Dialog.json": "661ab1a14c2e7d95503074f1b115b7a72b163632ded532381c342ae0fdc6b3d3",
     "class/Discord.json": "c0c67e2796ca9de70e93e9b29f9846191a481d453c246ff4a74789a1a3609852",
     "class/Door.json": "95ebff3a3578a9c6d9c7e851d90fe2bc8757953f28fceac995e3190dbfdcacd1",
-    "class/Dui.json": "de0bdf4f06274ba8f21603d9b02b26f6b96a23e5f24c3f3ff5012dcbe97fcda3",
+    "class/Dui.json": "653d722ac7ee8babefe984db4ca53648c8abb8e140b71e7aea0d037713c1aa91",
     "class/Entity.json": "8a7acacf345f4228c2c6c9c88f95d639364cc0225ede934a886e262a9ec94d1a",
     "class/Event.json": "7290331818dc63049aebd3ae9ff3f34d2d59f66cf98666ed4846290d1df67ce4",
     "class/Exemption.json": "6f07211c9be37662a4e683b5bbbe2bdc01078eb5ee76d501d14906bc54338a31",
@@ -39,7 +39,7 @@
     "class/Menu.json": "3b78d620985410b61dc4dd95281b9d0ad2c5a1835cf7cb04e0b95e30ae033d2d",
     "class/Model.json": "9b2df4bc166815b32725323c2ff9b02c47e775fed6fee2fc212a5454c4a6bc69",
     "class/Native.json": "5d3f1ca27632b1d44175e86323817ba3e89f8ade7aabc8bd8bf5208d65762331",
-    "class/Nui.json": "87ee0180ddc6e0220923611d2872c07fb20596495913fd4f45a2261fe0a0b5dc",
+    "class/Nui.json": "92e5442b08567cb1284e17feabb86a0968a48173b4db01515ba6d1f434f6b9ea",
     "class/Object.json": "3e70585e90e1ee4dc9fa2944f184fd8c5de7febdc198da27e3ba636fe9be0144",
     "class/Occluder.json": "7ff8ac07e1072290d6d62e0325315fdefdc3d6ed34f4b857196d39445e44159a",
     "class/ParticleEffect.json": "ae28007054fdcda64d2c3e4162b3c5af1836803a0ebf098b4496d373dcad6a6e",
@@ -114,7 +114,7 @@
     "guide/developers/migrating.json": "3ce9333265e5d82f674b24a2fcc7bf5c738ad1523da5366f64e4924e16f9926c",
     "guide/developers/money.json": "2044a637c9f7b5447a440a8b39e97729eb79b5a668b5cb8bf8f19d3c1e42dabd",
     "guide/developers/natives.json": "79180ea0475e7dc053df2358301767cc2d75c47161506334de1389ff7614f63e",
-    "guide/developers/pages.json": "8ab925555bf0284bf7c603743232e010fae5b6685e667faff9371eea5cbf4c0b",
+    "guide/developers/pages.json": "e88ac1fdbb9198c078bb9745b5b1f1ed444ebf693a587df5bdb0dae5b61ffdf6",
     "guide/developers/particle-effects.json": "d8ccd550870e77b327003c1deb6a8aa90de2f433612cc8162349cc43c83cc1cf",
     "guide/developers/pause-menu.json": "65e832f321651a5e83a08fa07834fef7c39494b87416d23fc54939eb9934b919",
     "guide/developers/peds-and-objects.json": "686c9f4bfe65b5c938c009ef0383664c4708eec84a1459194cf26370ed5bc9ee",
@@ -140,7 +140,7 @@
     "guide/developers/voice.json": "7ac9debfedfe4325b09fd9e6c8f983ae70aa2e0bce6aee2f2d2a879d6b7506ff",
     "guide/developers/weapons-and-ammunition.json": "1ddd427891bbb09465fa08e743506e9cfcc9961ab4e66d056537ed6e5f173047",
     "guide/developers/world-events.json": "d132177a6d77395b8459452ac4613d940b24182c204e13dbc4a046c5dd40dc02",
-    "guide/developers/world-pages.json": "6ac3ee735f69062e63a58d714fdc435a91e81f1f2c26d4e44b9607d7334a013d",
+    "guide/developers/world-pages.json": "6a3ff4849fcb3a29955291c1c91b625eec98d82406fcac69c4d490d4ca6625f4",
     "guide/index.json": "02727163935ad625f5c6e74636a7cd2230ca851a3ef4af4c64d929f6c2249251",
     "guide/owners.json": "7e2ad9ac7e5d0745c86ecb616dd6446d9c34a243c408c2e290dbdb876a20cae9",
     "guide/owners/anti-cheat.json": "1bb683ddf3d4fda9e8e2286e7d8d01d273aee636b83f60bf461745d025ae8068",
@@ -232,7 +232,7 @@
     "natives/Water.json": "ccd8a6fbc3d51e298d80dee342fa200174b8bfec4da04382414bd96c2c6b8af1",
     "natives/Weapon.json": "64dc1df5e024bc6274f0e0892cd4de9684143120e1d0382452a9798667aff684",
     "reference.json": "3e49f4bb221e3d422738eb9c95b14da76e5c5873bd2c1bb37649303afa1874c0",
-    "search.json": "7f1f53dbf513e6283f6cf9bad98f41e23798f317952e4ffe7777047355d0b47b"
+    "search.json": "38115ed7ccb8f3ccac0a6a9c2bfb1e7a7c67b7275791f46c8c5b039a64565d25"
   },
   "groups": {
     "catalog-animations": {
