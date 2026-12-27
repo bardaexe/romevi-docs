@@ -1,6 +1,6 @@
 {
-  "apiVersion": "5539786d5b17ccb0",
-  "manifest": "07374cd6e603873eb9a90aefcda64435e7312ecfaac6d9bede01283e1f4933cd",
+  "apiVersion": "907d982f71dea539",
+  "manifest": "71882919b9b9dfb5552e64c627f306da90f948e3c07cc437ee4727ce43118027",
   "urls": {
     "count": 10936,
     "sha256": "06453262aaf603c0e853172747549d4d55b1398a499c77f25a2878324542d28f"
@@ -153,7 +153,7 @@
     "guide/owners/pterodactyl.json": "b5d4a1617a1e796fa586ea344be43a81584709813dab7f317b9218fecc2c53cb",
     "guide/owners/relay.json": "9e47503a28fcce7a24caebb269a0fc3292ff1df69f82de71a5b1acacebdd276f",
     "guide/owners/resources.json": "a79bde359b87edb864a149c0bf1de989e73862e4c8badc712b3ed0ea9cb25728",
-    "guide/owners/server-toml.json": "3d90ec49df85025f874d403c348fb678840472cd84880d8036d4d26098455aef",
+    "guide/owners/server-toml.json": "ae7fc65cc9b7ffac6d4bc2cfee1004e809e2f5ba7128ef187d6175363fbbd105",
     "guide/owners/testing-with-bots.json": "24859eb622016083e8a23e1d84f40ed56e6052c92bc31332e4d2562e90bf5403",
     "guide/owners/troubleshooting.json": "e832930f13fb8952c59cc2fac5e7a8fb9d3cb4c6f218a53a18452e45ed0dff4a",
     "guide/owners/unlocks.json": "65783f9d3f3395f3584ccf67fbbfbcd9f818c6f1b98af9387c23ea871ed2741f",
