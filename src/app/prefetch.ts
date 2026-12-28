@@ -12,7 +12,7 @@ import { findNative, nativesQuery } from '@/data/natives';
 import { classByName, referenceQuery } from '@/data/reference';
 import { queryClient } from './query-client';
 
-const prefetchFile = (name: string | undefined) => {
+export const prefetchFile = (name: string | undefined) => {
   if (name) void queryClient.prefetchQuery(docFileQuery(name));
 };
 

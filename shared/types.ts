@@ -331,12 +331,53 @@ export const NATIVE_REFUSED = 2;
 /** The native has examples. */
 export const NATIVE_EXAMPLES = 4;
 
+/** How sure a name, or that a parameter takes a list, is: from the game itself, or a conclusion. */
+export type Sureness = 'proven' | 'concluded';
+
+export interface NativeParam {
+  name: string;
+  type: string;
+  /** The list of values it takes. */
+  values?: { list: string; sure: Sureness };
+  /** Where no list is known: the numbers the game's own scripts give it. */
+  seen?: { kind: 'flags' | 'values'; values: number[] };
+}
+
+/** One value of a list: a number, or for flags the bit's place (0 is the lowest). */
+export interface ListValue {
+  value: number;
+  name?: string;
+  sure?: Sureness;
+  meaning?: string;
+}
+
+/** A list of flags, of numbers, or of names passed as strings (values/<id>.json). */
+export interface ValueList {
+  id: string;
+  title: string;
+  kind: 'flags' | 'values' | 'names';
+  about: string;
+  /** One line of Lua, `{value}` or `{combined}` in the value's place. */
+  example?: string;
+  members: { name: string; url: string }[];
+  values: ListValue[];
+  uses: { native: string; parameter: string; sure: Sureness }[];
+}
+
+/** A list in the index of lists (values-index.json). */
+export interface ValueListRow extends Pick<ValueList, 'id' | 'title' | 'kind' | 'about'> {
+  count: number;
+  named: number;
+  /** The natives that take it. */
+  natives: string[];
+}
+
 export interface Native {
   name: string;
   /** The domain scripts call it in: `Native.Entity.…`. */
   domain: string;
   hash: string;
-  params: { name: string; type: string }[];
+  params: NativeParam[];
   returns: string;
   confidence: string;
   /** Older names, for search only. */
@@ -388,6 +429,10 @@ export interface CatalogEntry {
   no_picture?: string;
   /** Peds: its wardrobe (on its own page; the lists and the API have its counts only). */
   wardrobe?: CatalogWardrobe;
+  /** Particle effects: whether it goes on until it is stopped. */
+  looped?: boolean;
+  /** Why a script cannot use it, in place of an example. */
+  no_use?: string;
   /** Clothing: the peds whose wardrobe kits hold it (names, or model keys), the first few, and how many in all. */
   peds?: string[];
   peds_count?: number;

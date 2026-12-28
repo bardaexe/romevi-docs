@@ -291,10 +291,11 @@ describe('the synced content', () => {
       // Pictured first, then those with a display name, then by name; clothing, the styles, the blip and
       // marker kinds but the icons, and the weapon attachments and vehicle parts by name alone,
       // those known by their key only last
-      // (scripts/sync-docs.py's order).
+      // (scripts/sync-docs.py's order). Ammunition, effects, explosions and ped flags keep an order of their own.
+      const ownOrder = ['ammo', 'particles', 'explosions', 'ped_flags'].includes(kindInfo.kind);
       const byName = ['clothing', 'styles', 'blip_styles', 'blip_modifiers', 'blip_colors', 'marker_types', 'marker_colors', 'weapon_attachments', 'vehicle_parts'].includes(kindInfo.kind);
       const rank = (entry: CatalogEntry) => (byName ? 0 : (entry.image ? 0 : 2) + (entry.display_name ? 0 : 1));
-      for (let i = 1; i < entries.length; i++) {
+      for (let i = 1; !ownOrder && i < entries.length; i++) {
         const [previous, current] = [entries[i - 1]!, entries[i]!];
         expect(rank(previous) < rank(current) || (rank(previous) === rank(current) && (previous.name ?? '~') <= (current.name ?? '~')), `${kindInfo.kind}: ${previous.name} before ${current.name}`).toBe(true);
       }

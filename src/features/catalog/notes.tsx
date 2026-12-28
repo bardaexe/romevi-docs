@@ -26,6 +26,13 @@ export function WardrobesNote({ info }: { info: CatalogKindInfo }) {
 export function KeyOnlyNote({ info }: { info: CatalogKindInfo }) {
   const unnamed = info.count - info.named;
   if (unnamed <= 0) return null;
+  if (info.note === 'number') {
+    return (
+      <p className="mt-2 text-secondary text-fg-3">
+        {info.named.toLocaleString('en')} have a name. The other {unnamed.toLocaleString('en')} are known by their number only: their meaning is not known yet.
+      </p>
+    );
+  }
   return (
     <p className="mt-2 text-secondary text-fg-3">
       {info.named.toLocaleString('en')} have a name. The other {unnamed.toLocaleString('en')} are known by their key only: {info.section === 'game' ? 'no name of the game’s is known for them, and a title that describes them stands in' : 'their names are not known'}, so the list shows them after the named ones, and scripts use them by their {info.note === 'model' ? 'model key' : 'hash'}.
@@ -40,8 +47,26 @@ function joinWords(items: ReactNode[]) {
   return items.flatMap((item, i) => (i === 0 ? [item] : [i === items.length - 1 ? ' and ' : ', ', item]));
 }
 
+function NativeNames({ names }: { names: string[] }) {
+  return joinWords(
+    names.map((native) => (
+      <Link key={native} to={`/natives/${native}`} className="font-mono break-all text-fg-2 hover:text-fg hover:underline">
+        {native}
+      </Link>
+    )),
+  );
+}
+
 /** The one line each catalog page carries: which value natives take. */
 export function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes?: string[] }) {
+  if (note === 'number') {
+    if (!takes?.length) return null;
+    return (
+      <p className="text-secondary text-fg-3">
+        <b className="font-semibold text-fg-2">Number</b> is the value <NativeNames names={takes} /> take. The name is the game’s own word for it; natives do not take it.
+      </p>
+    );
+  }
   if (note === 'model') {
     return (
       <p className="text-secondary text-fg-3">
@@ -69,13 +94,7 @@ export function HashNote({ note, takes }: { note: CatalogKindSpec['note']; takes
       ) : takes?.length ? (
         <>
           , the value{' '}
-          {joinWords(
-            takes.map((native) => (
-              <Link key={native} to={`/natives/${native}`} className="font-mono text-fg-2 hover:text-fg hover:underline">
-                {native}
-              </Link>
-            )),
-          )}{' '}
+          <NativeNames names={takes} />{' '}
           {takes.length === 1 ? 'takes; it takes' : 'take; they take'} the name too.
         </>
       ) : (
@@ -104,7 +123,7 @@ export function Credits() {
 export function ComingSoon() {
   return (
     <Empty icon={PackageSearch} title="Coming soon">
-      The catalog of the game’s vehicles, weapons, peds, clothing, objects, blips and markers, with their names and keys, is on its way.
+      The catalog of the game’s vehicles, weapons, peds, clothing, objects, effects, blips and markers, with their names and keys, is on its way.
     </Empty>
   );
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
 import { createBrowserRouter, Navigate, useLocation, type LoaderFunctionArgs, type RouteObject } from 'react-router';
-import { prefetchClass, prefetchGuide, prefetchNative, prefetchNatives, prefetchReference } from './prefetch';
+import { prefetchClass, prefetchFile, prefetchGuide, prefetchNative, prefetchNatives, prefetchReference } from './prefetch';
 
 type Load = () => Promise<{ Component: React.ComponentType }>;
 
@@ -49,6 +49,8 @@ export const routes: RouteObject[] = [
       page('reference/class/:name', () => import('@/features/reference/class-page').then((routeModule) => ({ Component: routeModule.ClassPageRoute })), ({ params }) => prefetchClass(params.name ?? '')),
       page('reference/:kind/:name', () => import('@/features/reference/entry-view').then((routeModule) => ({ Component: routeModule.ReferenceEntry })), () => prefetchReference()),
       page('natives', () => import('@/features/natives/list').then((routeModule) => ({ Component: routeModule.NativesPage })), () => prefetchNatives()),
+      page('natives/values', () => import('@/features/natives/values').then((routeModule) => ({ Component: routeModule.ValueListsPage })), () => prefetchFile('values-index.json')),
+      page('natives/values/:id', () => import('@/features/natives/value-list').then((routeModule) => ({ Component: routeModule.ValueListPage })), ({ params }) => prefetchFile(`values/${params.id}.json`)),
       page('natives/:name', () => import('@/features/natives/page').then((routeModule) => ({ Component: routeModule.NativePage })), ({ params }) => prefetchNative(params.name ?? '')),
       page('catalog', () => import('@/features/catalog/home').then((routeModule) => ({ Component: routeModule.CatalogHome }))),
       page('catalog/:kind', () => import('@/features/catalog/kind-page').then((routeModule) => ({ Component: routeModule.CatalogKindPage }))),

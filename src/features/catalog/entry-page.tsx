@@ -13,10 +13,11 @@ import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageS
 import { type CatalogKindSpec, EXAMPLE_WEAPON_SPEC } from '@shared/catalog-kinds';
 import { catalogKind, fetchCatalogEntry } from '@/data/catalog';
 import { useDocMeta } from '@/layout/meta';
+import { refLabel, refUrl } from '@shared/names';
 import type { CatalogEntry } from '@shared/types';
 import { EntryParts } from './parts';
 import { Wardrobe, WornBy } from './wardrobe';
-import { characterLabel, entryTitle, ICONS, prettyClass } from './labels';
+import { characterLabel, classLabel, entryNumber, entryTitle, ICONS } from './labels';
 import { Credits, HashNote } from './notes';
 import { Picture, pictureGround, swatchBackground, swatchColour, SwatchTile } from './rows';
 import { flatten, statLinks } from './stats';
@@ -41,14 +42,21 @@ function StatValue({ values, links }: { values: string[]; links: (string | null)
 }
 
 function usage(info: CatalogKindSpec, entry: CatalogEntry): { code: string; note: ReactNode } | null {
-  if (!info.use) return null;
+  if (!info.use || entry.no_use) return null;
   const use = info.use;
   if (use.kind === 'code') {
     // A name is passed as it is (natives hash it); one known by its key only, as its hash.
+    if (use.needsFits && !entry.fits?.length) return null;
+    const { code: lua, note } = (entry.looped && use.looped) || use;
     const key = entry.name ? `'${entry.name}'` : entry.hash;
     // An attachment's example gives a weapon spec that takes it.
-    const code = use.code.replaceAll('{key}', key).replaceAll('{fits}', entry.fits?.[0] ?? EXAMPLE_WEAPON_SPEC);
-    return { code, note: entry.name ? use.note : `${use.note} Its name is not known, so the example passes its hash.` };
+    const code = lua
+      .replaceAll('{key}', key)
+      .replaceAll('{fits}', entry.fits?.[0] ?? EXAMPLE_WEAPON_SPEC)
+      .replaceAll('{hash}', entry.hash)
+      .replaceAll('{class}', entry.class ?? '')
+      .replaceAll('{number}', entryNumber(entry) ?? '');
+    return { code, note: entry.name || !lua.includes('{key}') ? note : `${note} Its name is not known, so the example passes its hash.` };
   }
   if (!entry.name) {
     // Known by its key only: a kind used by hash still is.
@@ -86,6 +94,19 @@ function usage(info: CatalogKindSpec, entry: CatalogEntry): { code: string; note
   return { code: `local hash = Hash.Of('${entry.name}') -- ${entry.hash}`, note: use.note ?? 'Natives that take this hash take it as it is, or the name.' };
 }
 
+/** The reference entries that take what the page is about. */
+function ApiLinks({ ids }: { ids: string[] }) {
+  return (
+    <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-secondary">
+      {ids.map((id) => (
+        <Link key={id} to={refUrl(id)} className="font-mono text-accent-fg hover:underline">
+          {refLabel(id)}
+        </Link>
+      ))}
+    </p>
+  );
+}
+
 export function CatalogEntryPage() {
   const { kind = '', name = '' } = useParams();
   const info = catalogKind(kind);
@@ -98,6 +119,7 @@ export function CatalogEntryPage() {
   if (!entry) return <DocsNotFound what={info.singular} />;
   const stats = entry.stats ? flatten(entry.stats) : [];
   const use = usage(info, entry);
+  const number = info.note === 'number' ? entryNumber(entry) : undefined;
   const glyph = info.picture === 'glyph';
   const colour = swatchColour(entry.swatch);
   const swatch = swatchBackground(entry.swatch);
@@ -105,9 +127,10 @@ export function CatalogEntryPage() {
     <div className={DOC_COLUMN}>
       <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/catalog', label: 'Game catalog' }, { to: `/catalog/${kind}`, label: info.title }, { label: entryTitle(entry) }]} />
       <PageTitle title={entryTitle(entry)} mono={!entry.display_name}>
-        {entry.class && <Badge>{prettyClass(entry.class)}</Badge>}
+        {entry.class && <Badge>{classLabel(info, entry.class)}</Badge>}
         {entry.character && <Badge>{characterLabel(entry.character)}</Badge>}
-        {!entry.name && <Badge tone="warn">Known by its key only</Badge>}
+        {!entry.name && <Badge tone="warn">{number === undefined ? 'Known by its key only' : 'Known by its number only'}</Badge>}
+        {entry.name_source === 'concluded' && <Badge tone="warn">Name concluded</Badge>}
       </PageTitle>
       {swatch && (info.picture === 'swatch' || !entry.image) ? (
         <SwatchTile value={swatch} className="mb-6 h-32 w-full border border-line" />
@@ -122,8 +145,10 @@ export function CatalogEntryPage() {
       {entry.picture_note && <p className="-mt-4 mb-6 text-secondary text-fg-3">{entry.picture_note}</p>}
       {!entry.image && entry.no_picture && <p className="mb-6 rounded-lg border border-line bg-fill-1 px-4 py-3 text-secondary text-fg-3">No picture: {entry.no_picture}.</p>}
       <div className="flex flex-col items-start gap-2">
+        {number !== undefined && <CopyValue value={number} label="Number" />}
+        {info.classTitle && entry.class && <CopyValue value={entry.class} label={info.classTitle} />}
         {entry.name && <CopyValue value={entry.name} label="Name" />}
-        <CopyValue value={entry.hash} label={info.note === 'model' ? 'Model key' : 'Hash'} />
+        <CopyValue value={entry.hash} label={info.note === 'model' ? 'Model key' : number === undefined ? 'Hash' : 'Hash of its name'} />
         {entry.joaat && <CopyValue value={entry.joaat} label="JOAAT" />}
       </div>
       <div className="mt-4">
@@ -134,8 +159,10 @@ export function CatalogEntryPage() {
           <PartTitle>Use it</PartTitle>
           <CodeBox code={use.code} label="Lua" />
           <p className="mt-2 text-secondary text-fg-3">{use.note}</p>
+          {info.api && <ApiLinks ids={info.api} />}
         </>
       )}
+      {entry.no_use && <p className="mt-4 text-secondary text-fg-3">{entry.no_use}</p>}
       {entry.wardrobe && Array.isArray(entry.wardrobe.outfits) && <Wardrobe wardrobe={entry.wardrobe} />}
       <WornBy entry={entry} />
       <EntryParts kind={kind} entry={entry} />
@@ -165,6 +192,8 @@ export function CatalogEntryPage() {
           {entry.display_name_source === 'shop' && 'Titled with the name the game’s shops give it. '}
           {entry.display_name_source === 'colour-set' && 'Titled after the game’s own hair colour set. '}
           {entry.display_name_source === 'description' && 'The title is a description written for this list, not a name from the game. '}
+          {entry.display_name_source === 'words' && 'The title is the name in words. '}
+          {entry.name_source === 'concluded' && 'The name fits the hash the game holds, but nothing else proves it. '}
           {entry.name_source === 'hash' && 'The name follows the game’s naming for this model, and its hash is this entry’s. '}
           {entry.image_via && `Picture of ${entry.image_via}.`}
         </p>

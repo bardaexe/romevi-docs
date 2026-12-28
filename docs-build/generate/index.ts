@@ -10,6 +10,8 @@
  *   reference.json          every other reference entry but the natives, Markdown already HTML
  *   natives-index.json      every native in a few columns: what the list and search need
  *   natives/<Domain>.json   one domain's natives in full
+ *   values-index.json       the lists of flags and fixed values natives take
+ *   values/<id>.json        one of those lists, with the natives that take it
  *   search.json             guides by part, classes, members and entries, for the search box
  *
  * and, when a game catalog is synced, a group of files per kind (catalog-<kind>/: its pages,
@@ -33,6 +35,7 @@ import { referenceIds, SCHEMA_VERSION } from './kinds.ts';
 import { writeNatives } from './natives.ts';
 import { buildNav } from './nav.ts';
 import { writeReference } from './reference.ts';
+import { writeValueLists } from './value-lists.ts';
 
 export { catalogSlug, encodeName, refUrl } from '../../shared/names.ts';
 export { checkAliases, readAliases, REFERENCE_ALIASES_FILE } from './aliases.ts';
@@ -75,6 +78,7 @@ export function generate(contentDir: string, pagesDir: string, files = new Files
   const { home, audiences, extra } = buildNav(context, navigation, guides);
   const { classes, referenceKinds, html } = writeReference(context);
   const domains = writeNatives(context, html);
+  writeValueLists(context);
   const { catalog, groups } = generateCatalog(join(contentDir, 'catalog'), context.urls, context.search, files);
   context.urls.push('/catalog');
   context.put('search.json', context.search);

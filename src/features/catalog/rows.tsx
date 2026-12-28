@@ -14,7 +14,7 @@ import { catalogSlug } from '@shared/names';
 import { joaat, modelKey } from '@shared/hashes';
 import type { CatalogKindInfo, CatalogItem, CatalogRow } from '@shared/types';
 import { DictionaryRow } from './dictionaries';
-import { characterLabel, entryTitle, ICONS, prettyClass } from './labels';
+import { characterLabel, classLabel, entryNumber, entryTitle, ICONS, prettyClass } from './labels';
 
 /** `ff74a6ff` → `#ff74a6ff`, or nothing for a value that is not 8 hex digits. */
 export function swatchColour(value: string | undefined) {
@@ -108,7 +108,10 @@ export function NameRows({ info, items, pictures }: { info: CatalogKindInfo; ite
 
 /** A row of a kind of full entries: its name (or label), whose it is and its class, linked to its page; and its keys. */
 function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow }) {
-  const about = [entry.character && characterLabel(entry.character), prettyClass(entry.class)].filter(Boolean).join(' · ');
+  const about = [entry.character && characterLabel(entry.character), classLabel(info, entry.class)].filter(Boolean).join(' · ');
+  const number = info.note === 'number' ? entryNumber(entry) : undefined;
+  // The name under a title that is not it.
+  const name = entry.display_name && entry.name;
   const swatch = entry.image ? undefined : swatchBackground(entry.swatch);
   const Icon = ICONS[info.kind] ?? Boxes;
   return (
@@ -122,16 +125,16 @@ function EntryRow({ info, entry }: { info: CatalogKindInfo; entry: CatalogRow })
         )}
         <span className="min-w-0 flex-1">
           <span className={classNames('block truncate text-fg group-hover:text-accent-fg', entry.display_name ? 'text-body' : 'font-mono text-[13px]')}>{entryTitle(entry)}</span>
-          {about && (
+          {(about || name) && (
             <span className="block truncate text-caption text-fg-3">
               {about}
-              {entry.display_name && entry.name && <code className="ml-2 font-mono text-fg-4">{entry.name}</code>}
+              {name && <code className={classNames('font-mono text-fg-4', about && 'ml-2')}>{name}</code>}
             </span>
           )}
         </span>
       </Link>
       <span className="flex flex-wrap gap-1.5">
-        <CopyValue value={entry.hash} label={info.note === 'model' ? 'Key' : 'Hash'} />
+        {number !== undefined ? <CopyValue value={number} label="Number" /> : <CopyValue value={entry.hash} label={info.note === 'model' ? 'Key' : 'Hash'} />}
         {entry.joaat && <CopyValue value={entry.joaat} label="JOAAT" />}
       </span>
     </li>

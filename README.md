@@ -87,6 +87,11 @@ python -I scripts/catalog-weapon-attachments.py build --parts <parts folder>
 python -I scripts/catalog-weapon-attachments.py merge <parts folder>/weapon-attachments.json ../romevi-catalog/catalog.json
 python -I scripts/catalog-vehicle-parts.py build --parts <parts folder>
 python -I scripts/catalog-vehicle-parts.py merge <parts folder>/vehicle-parts.json ../romevi-catalog/catalog.json
+# Particle effects, explosions, ammunition and ped flags: decode the resources they are in (keep those out of the repository), build, then merge
+python -I scripts/catalog-effects.py rows <rows.tsv>
+node scripts/catalog-resource-bytes.mjs --game <game folder> --reader <asset reader app folder> --rows <rows.tsv> --out <resources folder>
+python -I scripts/catalog-effects.py build <resources folder> <staging.json>
+python -I scripts/catalog-effects.py merge <staging.json> ../romevi-catalog/catalog.json
 # The performance parts each model takes, for the server's Vehicle.GetUpgrades table
 python -I scripts/catalog-vehicle-parts.py upgrades --parts <parts folder> --out vehicle-upgrades.tsv
 # Every ped model's wardrobe, for the server's Wardrobe functions (after the wardrobes and the styles)
@@ -114,6 +119,12 @@ the natives that take its hash, the "Use it" example, pictures or colour swatche
 the catalog's home page, whether it is in the site-wide search). A kind it does not list gets the
 defaults. The site browses a kind from static page files and sends a search or a filter to the
 API's `GET https://api.romevi.net/api/v1/catalog/{kind}` (public, cross-origin).
+
+### Lists of flags and fixed values
+
+The lists natives take (`/natives/values`) come with the reference from romevi-server, not from the
+catalog. A list the catalog has as a kind (explosions, ped flags) stands there only: `shared/value-lists.ts`
+names those, and every link to the list leads to the catalog.
 
 ## What the build makes
 

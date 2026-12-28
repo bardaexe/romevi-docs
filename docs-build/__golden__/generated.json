@@ -1,9 +1,9 @@
 {
-  "apiVersion": "907d982f71dea539",
-  "manifest": "71882919b9b9dfb5552e64c627f306da90f948e3c07cc437ee4727ce43118027",
+  "apiVersion": "5fd16054b0c1a72d",
+  "manifest": "022eb2c923822193220f38591eb8084a297f42d52cacf9b845ac7163cd3a2680",
   "urls": {
-    "count": 10936,
-    "sha256": "06453262aaf603c0e853172747549d4d55b1398a499c77f25a2878324542d28f"
+    "count": 11041,
+    "sha256": "dc765610b818910fe0f36fbed8d7cafacd17a2eed3ad4d846c6d33e1dc5d9643"
   },
   "warnings": [],
   "files": {
@@ -232,9 +232,13 @@
     "natives/Water.json": "ccd8a6fbc3d51e298d80dee342fa200174b8bfec4da04382414bd96c2c6b8af1",
     "natives/Weapon.json": "64dc1df5e024bc6274f0e0892cd4de9684143120e1d0382452a9798667aff684",
     "reference.json": "c0d84f7e8cbb1870cb5ef1dd8c533c7fb08cf8fd4a239a19f199812633d5d64c",
-    "search.json": "352e5b5f3b60838d796e446e423b346f16da1c3e468e120c92b4deb0f06b68df"
+    "search.json": "2aee2d53b2a38be8a4654385220f4dc6bd3240b1074d34cdadc710d24994b1f8"
   },
   "groups": {
+    "catalog-ammo": {
+      "files": 2,
+      "sha256": "22474304949ffded5ea9d1130d940ee822a1e481a928f8c2e089f831fdbce0a4"
+    },
     "catalog-animations": {
       "files": 1136,
       "sha256": "677e1a5c259a3066527c18a0016444c58eba0944382e24f47c56c04eb62b2eae"
@@ -259,6 +263,10 @@
       "files": 363,
       "sha256": "6110f8c170114c4a886b0ef0d9f0d9db838ff1e5239e5e423d7dbfcd7b2f68a0"
     },
+    "catalog-explosions": {
+      "files": 2,
+      "sha256": "c7deaad7c11aa16d6f0e6049a3f3f6696ab7fbf571ab44444155c6563502838b"
+    },
     "catalog-marker_colors": {
       "files": 2,
       "sha256": "6ea0332a34495d3fe4db214ff165bae3db21f82a7dac4db38bc0399846690c71"
@@ -270,6 +278,14 @@
     "catalog-objects": {
       "files": 2921,
       "sha256": "b7faac547c5eeaf4c939300308a59f467e53678ee3d3c79c4a73f962022b1bce"
+    },
+    "catalog-particles": {
+      "files": 290,
+      "sha256": "b7464a8618660063180c56f2fc03dcc3f4808a5f5472d71777d644b67aa3ef7f"
+    },
+    "catalog-ped_flags": {
+      "files": 270,
+      "sha256": "fd0aaa75af047a94f806a755a9ed4de0bb938f4b38bb1ce4734270ed4caf16fa"
     },
     "catalog-peds": {
       "files": 302,
@@ -297,7 +313,7 @@
     },
     "catalog-weapons": {
       "files": 3,
-      "sha256": "e05d82cd0dbe7b023c9a767af9b50cc7a1d997ae103affba507e0308184f2625"
+      "sha256": "475aeea9084c368643687b47eebfff8f5f3e08fe9800802e040688e0c0c29c71"
     }
   }
 }

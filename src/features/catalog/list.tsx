@@ -19,7 +19,7 @@ import { pageSearch, QUERY_MAX_LENGTH, readListState, withFilter, withPage } fro
 import { isFiltered, type CatalogFilters } from '@/data/catalog';
 import type { CatalogKindInfo, CatalogRow } from '@shared/types';
 import { catalogQueryKey, loadCatalogPage } from './fetch';
-import { characterLabel, prettyClass } from './labels';
+import { characterLabel, classLabel } from './labels';
 import { Credits, HashNote, KeyOnlyNote, WardrobesNote } from './notes';
 import { Cards, NameRows } from './rows';
 
@@ -173,11 +173,11 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
             {info.characters.length > 0 && <Select label="Character" value={typed.character} onChange={(value) => set('character', value)} all="Every character" options={info.characters.map((character) => [character.value, characterLabel(character.value)])} />}
             {info.classes.length > 1 && (
               <Select
-                label="Class"
+                label={info.classTitle ?? 'Class'}
                 value={typed.class}
                 onChange={(value) => set('class', value)}
-                all="Every class"
-                options={[...info.classes].sort((a, b) => prettyClass(a.value).localeCompare(prettyClass(b.value))).map((classOption) => [classOption.value, prettyClass(classOption.value)])}
+                all={`Every ${(info.classTitle ?? 'Class').toLowerCase()}`}
+                options={info.classes.map((classOption): [string, string] => [classOption.value, classLabel(info, classOption.value)]).sort((a, b) => a[1].localeCompare(b[1]))}
               />
             )}
             {info.images > 0 && info.entries !== 'none' && (

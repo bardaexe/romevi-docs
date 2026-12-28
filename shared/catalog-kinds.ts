@@ -10,6 +10,8 @@
  * looks. A kind listed here but absent from the data is left out of the site.
  */
 
+import { EFFECT_KIND_SPECS } from './catalog-kinds-effects.ts';
+
 /** Which hash note a kind's pages carry. */
 export type CatalogHashNote =
   /** The 64-bit model key (and the 32-bit JOAAT beside it): vehicles, peds, objects. */
@@ -17,7 +19,9 @@ export type CatalogHashNote =
   /** The 32-bit JOAAT weapon natives take. */
   | 'weapon'
   /** The 32-bit JOAAT, nothing more said. */
-  | 'hash';
+  | 'hash'
+  /** A number: the value natives take; the hash is of its name alone. */
+  | 'number';
 
 /** What the entry page's "Use it" box shows. */
 export type CatalogUse =
@@ -27,12 +31,17 @@ export type CatalogUse =
   | { kind: 'give-weapon' }
   /** `Hash.Of('<name>')`. */
   | { kind: 'hash'; note?: string }
-  /** Lua with `{key}` for the entry: its name quoted, or its hash for one known by its key only. */
-  | { kind: 'code'; code: string; note: string };
+  /**
+   * Lua with `{key}` for the entry (its name quoted, or its hash for one known by its key only),
+   * `{hash}`, `{number}`, `{class}`, and `{fits}` for something it fits. `looped`: what a looped
+   * particle effect has instead. `needsFits`: an entry that fits nothing has no example.
+   */
+  | { kind: 'code'; code: string; note: string; looped?: { code: string; note: string }; needsFits?: boolean };
 
 /** The headings the catalog's home page groups its kinds under, in this order. */
 export const CATALOG_SECTIONS = [
   { id: 'game', title: 'Vehicles, weapons, peds and objects', lead: '' },
+  { id: 'effects', title: 'Effects, explosions and flags', lead: 'Particle effects by name, and explosion types and ped flags by number. Every other list of flags is with the natives that take it.' },
   { id: 'blips', title: 'Blips', lead: 'The icons, styles, modifiers and colours of the game’s map and radar blips.' },
   { id: 'markers', title: 'Markers', lead: 'The shapes and colours of the game’s markers in the world.' },
 ] as const;
@@ -68,6 +77,10 @@ export interface CatalogKindSpec {
   takes?: string[];
   /** What it is, a few sentences under the title of its page. */
   about?: string;
+  /** What its entries' class is, where a script gives the class too: it is then shown exactly as it is written. */
+  classTitle?: string;
+  /** The reference entries that take it, by id, linked under its example. */
+  api?: string[];
   /** The search field's hint, where the one for its rows does not fit. */
   placeholder?: string;
 }
@@ -208,6 +221,7 @@ export const CATALOG_KIND_SPECS: CatalogKindSpec[] = [
     about: 'The colours the game’s own scripts give markers. A marker’s colour is a key of the same colour table as the blip colours.',
     use: { kind: 'hash', note: 'The marker structure carries this key as its colour.' },
   },
+  ...EFFECT_KIND_SPECS,
 ];
 
 /** The weapon spec an attachment's example gives when no spec lists the attachment. */
@@ -218,13 +232,13 @@ export const PARTS_KIND_SPECS: CatalogKindSpec[] = [
   {
     ...DEFAULTS,
     kind: 'weapon_attachments',
-    title: 'Weapon attachments',
+    title: 'Weapon upgrades and attachments',
     singular: 'weapon attachment',
     rows: 'names',
     pageSize: CATALOG_NAMES_PAGE,
     takes: ['_ADD_WEAPON_OBJECT_COMPONENTS', '_REMOVE_WEAPON_OBJECT_COMPONENT', '_IS_WEAPON_MOD_ON_WEAPON_OBJECT'],
     about:
-      'What the game puts on a weapon: parts (weaponmod_: sights, muzzles, stocks, magazines), decorations (weapondeco_: tints, finishes, patterns and one-off skins) and kits (weaponkit_, a set of them). Each is in a slot, the list’s filter. A page lists the weapon specs that take it; decorations in no list may still fit through a group the game names by hash only. What a part changes is not read from the game.',
+      'Every upgrade the game has for a weapon: parts (weaponmod_: sights, muzzles and suppressors, stocks, grips, magazines), decorations (weapondeco_: tints, finishes, patterns and one-off skins) and kits (weaponkit_, a set of them). Each is in a slot, the list’s filter. A page lists the weapon specs that take it; decorations in no list may still fit through a group the game names by hash only. What a part changes is not read from the game.',
     use: {
       kind: 'code',
       code: "Command.Register('fitted', function(player)\n    if not player then return end\n    player:GiveWeapon('{fits}', { attachments = { {key} } })\nend)",

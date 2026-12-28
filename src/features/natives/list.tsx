@@ -69,7 +69,11 @@ export function NativesPage() {
             <Link to="/developers/natives" className="text-accent-fg hover:underline">
               The guide
             </Link>{' '}
-            explains how.
+            explains how.{' '}
+            <Link to="/natives/values" className="text-accent-fg hover:underline">
+              Flags and fixed values
+            </Link>{' '}
+            lists what their parameters take.
           </>
         }
       />

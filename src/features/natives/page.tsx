@@ -13,6 +13,7 @@ import { useDocMeta } from '@/layout/meta';
 import type { Native } from '@shared/types';
 import { ConfidenceBadge, NativeDataCredit } from './badges';
 import { callForms, giveIt } from './call-forms';
+import { ParameterValues } from './parameter-values';
 
 function LuaHighlighted({ code }: { code: string }) {
   // Strings and comments set apart, the rest plain.
@@ -133,7 +134,10 @@ export function NativePage() {
                   <td>
                     <code className="font-mono text-[13px] whitespace-nowrap text-accent-fg">{parameter.type}</code>
                   </td>
-                  <td className="text-fg-2">{giveIt(parameter)}</td>
+                  <td className="text-fg-2">
+                    {giveIt(parameter)}
+                    <ParameterValues parameter={parameter} />
+                  </td>
                 </tr>
               ))}
             </tbody>

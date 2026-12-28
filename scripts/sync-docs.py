@@ -155,6 +155,10 @@ CATALOG_LISTS = (
     "marker_colors",
     "weapon_attachments",
     "vehicle_parts",
+    "ammo",
+    "particles",
+    "explosions",
+    "ped_flags",
 )
 # Names files beside catalog.json, copied as they are: one entry a line, its name first.
 CATALOG_NAMES_FILES = ("animations",)
@@ -193,6 +197,10 @@ HASH_FIELDS = {
     "weapondeco_, weaponkit_): the key the weapon object natives take (_ADD_WEAPON_OBJECT_COMPONENTS, "
     "_REMOVE_WEAPON_OBJECT_COMPONENT, _IS_WEAPON_MOD_ON_WEAPON_OBJECT) and player:GiveWeapon's attachments. "
     "fits = the weapon specs whose list has it.",
+    "particles": "particles: hash = the 32-bit JOAAT of the effect's name; class = the asset it is in; "
+    "natives and ParticleEffect take both, by name or hash.",
+    "ped_flags": "explosions, ped_flags: natives take stats.Number, the number the title begins with; "
+    "hash = the 32-bit JOAAT of the name alone.",
     "vehicle_parts": "vehicle_parts: hash = the part key, the 32-bit JOAAT of the part's own name, without "
     "vehiclemod_: the key VI_APPLY_VEHICLE_LOOK_RECIPE and vehicle:SetParts take. A vehiclemod_ name is the "
     "part's shop item (stats.Item), not the part: its hash is not a part key. A part whose name is not known "
@@ -243,12 +251,18 @@ CATALOG_BY_NAME = (
 )
 
 
+# Kinds whose order is their own: by number, or by the asset they are in.
+CATALOG_AS_GIVEN = ("ammo", "particles", "explosions", "ped_flags")
+
+
 def catalog_order(kind, entries):
     """The order the website and the API list a kind in (both keep the file's order)."""
 
     def name(entry):
         return entry.get("name") or "~"
 
+    if kind in CATALOG_AS_GIVEN:
+        return entries
     if kind in CATALOG_BY_NAME:
         return sorted(entries, key=name)
     return sorted(entries, key=lambda entry: (not entry.get("image"), not entry.get("display_name"), name(entry)))
