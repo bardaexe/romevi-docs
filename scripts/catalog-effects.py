@@ -47,6 +47,8 @@ RESEARCH = Path(r"C:\Project Americas")
 ENTRIES = RESEARCH / "asset-research/archive_entries.tsv.gz"
 CENSUS = RESEARCH / "asset-research/typed_item_census.jsonl"
 SCHEMA = RESEARCH / "native-research/schema-names.tsv"
+# Spellings a word list found for a hash by chance: nothing like the names around them.
+CHANCE_NAMES = {"AFCowardly", "HCLate", "BeenTasksPcf", "BUSHESConnecting"}
 FLAG_USES = RESEARCH / "native-research/ped-config-flags.tsv"
 
 EFFECT_ASSET_TYPE = "zpt"
@@ -197,7 +199,7 @@ def read_enum(rows, hash_):
             continue
         spellings = [word for word in re.split(r"[|,; ]+", row["candidate_spellings"]) if word]
         name, sure = row["resolved_name"], True
-        if not name and len(spellings) == 1:
+        if not name and len(spellings) == 1 and spellings[0] not in CHANCE_NAMES:
             name, sure = spellings[0], False
         found.setdefault(int(row["field_offset_or_enum_value"], 0), (name, sure, row["schema_hash"]))
     return [(value, *found[value]) for value in sorted(found)]

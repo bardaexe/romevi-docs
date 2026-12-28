@@ -63,7 +63,7 @@ export const EFFECT_KIND_SPECS: CatalogKindSpec[] = [
     takes: ['ADD_EXPLOSION', 'ADD_OWNED_EXPLOSION', 'ADD_EXPLOSION_WITH_USER_VFX', 'IS_EXPLOSION_IN_AREA', 'IS_EXPLOSION_IN_SPHERE', 'IS_EXPLOSION_ACTIVE_IN_AREA'],
     placeholder: 'A name (grenade, gas…) or a number',
     about:
-      'The game’s explosion types by number, with the radius, damage and force the game’s data gives each, and what it harms. Types whose name is not known are listed by number; their data shows what they do. The damage a player takes on a server follows the server’s own settings, not these numbers.',
+      'The game’s explosion types by number, with the radius, damage and force the game’s data gives each, and what it harms. Types whose name is not known are listed by number; their data shows what they do. A server hurts players by these radii and damages, unless a resource sets others with World.SetExplosionDamage.',
     api: ['ref:function/World.CreateExplosion', 'ref:function/World.SetExplosionAllowed', 'ref:function/World.SetExplosionDamage', 'ref:hook/World.OnExplosion'],
     use: {
       kind: 'code',

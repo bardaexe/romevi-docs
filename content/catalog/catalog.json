@@ -1160607,11 +1160607,10 @@
    }
   },
   {
-   "name": "AFCowardly",
+   "name": null,
    "hash": "0x3B611ABF",
-   "display_name": "166: AF cowardly (concluded)",
-   "display_name_source": "words",
-   "name_source": "concluded",
+   "display_name": "166: meaning not known yet",
+   "display_name_source": "number",
    "class": "Config flag",
    "stats": {
     "Number": 166,
@@ -1165322,11 +1165321,10 @@
    }
   },
   {
-   "name": "HCLate",
+   "name": null,
    "hash": "0xF319C642",
-   "display_name": "594: HC late (concluded)",
-   "display_name_source": "words",
-   "name_source": "concluded",
+   "display_name": "594: meaning not known yet",
+   "display_name_source": "number",
    "class": "Config flag",
    "stats": {
     "Number": 594,
@@ -1170205,11 +1170203,10 @@
    }
   },
   {
-   "name": "BeenTasksPcf",
+   "name": null,
    "hash": "0x4B1717DC",
-   "display_name": "1037: Been tasks pcf (concluded)",
-   "display_name_source": "words",
-   "name_source": "concluded",
+   "display_name": "1037: meaning not known yet",
+   "display_name_source": "number",
    "class": "Config flag",
    "stats": {
     "Number": 1037,
@@ -1173057,11 +1173054,10 @@
    "no_use": "No native of this build is known to take a reset flag, so a script cannot set one."
   },
   {
-   "name": "BUSHESConnecting",
+   "name": null,
    "hash": "0xF10EE1AA",
-   "display_name": "180: BUSHES connecting (concluded)",
-   "display_name_source": "words",
-   "name_source": "concluded",
+   "display_name": "180: meaning not known yet",
+   "display_name_source": "number",
    "class": "Reset flag",
    "stats": {
     "Number": 180
