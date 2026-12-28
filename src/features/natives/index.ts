@@ -7,5 +7,6 @@
  * file. Filters live in the address, so a filtered list can be shared.
  */
 export { callForms } from './call-forms';
+export { NativeDomainPage } from './domain-page';
 export { NativesPage } from './list';
 export { NativePage } from './page';

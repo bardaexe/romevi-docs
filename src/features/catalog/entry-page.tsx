@@ -112,7 +112,7 @@ export function CatalogEntryPage() {
   const info = catalogKind(kind);
   const cards = !!info && info.entries !== 'none';
   const { data: entry, error, isPending } = useQuery({ queryKey: ['catalog-entry', kind, name], queryFn: () => fetchCatalogEntry(info!, name), enabled: cards, staleTime: Infinity });
-  useDocMeta(entry ? entryTitle(entry) : name, entry && info ? `${entryTitle(entry)} (${entry.name ?? entry.hash}), a GTA VI ${info.singular}: its ${info.note === 'model' ? 'model key and ' : ''}hashes for ROME VI scripts.` : '', `/catalog/${kind}/${name}`);
+  useDocMeta(entry && info ? `${entry.display_name && entry.name ? `${entry.display_name} (${entry.name})` : entryTitle(entry)}, GTA VI ${info.singular}` : name, entry && info ? `${entryTitle(entry)} (${entry.name ?? entry.hash}), a GTA VI ${info.singular}: its ${info.note === 'model' ? 'model key and ' : ''}hashes for ROME VI scripts.` : '', `/catalog/${kind}/${name}`);
   if (!info || !cards) return <DocsNotFound what="part of the catalog" />;
   if (isPending) return <PageSkeleton />;
   if (error) return <LoadFailed error={error} />;

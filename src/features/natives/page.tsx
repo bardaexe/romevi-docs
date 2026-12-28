@@ -10,6 +10,7 @@ import { CodeBox, CopyValue, Crumbs, DOC_COLUMN, DocsNotFound, LoadFailed, PageS
 import { useDocFile } from '@/data/files';
 import { findNative, useNatives } from '@/data/natives';
 import { useDocMeta } from '@/layout/meta';
+import { nativeDomainUrl } from '@shared/native-domains';
 import type { Native } from '@shared/types';
 import { ConfidenceBadge, NativeDataCredit } from './badges';
 import { callForms, giveIt } from './call-forms';
@@ -52,8 +53,8 @@ export function NativePage() {
   const file = useDocFile<Native[]>(row ? `natives/${row.domain}.json` : null);
   const native = file.data?.find((candidate) => candidate.name === row?.name);
   useDocMeta(
-    row?.name ?? name,
-    row ? `${row.name} (${row.hash}), a GTA VI native of the ${row.domain} domain: its parameters, result, and how to call it in a player’s game and from a ROME VI server script.` : '',
+    row ? `${row.name}: GTA VI native` : name,
+    row ? `${row.name}: a GTA VI native (${row.domain}). Parameters, result and how to call it from a ROME VI server script.` : '',
     `/natives/${row?.name ?? name}`,
   );
 
@@ -64,7 +65,7 @@ export function NativePage() {
   const declaration = `${native.returns} ${native.name}(${native.params.map((parameter) => `${parameter.type} ${parameter.name}`).join(', ')});`;
   return (
     <div className={DOC_COLUMN}>
-      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/natives', label: 'Game natives' }, { to: `/natives?domain=${native.domain}`, label: native.domain }, { label: native.name }]} />
+      <Crumbs items={[{ to: '/', label: 'Docs' }, { to: '/natives', label: 'Game natives' }, { to: nativeDomainUrl(native.domain), label: native.domain }, { label: native.name }]} />
       <PageTitle title={native.name} mono>
         <ConfidenceBadge confidence={native.confidence} />
         {native.documented && <Badge tone="ok">Fully documented</Badge>}
@@ -151,7 +152,7 @@ export function NativePage() {
       <dl className="mt-8 grid grid-cols-[minmax(110px,max-content)_1fr] gap-x-6 gap-y-2 rounded-lg border border-line p-4 text-body">
         <dt className="text-fg-3">Domain</dt>
         <dd>
-          <Link to={`/natives?domain=${native.domain}`} className="font-mono text-accent-fg hover:underline">
+          <Link to={nativeDomainUrl(native.domain)} className="font-mono text-accent-fg hover:underline">
             Native.{native.domain}
           </Link>
         </dd>

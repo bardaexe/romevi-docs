@@ -135,6 +135,21 @@ in shards by hash, the objects' key lookups), `/sitemap.xml`, `/robots.txt`, and
 `/content/` files. Every hashed file is cached for a year. The build reads `content/` and
 `pages/` once (`docs-build/files.ts`) for both the site and the API's files.
 
+### Pages as HTML, and what search engines may show
+
+`npm run build` ends with a second build of the same pages for Node (`src/app/prerender.tsx`) and
+`scripts/prerender.mjs`, which writes them into `dist/` as HTML files with their own title,
+description, address and share tags. A reader sees the page at once; when the site's code and the
+page's data are there, the site takes its place (`src/app/main.tsx`).
+
+`docs-build/search-pages.ts` decides which pages these are: they are also the sitemap (one file per
+part of the site). Every other address under `/natives`, `/reference` and `/catalog` opens from
+`app.html`, which says "noindex", and an address the site does not have answers 404. A native gets
+its page there by itself when it gets an example.
+
+`shared/search-texts.ts` holds the titles and descriptions for search results where a page's own do
+not do. The guides themselves keep theirs, which the sidebar shows.
+
 `npm test` holds a golden test (`docs-build/golden.test.ts`): a SHA-256 of everything the
 generator makes from `content/` and `pages/`, kept in `docs-build/__golden__/generated.json`. A
 change to the build code must leave it equal. A sync of new content changes it on purpose: look
@@ -147,7 +162,7 @@ and commit it with the content. The tests generate the site once per run
 | Folder                | What it is                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------ |
 | `shared/`             | Types, names, hashes and the catalog's kinds: used by the build and the browser alike      |
-| `docs-build/`         | The build: `generate/` (one file per step), the data files' addresses, sitemap, API bundle |
+| `docs-build/`         | The build: `generate/` (one file per step), the data files' addresses, the pages search engines may show, sitemap, API bundle |
 | `src/app/`            | The entry, the routes (each page its own chunk, its data started with it), the query cache |
 | `src/ui/`, `src/lib/` | Building blocks: buttons, inputs, badges; the API client and small hooks                   |
 | `src/data/`           | The data files and how they load: guides, reference, natives, catalog                      |

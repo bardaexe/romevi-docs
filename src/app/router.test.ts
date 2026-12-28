@@ -25,6 +25,7 @@ describe('the routes', () => {
     expect(leaf('/reference/command/ensure')).toBe('reference/:kind/:name');
     expect(leaf('/natives')).toBe('natives');
     expect(leaf('/natives/GET_ENTITY_HEALTH')).toBe('natives/:name');
+    expect(leaf('/natives/domain/vehicle')).toBe('natives/domain/:domain');
     expect(leaf('/catalog')).toBe('catalog');
     expect(leaf('/catalog/vehicles')).toBe('catalog/:kind');
     expect(leaf('/catalog/vehicles/adder')).toBe('catalog/:kind/:name');

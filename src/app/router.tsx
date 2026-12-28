@@ -1,7 +1,8 @@
 // Copyright (c) 2026 ROME VI and the ROME VI contributors.
 // SPDX-License-Identifier: LicenseRef-ROMEVI-1.0
 
-import { createBrowserRouter, Navigate, useLocation, type LoaderFunctionArgs, type RouteObject } from 'react-router';
+import { Navigate, useLocation, type LoaderFunctionArgs, type RouteObject } from 'react-router';
+import { prefetchCatalogEntry, prefetchCatalogKind } from './prefetch-catalog';
 import { prefetchClass, prefetchFile, prefetchGuide, prefetchNative, prefetchNatives, prefetchReference } from './prefetch';
 
 type Load = () => Promise<{ Component: React.ComponentType }>;
@@ -52,12 +53,11 @@ export const routes: RouteObject[] = [
       page('natives/values', () => import('@/features/natives/values').then((routeModule) => ({ Component: routeModule.ValueListsPage })), () => prefetchFile('values-index.json')),
       page('natives/values/:id', () => import('@/features/natives/value-list').then((routeModule) => ({ Component: routeModule.ValueListPage })), ({ params }) => prefetchFile(`values/${params.id}.json`)),
       page('natives/:name', () => import('@/features/natives/page').then((routeModule) => ({ Component: routeModule.NativePage })), ({ params }) => prefetchNative(params.name ?? '')),
+      page('natives/domain/:domain', () => import('@/features/natives/domain-page').then((routeModule) => ({ Component: routeModule.NativeDomainPage })), () => prefetchNatives()),
       page('catalog', () => import('@/features/catalog/home').then((routeModule) => ({ Component: routeModule.CatalogHome }))),
-      page('catalog/:kind', () => import('@/features/catalog/kind-page').then((routeModule) => ({ Component: routeModule.CatalogKindPage }))),
-      page('catalog/:kind/:name', () => import('@/features/catalog/entry-page').then((routeModule) => ({ Component: routeModule.CatalogEntryPage }))),
+      page('catalog/:kind', () => import('@/features/catalog/kind-page').then((routeModule) => ({ Component: routeModule.CatalogKindPage })), ({ params, request }) => prefetchCatalogKind(params.kind ?? '', request.url)),
+      page('catalog/:kind/:name', () => import('@/features/catalog/entry-page').then((routeModule) => ({ Component: routeModule.CatalogEntryPage })), ({ params }) => prefetchCatalogEntry(params.kind ?? '', params.name ?? '')),
       page('*', guide, ({ params }) => prefetchGuide(params['*'] ?? '')),
     ],
   },
 ];
-
-export const router = createBrowserRouter(routes);

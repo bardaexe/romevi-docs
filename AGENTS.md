@@ -16,9 +16,9 @@ with a hard rule, the rule wins: stop and say so in your answer.
 | `public/schema/` | Synced too: the JSON Schemas of a server's `.toml` files, which editors fetch from `/schema/...` |
 | `pages/` | The site's own pages (today the **Use with AI** page) |
 | `shared/` | Types, names, hashes, the catalog's kinds, `reference-aliases.json`: used by the build and the browser |
-| `docs-build/` | The build (a Vite plugin): `generate/` one file per step, the golden test |
+| `docs-build/` | The build (a Vite plugin): `generate/` one file per step, `search-pages.ts` (which pages become HTML files and stand in the sitemap), the golden test |
 | `src/` | The browser app: `app/`, `ui/`, `lib/`, `data/`, `layout/`, `features/<area>/` |
-| `scripts/` | `sync-docs.py`, the catalog scripts and their tests, `check-layers.mjs`, `check-licenses.py` |
+| `scripts/` | `sync-docs.py`, `prerender.mjs` (the build's last step), the catalog scripts and their tests, `check-layers.mjs`, `check-licenses.py` |
 
 Imports go one way (`npm run lint:layers`): `shared/` imports nothing else, the build never
 imports `src/`, `src/` never imports the build, and a feature uses another only through its

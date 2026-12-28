@@ -14,6 +14,9 @@ import { isMemberKind } from '@shared/names';
 import { kindInfo, strip } from './labels';
 import { Examples, ParamTable, Returns, SeeAlso, sideBadges, statusBadge } from './parts';
 
+/** A kind in a page's title: the same name can be a setting and a command. */
+const KIND_WORD: Record<string, string> = { command: 'console command', setting: 'server setting', shape: 'table', manifest: 'manifest key', global: 'Lua global' };
+
 export function ReferenceEntry() {
   const { kind = '', name = '' } = useParams();
   // An id that is gone: the page of the one that took its place.
@@ -39,7 +42,7 @@ function EntryView({ kind, name }: { kind: string; name: string }) {
     return null;
   }, [data, entry, kind, name]);
   const info = kindInfo(kind);
-  useDocMeta(entry?.name ?? name, entry ? strip(entry.summary) : '', `/reference/${kind}/${name}`);
+  useDocMeta(entry ? `${entry.name} (${KIND_WORD[kind] ?? kind})` : name, entry ? strip(entry.summary) : '', `/reference/${kind}/${name}`);
 
   if (isPending) return <PageSkeleton />;
   if (error) return <LoadFailed error={error} />;

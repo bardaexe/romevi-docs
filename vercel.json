@@ -8,7 +8,13 @@
     { "source": "/docs/:path*", "destination": "/:path*", "permanent": true },
     { "source": "/owners/server-cfg", "destination": "/owners/server-toml", "permanent": true }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/natives/:path*", "destination": "/app" },
+    { "source": "/reference/:path*", "destination": "/app" },
+    { "source": "/catalog/:path((?!.*\\.(?:webp|png|jpg|svg)$).*)", "destination": "/app" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -31,7 +37,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/catalog/(.*)",
+      "source": "/catalog/(.*)\\.(webp|png|jpg|svg)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     },
     {
