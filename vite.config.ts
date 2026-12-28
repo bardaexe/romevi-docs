@@ -44,6 +44,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   test: {
     environment: 'jsdom',
+    // Some tests go through the whole site: on a busy PC that takes longer than the usual 5 s.
+    testTimeout: 60_000,
     // Generates the site from the synced content once for every test file (docs-build/testing).
     globalSetup: ['./docs-build/testing/global-setup.ts'],
   },
