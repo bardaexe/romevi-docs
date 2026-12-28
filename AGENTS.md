@@ -43,7 +43,7 @@ imports `src/`, `src/` never imports the build, and a feature uses another only 
 6. **Licenses:** the site's code is under the ROME VI Source-Available License
    (`LicenseRef-ROMEVI-1.0`); `LICENSE` lists the parts that are not. A new source file starts
    with its license header (`python scripts/check-licenses.py --fix`). GPL code never goes here.
-7. Shipped text names no other multiplayer platform, except the porting guide, which is synced
+7. Shipped text names no other multiplayer platform, except the porting guides and the credits, which are synced
    from romevi-server.
 
 ## How code is written here

@@ -1,6 +1,6 @@
 ---
 title: Screenshots of players
-description: Take a screenshot of a player's game with player:TakePhoto; the player allows it in their launcher before they join.
+description: Take a screenshot of a player's game with player:TakePhoto, of their own view or from a place; the player allows it in their launcher before they join.
 audience: developers
 order: 18
 section: The shared world
@@ -42,6 +42,7 @@ not sent yet is dropped. The promise then rejects with one of these:
 | `the player did not allow screenshots` | They said no, or took their yes back |
 | `the player was not asked about screenshots before joining; they are asked at their next join` | Your resource started, or came to name `screenshots`, after they joined |
 | `the player has no launcher to be asked about screenshots` | There is none (a bot), or it does not answer |
+| `the player's game could not take the photo: this version of the game cannot take a photo from a place` | You asked for [a place](#a-screenshot-from-a-place) and their ROME VI is older than that. They update it |
 | `the player's game could not take the photo: the player's game runs in a safe start, without ROME VI's drawing` | Their last starts failed, so this one leaves out what draws over the game. Once it reached the world, their next start is a normal one |
 
 A resource whose manifest does not name `screenshots` gets an error at the call.
@@ -56,6 +57,37 @@ A resource whose manifest does not name `screenshots` gets an error at the call.
   above it rejects when the game draws in HDR (a screenshot cannot be taken of it yet) or did not send the
   screenshot within 30 seconds.
 - The player's game takes one screenshot at a time, and writes each one it takes in its log.
+
+## A screenshot from a place
+
+Give `player:TakePhoto` a [`PhotoCamera`](ref:shape/PhotoCamera) as its second argument and the
+screenshot is taken from that place instead of the player's own view:
+
+```lua
+Command.Register('overview', function(_, args)
+    local player = Player.Get(args[1])
+    if not player then return 'No such player' end
+    local at = player:GetPosition()
+    if not at then return player.Name .. ' is not in the world' end
+    local camera = { from = at + Vector3(0, 0, 40), lookAt = at, fieldOfView = 60 }
+    local ok, photo = pcall(function() return player:TakePhoto(640, camera):Await() end)
+    if not ok then return 'No photo: ' .. tostring(photo) end
+    return ('%d by %d, from above'):format(photo.width, photo.height)
+end, { restricted = true, params = { { name = 'id', type = 'integer' } } })
+```
+
+- `from` is where the camera is, `lookAt` the place it looks at, and `fieldOfView` how wide it
+  sees, 5 to 120 degrees (50 when left out).
+- The player keeps seeing their own view. Their game holds the last frame of it on the screen for
+  the moment the camera shows, with your pages, menus and the player's own overlay still live over
+  it, takes the screenshot from the camera and goes back.
+- It is a screenshot like any other: the same `screenshots` permission, the same answer of the
+  player's, and their launcher tells it the same way.
+- Beside the reasons above, the promise rejects with `the player is not spawned`, `the player is
+  spectating`, `the camera is farther than 200 metres from the player` (their game has the world
+  loaded only around them), when their game has no camera it can show, when they leave the world
+  or start spectating before it is taken, while a resource holds their camera above the map
+  ([`player.SkyCamera`](ref:class/PlayerSkyCamera)), and when it is not taken within a few seconds.
 
 ## Handle it with care
 

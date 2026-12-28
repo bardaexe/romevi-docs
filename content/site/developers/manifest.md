@@ -41,6 +41,7 @@ script 'server.lua'
 | [`scripts`](ref:manifest/scripts) / `script` | A list of paths | The resource's scripts, run on the server in this order when it starts. [`require`](ref:global/require) finds these and only these. |
 | [`files`](ref:manifest/files) / `file` | A list of paths | Without `ui_page`: data the scripts read with [`Resource.LoadFile`](ref:function/Resource.LoadFile), `.lua`, `.json`, `.txt` and `.png` only. With `ui_page` or `dui_pages`: the pages' files, of any kind. |
 | [`dependencies`](ref:manifest/dependencies) / `dependency` | A list of resource names | Resources that must start first, each exactly once. One that fails keeps this one from starting. |
+| [`needs_mods`](ref:manifest/needs_mods) / `needs_mod` | A list of mod ids | [Server mods](../owners/mods.md) this resource needs. It does not start on a server without them, and it cannot add them. |
 | [`ui_page`](ref:manifest/ui_page) | A path | The page drawn over each player's game: a HUD, a menu, a shop. See [Pages](pages.md). |
 | [`dui_pages`](ref:manifest/dui_pages) / `dui_page` | A list of paths | HTML pages an in-game function may draw into the world, on a sign or a screen. See [Pages in the world](world-pages.md). |
 | [`gfx_movies`](ref:manifest/gfx_movies) / `gfx_movie` | A list of `.gfx` or `.swf` paths | Game movies: Scaleform files without script, drawn by the game's own UI player. Checked when the resource starts. |
@@ -137,7 +138,7 @@ ui_sites { 'https://example.com' }
 
 | Name | What the player allows |
 | --- | --- |
-| `screenshots` | Pictures of their game, for [`player:TakePhoto`](captures.md) |
+| `screenshots` | Pictures of their game, of their own view or from a place, for [`player:TakePhoto`](captures.md) |
 | `microphone` | Recordings of their voice, for [`player:RecordVoice`](recordings.md) |
 | `screen` | Recordings of their game, for [`player:RecordScreen`](recordings.md#recording-the-game) |
 | `email`, `about` | These fields of their ROME VI profile, for [`player:GetProfile`](player-profiles.md) |

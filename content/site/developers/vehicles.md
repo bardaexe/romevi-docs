@@ -31,6 +31,9 @@ is, who sits in which seat, and which player's game simulates it.
   the network.
 - Collisions are the game's: shared cars crash into each other and into players.
 
+A vehicle that belongs to a player, comes back when they call it and is there after a restart is a
+[personal vehicle](personal-vehicles.md).
+
 Resources can keep their own named values on a vehicle, such as its owner or its fuel, that
 every resource reads: see [Entity data](entity-data.md).
 
@@ -909,6 +912,54 @@ end, { params = { { name = 'level', type = 'integer' } } })
   has nothing that changes them for one vehicle alone.
 
 Read in the game's code and **not tried in the game yet**: how much each percent is felt.
+
+## Gears in a player's game
+
+No native tells the gear a car is in. Inside an [in-game function](in-game-functions.md),
+[`Drivetrain.Read(vehicle)`](ref:function/Drivetrain.Read) reads its gears from the car's gearbox as
+that player's game has it this frame, for a speedometer's gear display or a telemetry page. It takes
+the game's handle of the vehicle, as the natives give it, and answers a table, or nil:
+
+| Field | Meaning |
+| --- | --- |
+| `gear` | The gear it is in: 0 is reverse, 1 and up forward. |
+| `nextGear` | The gear it is shifting into; the same as `gear` when it is not shifting. |
+| `gears` | How many forward gears it has. |
+
+This one sends the player's gear to the resource's page ten times a second while
+they are in a vehicle:
+
+```lua
+local speedometer = InGameFunction(function()
+    while true do
+        local ped = Native.Player.PLAYER_PED_ID()
+        local read
+        if Native.Ped.IS_PED_IN_ANY_VEHICLE(ped, false, false, false) then
+            read = Drivetrain.Read(Native.Ped.GET_VEHICLE_PED_IS_USING(ped, false))
+        end
+        Nui.Send(read and { gear = read.gear, nextGear = read.nextGear } or { off = true })
+        Thread.Wait(100)
+    end
+end)
+
+Player.OnSpawned(function(player)
+    speedometer:Run(player)
+end)
+```
+
+- **Cars, quad bikes and motorbikes**, the player's own or any other the game has, another player's
+  included. A boat, a bicycle, an aircraft or anything without a gearbox gives nil.
+- **Read only.** Nothing about the car changes, and no other player is told.
+- **A few a frame.** A function reads at most 8 different vehicles a frame; the next raises "call it
+  less often". The same vehicle read again in the same frame costs nothing.
+- **Off on another game build.** When the game's gearbox is not the one expected, every read gives nil
+  and the player's log says so once.
+
+It does not give the engine speed: no value found in the game for it falls when the car slows. For
+the speed itself, the natives give it (`GET_ENTITY_SPEED`).
+
+New, unit-tested and **not tried in the game yet**: the gears through a drive and in reverse,
+another player's car, and electric cars.
 
 ## Natives on shared vehicles
 

@@ -57,7 +57,7 @@ Limits: 16 MiB a file, 64 MiB and 2048 files a page, 256 MiB for all running pag
 | --- | --- | --- |
 | [`Nui.Send(player, data)`](ref:function/Nui.Send) | `boolean` | Sends the player's page a message: its `Nui.onMessage` handler gets `data`. False when the player is not here. |
 | [`Nui.SendAll(data)`](ref:function/Nui.SendAll) | | Sends it to the page of every player here now. |
-| [`Nui.SetFocus(player, focus, cursor?)`](ref:function/Nui.SetFocus) | `boolean` | Gives the player's page their keyboard (the game gets none), and with `cursor` their mouse too; `false` gives them back to the game. |
+| [`Nui.SetFocus(player, focus, cursor?)`](ref:function/Nui.SetFocus) | `boolean` | Gives the player's page their keyboard (the game gets none), their mouse (`cursor`) or both; `(player, false)` gives them back to the game (see [Focus](#focus)). |
 | [`Nui.OnCallback(name, fn)`](ref:hook/Nui.OnCallback) | `Handler` | Answers the page's `Nui.call(name, data)`: `fn(player, data)` gets the player whose page called and what it sent. What it returns is the answer. |
 | [`Nui.OnFocusLost(fn)`](ref:hook/Nui.OnFocusLost) | `Handler` | `fn(player)`: the player took the keyboard and mouse back from this resource's page by holding Escape (see [Focus](#focus)). |
 
@@ -117,6 +117,7 @@ casing:
 | [`Nui.call(name, data?)`](ref:page/call) | Calls the resource's callback `name` with `data`; returns a promise of the answer, already parsed. |
 | [`Nui.onMessage(fn)`](ref:page/onMessage) | `fn(data)` gets each message the resource sends, already parsed. Every handler given gets every message, in the order they were sent. |
 | [`Nui.dui`](ref:page/dui) | `null` here; in a page drawn into the world, the number of its DUI (see [Pages in the world](world-pages.md)). |
+| [`Nui.phone`](ref:page/phone) | `null` here; in an app on the game's phone, `home()` and `setFocus(focus, cursor?)` (see [The phone](phone.md)). |
 
 ```js
 Nui.onMessage((data) => {
@@ -162,9 +163,23 @@ up until they stand at their spawn. Pages load and run during it, and get their 
 are drawn, and get the keyboard and mouse, only once the loading screen is down; resources' menus
 and notices open only then too. What a page shows before that is simply there when it appears. A
 resource that holds the player's spawn for a screen of its own gets the loading screen taken down
-for it.
+for it once a page has the focus, or a camera of the resource shows.
 
 ## Focus
+
+`Nui.SetFocus` gives a page one of three things:
+
+| Call | The page has | The game keeps |
+| --- | --- | --- |
+| `Nui.SetFocus(player, true, true)` | The keyboard and the mouse, with a cursor | Nothing: a menu |
+| `Nui.SetFocus(player, true)` | The keyboard | The mouse: the camera still turns |
+| `Nui.SetFocus(player, false, true)` | The mouse, with a cursor | The keyboard and the pad: the player walks and drives |
+
+`Nui.SetFocus(player, false)` gives everything back. With the mouse alone the camera rests, and
+clicks and the wheel are the page's (they fire no weapon and change none), while the player's
+keys still move them (a player whose ROME VI or game runtime is older than this may get no mouse or stand
+still meanwhile): a map to point at, or a panel to click while driving. **For typing, give the
+keyboard too**: with the mouse alone a text field on the page gets no keys.
 
 A page with the focus keeps it until the server gives it back. **Always give players a way out**:
 a Close button and Escape, which call the server, which gives the focus back:
@@ -176,7 +191,7 @@ document.addEventListener('keydown', (event) => {
 ```
 
 A short press of Escape reaches the page like any other key. **Holding Escape for 5 seconds**
-always takes the keyboard and mouse back from every page that has them, at once, whatever the
+always takes the keyboard and mouse back from every page that has them (the mouse alone too), at once, whatever the
 pages show: a page that took the focus and then failed to draw its menu cannot trap the player.
 The pages stay shown; only the focus goes. The resource hears it with
 [`Nui.OnFocusLost`](ref:hook/Nui.OnFocusLost), and should treat it as the player closing the
@@ -190,7 +205,8 @@ end)
 
 `Nui.Send` and `Nui.SetFocus` may come in either order: a field the page focuses when it hears
 your message keeps the keys. When two pages were given the keyboard, the last one has it, and once
-that one gives it back the one before has it again.
+that one gives it back the one before has it again. A page given the mouse alone takes the clicks
+and leaves the keyboard where it was.
 
 **The player gets the keyboard and mouse back at once** when your resource stops, restarts or fails,
 and when its page is not there (still loading, or left out because its script never returned).
@@ -201,7 +217,8 @@ When a page lets go of the keyboard while a key is still down (it closed on Esca
 game gets the keyboard back once that key is let go, so the key is not taken again by the game
 (Escape would open its pause menu). Keys pressed meanwhile reach the game then.
 
-A page [in the world](world-pages.md#mouse-and-keyboard) can have the focus too, by the same rules.
+A page [in the world](world-pages.md#mouse-and-keyboard) can have the focus too, by the same rules,
+but not the mouse alone yet.
 
 ## From an in-game function
 
@@ -212,7 +229,7 @@ player argument. That suits a HUD fed every frame.
 | Function | What it does |
 | --- | --- |
 | [`Nui.Send(data)`](ref:function/Nui.Send@ingame) | Sends the page a message. At most 256 messages and focus changes a frame, all together. |
-| [`Nui.SetFocus(focus, cursor?)`](ref:function/Nui.SetFocus@ingame) | Gives the page the keyboard, and the mouse too with `cursor`. |
+| [`Nui.SetFocus(focus, cursor?)`](ref:function/Nui.SetFocus@ingame) | Gives the page the keyboard, the mouse (`cursor`) or both, as on the server; `(false)` gives them back. |
 | [`Nui.OnCallback(name, fn)`](ref:hook/Nui.OnCallback@ingame) | `fn(data)` answers the page's calls of that name in that game while the function runs. The first handler answers; it cannot wait. At most 64 names in one game. When the function ends, its handlers go, and the page's calls of that name reach the server again. |
 
 ```lua

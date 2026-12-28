@@ -172,6 +172,43 @@ end)
 This makes a group in one game only; for groups every game shares, use
 [`RelationshipGroup`](ref:class/RelationshipGroup).
 
+## Flags and fixed values
+
+Many natives take a number that stands for something: a ped flag, a kind of damage, how to get into
+a car. The [lists of values](/natives/values) have those numbers with the game's own names (a list
+says so when a name is ours), and a native's page links the list of each of its parameters. There
+are three kinds of list:
+
+- **One value.** Give one number of the list. [`SET_PED_CONFIG_FLAG`](ref:native/SET_PED_CONFIG_FLAG)
+  takes one of the [ped config flags](/catalog/ped_flags).
+- **Flags together.** The parameter is a set of switches, one per bit, and the list gives each bit
+  its value. Join the ones you want with `|`; `0` is none.
+- **A name.** Give the name as a string, as the [controls](/natives/values/controls) are.
+
+Bullets and explosions do not hurt this player: bits 0 and 2 of the
+[entity proofs](/natives/values/entity-proofs), whose values are 1 and 4.
+
+```lua
+local bullets = 1     -- bit 0: 1 << 0
+local explosions = 4  -- bit 2: 1 << 2
+
+local protect = InGameFunction(function()
+    Native.Entity.SET_ENTITY_PROOFS(Native.Player.PLAYER_PED_ID(), bullets | explosions, false)
+end)
+
+Command.Register('protect', function(player)
+    if player then protect:Run(player) end
+end)
+```
+
+To see whether a flag is in a number you were given, test it with `&`: `flags & explosions ~= 0`.
+
+Each name in a list is marked by how it is known. **Proven**: the game's own data holds the name.
+**Concluded**: a name that fits what the data holds, not certain. A value with neither is one the
+game has and whose meaning is not known yet. Where a parameter's list itself is not known, the
+native's page shows the numbers the game's own scripts give it. The editor extension offers the
+names while you write the argument.
+
 ## Structs
 
 Some natives take a struct: a block of fields they read, or fill. The game's script structs
@@ -447,6 +484,23 @@ These rules say what a native takes from a resource, and explain the errors you 
   `_SET_PED_MELEE_ONLY` a person, `SET_TAXI_LIGHTS`, `SET_VEHICLE_TURRET_SPEED_THIS_FRAME` and
   `_TRIGGER_VEHICLE_ITEM_EVENT` a vehicle, `SET_OBJECT_FORCE_VEHICLES_TO_AVOID` an object. A call
   with anything else is refused, with an error naming the native and your resource.
+- **Doors and windows wait for the car's model.** Right after a car is made or comes near, its
+  model may still be loading. Until it is loaded, these natives are refused with an error naming
+  the native, the argument and your resource ("this vehicle's model is not loaded yet"):
+  [`SET_VEHICLE_DOOR_SHUT`](ref:native/SET_VEHICLE_DOOR_SHUT),
+  [`SET_VEHICLE_DOORS_SHUT`](ref:native/SET_VEHICLE_DOORS_SHUT),
+  [`_FORCE_VEHICLE_DOORS_CLOSED`](ref:native/_FORCE_VEHICLE_DOORS_CLOSED),
+  [`SET_VEHICLE_DOOR_LATCHED`](ref:native/SET_VEHICLE_DOOR_LATCHED),
+  [`SET_VEHICLE_DOOR_CONTROL`](ref:native/SET_VEHICLE_DOOR_CONTROL),
+  [`_SET_CARGO_COMPARTMENT_OPEN`](ref:native/_SET_CARGO_COMPARTMENT_OPEN),
+  [`_SET_CARGO_COMPARTMENT_LOCKED`](ref:native/_SET_CARGO_COMPARTMENT_LOCKED),
+  [`ROLL_DOWN_WINDOW`](ref:native/ROLL_DOWN_WINDOW),
+  [`ROLL_DOWN_WINDOWS`](ref:native/ROLL_DOWN_WINDOWS),
+  [`ROLL_UP_WINDOW`](ref:native/ROLL_UP_WINDOW),
+  [`IS_VEHICLE_WINDOW_INTACT`](ref:native/IS_VEHICLE_WINDOW_INTACT),
+  [`SMASH_VEHICLE_WINDOW`](ref:native/SMASH_VEHICLE_WINDOW) and
+  [`REMOVE_VEHICLE_WINDOW`](ref:native/REMOVE_VEHICLE_WINDOW). When you get this error, try again a moment later,
+  for example from a `Timer` or the next time your code runs.
 
 ## Trust
 

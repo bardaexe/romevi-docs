@@ -30,9 +30,14 @@ player's answer is to leave, and leaving is always possible.
 
 ## What a server may not do
 
+This is what resources can and cannot do. **One thing is apart from it: a server's mods.** Its owner may choose
+mods that are programs. They run in the game with all the player's rights, and nothing below holds for them. A
+player is told each by name, its exact file is pinned, none runs before the player's yes, and no resource can add one:
+see [Server mods](../owners/mods.md#what-a-program-can-do).
+
 | It cannot | Because |
 | --- | --- |
-| Run its own machine code in the game | Natives are looked up by name in a table; scripts run in a sandbox; pages run in a separate program |
+| Run machine code of a resource in the game | Natives are looked up by name in a table; scripts run in a sandbox; pages run in a separate program |
 | Call a native the reference does not name | Natives without a name and those the reference says are not available to resources cannot be called; there is no call by hash |
 | Hand the game a memory address | Numbers are cut to 32 bits, and a native's arguments are checked against its signature (see [Natives](natives.md)) |
 | Read or write the player's files, start programs, open connections from a script | The sandbox has no `io`, `os`, `debug`, `package`, `load` and the rest, and those libraries are not in the program at all |
@@ -133,7 +138,7 @@ view needs:
 - **Voice**: with each frame of a voice the listener hears, where its speaker stands, so the
   voice is placed right without the speaker being sent.
 - **What is heard**: someone who just fired (within 250 m, or the weapon's range), a moving car
-  with its engine on (70 m), a horn or a siren (150 m) is shown through walls: the ears tell as
+  with its engine on (70 m), a horn or a siren that sounds (150 m) is shown through walls: the ears tell as
   much.
 - **The player list**: names and ids of everyone on the server, never a place. Looking at a
   running server from outside (`romevi-server inspect`) reads the same list and needs the

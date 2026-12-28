@@ -225,11 +225,11 @@ describe('the synced content', () => {
     expect(REPOSITORY_PATH.test('write it in secrets.toml')).toBe(false);
     expect(REPOSITORY_PATH.test('a player.Name and a Vector3')).toBe(false);
     const platforms = /\b(?:fivem|redm|cfx\.re|citizenfx|alt:v|rage ?mp)\b/i;
-    // The porting page is the one that names another platform, and search finds it by its words.
+    // The porting guides are the ones that name other platforms, and search finds them by their words.
     const porting = (searchDoc: SearchDoc) => searchDoc.u.startsWith('/developers/porting');
     for (const searchDoc of json<SearchDoc[]>('search.json').filter((candidate) => !porting(candidate))) expect(platforms.exec(JSON.stringify(searchDoc))?.[0], searchDoc.u).toBeUndefined();
     for (const [name, data] of generated.files) {
-      if (name === 'guide/developers/porting.json' || name === 'search.json') continue;
+      if (name.startsWith('guide/developers/porting') || name === 'search.json') continue;
       // The reference's descriptions and the pages; no file the site serves says where in a repository it came from.
       expect(platforms.exec(data)?.[0], name).toBeUndefined();
       if (name.startsWith('class/') || name === 'reference.json' || name.startsWith('natives/')) {
@@ -350,7 +350,7 @@ describe('the synced content', () => {
     const search = json<SearchDoc[]>('search.json');
     expect(search.some((searchDoc) => searchDoc.k === 'section' && searchDoc.u.includes('#'))).toBe(true);
     expect(search.find((searchDoc) => searchDoc.t === 'Player:GetHealth')).toMatchObject({ k: 'method', n: 'GetHealth', u: '/reference/class/Player#method-GetHealth' });
-    expect(search.find((searchDoc) => searchDoc.t === 'Player')).toMatchObject({ k: 'class', u: '/reference/class/Player' });
+    expect(search.find((searchDoc) => searchDoc.t === 'Player' && searchDoc.k === 'class')).toMatchObject({ u: '/reference/class/Player' });
     expect(search.find((searchDoc) => searchDoc.t === 'Nui.call')).toMatchObject({ k: 'page' });
     expect(search.some((searchDoc) => searchDoc.k === 'native')).toBe(false);
   });

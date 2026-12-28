@@ -21,6 +21,11 @@ section: Help
 
 - **Nothing happens on Join.** Make sure a build is installed and selected: press **Play** on a
   channel, then **Join** a server.
+- **A download says it waits for the connection.** It goes on by itself where it stopped. **Stop** ends it;
+  what came already is kept for the next try.
+- **Launcher 3.0.0 does not update itself.** That version gives up when its own update takes longer
+  than 30 seconds. Download the newest launcher once from **Downloads** on the
+  [portal](https://portal.romevi.net/downloads) and start that one: from then on updates go on by themselves.
 - **A build behaves strangely after an update.** ⋮ › **Reinstall** downloads it again. Your saves
   stay.
 - **"The game is already running or still closing (a game process exists)."** A game from your
@@ -117,6 +122,11 @@ to do.
 only. When no server works for you, your network probably blocks UDP: some workplaces, schools,
 hotels and public Wi-Fi do, and some VPNs. Try another network (a phone's hotspot, say), or
 turn the VPN off. When only one server fails, its owner has not opened its port; tell them.
+
+Some network drivers, VPNs and routers lose the game's packets because of how it tunes its
+connection. When a first try hears nothing back, the game tries once more by itself in a simpler
+way, so a server that is down takes about twice as long to say so. Nothing is yours to set; the
+game's log says which way connected.
 
 If you are dropped as soon as you close the launcher: that is expected. **The launcher must stay
 open** while you play online.

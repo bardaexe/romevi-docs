@@ -149,6 +149,9 @@ document.addEventListener('keydown', (event) => {
   page's. A drag that began on the page goes on at its edge until the button is let go.
 - **Without the cursor** (`dui:SetFocus(true)`) the page has only the keyboard, and the mouse still
   turns the camera.
+- **Not the mouse alone**: a page over the screen can have the mouse while the player keeps the
+  keyboard ([Focus](pages.md#focus)), a page in the world cannot yet. `dui:SetFocus(false, true)`
+  gives everything back, as `dui:SetFocus(false)` does.
 - **The keyboard** is the page's: text goes into its fields, and
   [`Key.WasPressed`](ref:function/Key.WasPressed@ingame) sees nothing meanwhile. So the page itself
   needs a way out, as above.
@@ -182,6 +185,10 @@ While a page has the focus, the game's idle camera, which circles a player who d
 away, so the page is not lost from sight.
 
 ## On the phone's screen
+
+For an app on the phone use [`phone:AddApp`](ref:method/PlayerPhone:AddApp) with a `page`: the phone's
+buttons, the way back and the clean-up are done for you (see [The phone](phone.md)). What follows is
+for a page that takes the place of the whole phone.
 
 A DUI can also be shown on the game phone's own screen, in place of the game's screen, on every
 phone. [`dui:SetOnPhone(true)`](ref:method/Dui:SetOnPhone) puts it there from the next time the

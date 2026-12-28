@@ -11,6 +11,54 @@ section: Moving over
 This build of ROME VI speaks protocol 42. Since protocol 38, scripts and in-game functions run on **Pluto 0.14**, a
 superset of Lua 5.5; before, they ran on Lua 5.4.
 
+## New since protocol 42 came out
+
+The protocol is the same, so older games go on playing on a newer server.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`Nui.SetFocus(player, false, true)`](ref:function/Nui.SetFocus), and [`Nui.SetFocus(false, true)`](ref:function/Nui.SetFocus@ingame) in an in-game function | Gives the page the mouse alone, and the player goes on walking and driving. It used to give the page nothing | To give everything back, call `Nui.SetFocus(player, false)` ([Focus](pages.md#focus)) |
+| [`player:TakePhoto(width, camera)`](ref:method/Player:TakePhoto) | New: a screenshot from a place instead of the player's own view | Use it where the view of the player says too little ([A screenshot from a place](captures.md#a-screenshot-from-a-place)) |
+| [`player:GetHeldWeapon`](ref:method/Player:GetHeldWeapon), [`Player.OnHeldWeaponChanged`](ref:hook/Player.OnHeldWeaponChanged) | New: the weapon a player holds, and when it changes | Use them instead of asking the game |
+| [`bucket:SetWeatherPlan`](ref:method/Bucket:SetWeatherPlan), [`bucket:GetWeatherForecast`](ref:method/Bucket:GetWeatherForecast) | New: a bucket's weather planned ahead, and what comes next | Use them instead of a timer of your own |
+| [`Timer.ServerNow`](ref:function/Timer.ServerNow) | New: one clock the server and every player's game share | Use it for countdowns every player sees alike |
+| [`Drivetrain.Read`](ref:function/Drivetrain.Read) | New, in an in-game function: a car's gears | Use it for a gear display ([Gears](vehicles.md#gears-in-a-players-game)) |
+| [`PersonalVehicle`](ref:class/PersonalVehicle) | New: vehicles players own, kept by the server over restarts; given, called, delivered and put away by resources | Use it instead of a table of your own ([Personal vehicles](personal-vehicles.md)) |
+| [`player.LoadingScreen`](ref:class/PlayerLoadingScreen), [`player.SkyCamera`](ref:class/PlayerSkyCamera) | New: the loading screen, and a camera above the map, in a resource's hands. For a player whose ROME VI is older the camera's calls end with `unsupported` | Use them for a character screen or a scene before the spawn ([The join's camera](join-camera.md)) |
+| [`player.CharacterSwitcher`](ref:class/PlayerCharacterSwitcher) | New: characters of your own on the key the story uses to switch, each with a portrait | Use it instead of a page of your own ([The character switcher](character-switcher.md)) |
+| [`phone:GetStockApp`](ref:method/PlayerPhone:GetStockApp), [`phone:AddApp`](ref:method/PlayerPhone:AddApp), [`phone:SetOwner`](ref:method/PlayerPhone:SetOwner) | New: entries in the phone's own apps, apps with a page or a list of yours, and whose phone it is | Nothing: what you have goes on working ([The phone](phone.md)) |
+| [`Interaction.Create`](ref:function/Interaction.Create), [`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) | Take a list of options. The form with one table still works | See [Interactions with options](#interactions-with-options) |
+| [`World.SetExplosionDamage`](ref:function/World.SetExplosionDamage), and scripts that name an explosion's type | The damage goes by the game's own types | See [Explosion types are the game's numbers](#explosion-types-are-the-games-numbers) |
+| Door and window natives | Refused until the car's model is loaded | Try again a moment later ([Natives](natives.md)) |
+| `Server.GetSetting('stamina')` | Nil: the owner has no such setting any more | Nothing: `SetGameSystem('stamina', ...)` and `IsGameSystemEnabled('stamina')` work as before |
+| `SetGameSystem('story_door_locks', ...)` | An unknown name, so an error: the story's doors are always open | Take the call out; lock the doors you want locked with [`Door`](ref:class/Door) |
+
+### Explosion types are the game's numbers
+
+The server's table of what an explosion does to players went by numbers that are not this game's.
+It now goes by the game's own, with the game's radius and damage. The number a script gives always
+chose what the games show, and still does. What changes is the damage that goes with it:
+
+| If your script | Then |
+| --- | --- |
+| Gives a rocket as 4, a car as 7, a molotov as 3 or tear gas as 21 | Give 38, 5, 2 and 14. 4 is high octane, 7 a petrol pump, 3 a volatile molotov, 21 a firework |
+| Sets a type's damage with [`World.SetExplosionDamage`](ref:function/World.SetExplosionDamage) | Check the number against the [explosions](/catalog/explosions) of the game catalog. All of the damage is done within a quarter of the radius, for every type |
+| Reads `explosion.type` in [`World.OnExplosion`](ref:hook/World.OnExplosion) | It was the game's number already: compare it with the same list |
+| Sets nothing | Grenades reach 6 m instead of 8 and rockets 7 m instead of 10; steam, water and gas no longer kill |
+
+### Interactions with options
+
+An interaction has a list of options, each with its own `action` and `canInteract`. Nothing you have stops
+working: a single table with a `label` counts as one option, and the log hints at it once for each resource.
+
+| Where | What changed | What you do |
+| --- | --- | --- |
+| [`Interaction.Create`](ref:function/Interaction.Create), [`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) | The second argument is a list of options; `offset`, `facing` and `bucket` are in a third table | Write `{ { id = 'buy', label = 'Buy a coffee' } }` for `{ label = 'Buy a coffee' }` ([Interactions](interactions-and-menus.md#interactions)) |
+| [`Interaction.CreateOnEvery`](ref:function/Interaction.CreateOnEvery), and an [`Area`](ref:class/Area) as the target | New: on every vehicle, ped, object or player, and everywhere in an area | Nothing |
+| [`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) | Shared vehicles and peds of the model have the prompt too | Nothing |
+| [`Interaction.OnUsed`](ref:hook/Interaction.OnUsed) | A fourth and a fifth argument: the option, and what it was used on | Nothing |
+| Options on a ped or a player | They show in the game's focus: the player holds the focus button (L2 or LT on a pad), also for one option. While they are there, the game's own options for that person are off ([Interactions](interactions-and-menus.md#interactions)) | Nothing. Players need the mod of this version for it |
+
 ## Since protocol 40: what natives take
 
 A call that worked goes on working.
@@ -458,7 +506,7 @@ was added, and nothing else renamed.
 | `map_idle_entry` | The game's own "Explore Leonida" entry is never on the map |
 | `body_poses` | Other players' bodies show as their own games drew them |
 | `body_pose_clips` | The clips each player's body plays go with its pose and play on their stand-ins |
-| `character_wheel` | The story's character switch wheel is disabled, always: no resource can turn it on |
+| `character_wheel` | The story's character switch is disabled, always; its key shows the characters a resource adds ([The character switcher](character-switcher.md)) |
 
 | Where | What changed | What you do |
 | --- | --- | --- |

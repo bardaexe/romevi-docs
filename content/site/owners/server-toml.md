@@ -173,6 +173,8 @@ How players get in when your router forwards no port. Both are read at start.
 | [`network.upnp = true\|false`](ref:setting/sv_upnp) | Ask your router to forward the server's port (UPnP). `false` when not set | restart |
 | [`network.stun = ["host:port", "..."]`](ref:setting/sv_stun) | The STUN servers that tell the server its address outside your router. Two public ones when not set | restart |
 
+The server list the server reports to has [a section of its own](#the-server-list).
+
 ```toml
 [network]
 listen = "0.0.0.0:46060"
@@ -241,6 +243,122 @@ Your server learns a player's address only when that player joins it.
 
 `reach` on the console shows how the server is reached now, for example
 `home network on UDP 46070 · UPnP off · outside 203.0.113.7:46060 (punchable)`.
+
+## The server list
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`network.server_list = "address"`](ref:setting/sv_server_list) | The server list this server reports to | `"https://portal.romevi.net"` | restart |
+
+As it is, the portal's list shows your server. Name another address and the server reports there, and the
+portal's list leaves it out. Leave it empty (`server_list = ""`) and no list shows it. Players can join by
+address either way ([Direct connect](../players/joining.md#direct-connect)). Everything else stays with the
+portal: the license, sign-in, bans and players' data.
+
+```toml
+[network]
+server_list = "https://list.example.com/servers"
+```
+
+The address begins with `https://`. `http://` is taken for this PC and for private addresses
+(`http://192.168.1.5:8080/servers`), to try a list out.
+
+**What the list gets.** An HTTP `POST` with this JSON at the server's start, every `next_seconds` after, and when
+a relay in front changes:
+
+```json
+{
+  "format": 1,
+  "state": "running",
+  "run": "5f0c1a7be2d94c3f8a6b0d1e2f3a4b5c",
+  "number": 12,
+  "next_seconds": 30,
+  "id": "0b9f6c1e-3a52-4d7c-9e0f-5a1b2c3d4e5f",
+  "name": "Night Shift",
+  "address": "203.0.113.7",
+  "port": 46060,
+  "relayed": false,
+  "key": "3b1f... (64 hex digits)",
+  "protocol": "42",
+  "build": 15,
+  "mode": "free-roam",
+  "players": 18,
+  "max_players": 64,
+  "password": false,
+  "sign_in": true,
+  "launcher": true,
+  "guard": "none"
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `format` | The form of this report: 1 |
+| `state` | `"running"`, or `"closed"` when the server stops. A closed report has only `format`, `state`, `run` and `number` |
+| `run`, `number` | One run of the server, and the report's number in it from 1. A report with a lower number than the last one of its run came late: drop it |
+| `next_seconds` | When the next report comes. Drop a server that has been silent for three times as long: a crashed one says nothing |
+| `id` | The server's id on the portal; `null` until it is known |
+| `name`, `mode` | The server's name and kind |
+| `address`, `port` | Where games connect (UDP). `address` is `null` when the server does not know it: take the address the report came from, unless `relayed` is true |
+| `relayed` | The server is behind its owner's [relay](relay.md). Never show the address the report came from: the owner hides it. With `address` `null` no relay is up |
+| `key` | The server key, which a game checks when it joins |
+| `protocol`, `build` | The protocol the server speaks, and its build (`null` for one built by hand) |
+| `players`, `max_players` | Who is on, and the slots |
+| `password` | A join key is needed |
+| `sign_in`, `launcher` | Players sign in; the launcher stays open while they play |
+| `guard` | What the server asks of the anti-cheat: `"none"`, `"standard"` or `"strict"` |
+
+The report has no license key, no token, and no name, account or address of a player. The list hears the address the
+report comes from, as every website does; behind a relay that is your server's own.
+
+**What the list answers** counts only as a status: 200 to 299 means taken. A redirect is not followed. A list
+that is down, slow or answers something else never disturbs the server; the log says once that it stopped
+taking the reports and once that it takes them again.
+
+A list to start from, in Python, without anything to install:
+
+```python
+import json, time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+servers = {}  # run -> (the last report, when it came)
+
+class List(BaseHTTPRequestHandler):
+    def do_POST(self):
+        size = int(self.headers.get("content-length", 0))
+        if size > 16384:
+            return self.send_error(413)
+        try:
+            report = json.loads(self.rfile.read(size))
+            run, number = str(report["run"]), int(report["number"])
+        except (ValueError, KeyError, TypeError):
+            return self.send_error(400)
+        last = servers.get(run)
+        if last is None or last[0]["number"] < number:
+            if report.get("address") is None and not report.get("relayed"):
+                report["address"] = self.client_address[0]
+            servers[run] = (report, time.time())
+        self.send_response(204)
+        self.end_headers()
+
+    def do_GET(self):
+        now = time.time()
+        shown = [
+            report for report, came in servers.values()
+            if report.get("state") == "running" and now - came < 3 * report.get("next_seconds", 30)
+        ]
+        body = json.dumps(shown).encode()
+        self.send_response(200)
+        self.send_header("content-type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+
+HTTPServer(("127.0.0.1", 8080), List).serve_forever()
+```
+
+Anyone can send such a report. A public list should reach each server at its address before it shows it, limit
+how much one sender may post, and give each owner an address of their own (`?token=...`; the log never shows
+what follows the `?`).
 
 ## Relays
 
@@ -613,69 +731,179 @@ model), and never during the moment a hit is shown on it: the flinch is the game
 ## Game systems
 
 Parts of the game every player has, each a switch like the places'. Defaults keep the game as
-players know it. The story's character switch wheel is always disabled: switching the story's
-characters has no meaning on a server, so it has no switch. A resource can turn any of them (and any
+players know it. The story's character switch has no switch here: its key shows the characters your
+resources give a player, and does nothing for a player with none. A resource can turn any of them (and any
 kind of place) on or off for one player with `player:SetGameSystem`, or for one routing bucket
 with `bucket:SetGameSystem`; what it sets wins over your switch there until the resource takes it
 back or stops.
 
-| Key | What off does | Default | Console |
-| --- | --- | --- | --- |
-| [`phone.enabled = true\|false`](ref:setting/phone) | The phone key is disabled: the phone cannot be taken out. One already in hand stays until the player puts it away | `true` | `set phone` |
-| [`phone.camera = true\|false`](ref:setting/phone_camera) | The phone's camera key is disabled | `true` | `set phone_camera` |
-| [`game.weapon_wheel = true\|false`](ref:setting/weapon_wheel) | The key that opens the weapon wheel is disabled; the weapon in hand stays | `true` | `set weapon_wheel` |
-| [`game.emote_wheel = true\|false`](ref:setting/emote_wheel) | The key that opens the emote wheel is disabled | `true` | `set emote_wheel` |
-| [`game.stunt_jumps = true\|false`](ref:setting/stunt_jumps) | Stunt jumps do not trigger, and their icons leave the map | `true` | `set stunt_jumps` |
-| [`game.collectibles = true\|false`](ref:setting/collectibles) | The collectibles' icons leave the map | `true` | `set collectibles` |
-| [`game.photo_ops = true\|false`](ref:setting/photo_ops) | The photo ops' icons leave the map | `true` | `set photo_ops` |
-| [`game.police_incidents = true\|false`](ref:setting/police_incidents) | The game is told to start none of its own police incidents, investigations or police that appear on their own | `true` | `set police_incidents` |
-| [`game.police = true\|false`](ref:setting/police) | Off: no player is ever wanted. On: each player's game runs its own police (see below) | `false` | `set police` |
-| [`game.arrest_release = true\|false`](ref:setting/arrest_release) | On: a player who is arrested is let go after 5 seconds. Off: they stay arrested until a resource lets them go | `true` | `set arrest_release` |
-| [`game.robberies = true\|false`](ref:setting/robberies) | The game's own robberies (cash machines, stores, armored cars). Not yet active | `false` | `set robberies` |
-| [`hud.money = true\|false`](ref:setting/money_hud) | The cash and the bank leave the HUD, for a server whose resources show money their own way. Always off with `money.enabled = false` | `true` | `set money_hud` |
-| [`hud.health = true\|false`](ref:setting/health_hud) | The health bar leaves the HUD, for a server whose resources show health their own way | `true` | `set health_hud` |
-| [`game.stamina = true\|false`](ref:setting/stamina) | Stamina never runs out, and its bar leaves the HUD | `true` | `set stamina` |
-| [`game.rentals = true\|false`](ref:setting/rentals) | The game's scooter rentals stay held, like a kind of place whose switch is off: their icons leave the map | `true` | `set rentals` |
-| [`game.trunk_loot = true\|false`](ref:setting/trunk_loot) | The items the game stocks in cars' trunks are taken away, so players cannot pick up the game's goods outside your economy. The trunk still opens. A car emptied stays empty when you turn it on again | `true` | `set trunk_loot` |
-| [`game.body_loot = true\|false`](ref:setting/body_loot) | Nobody can search a person who is dead or knocked out, player or not (see below). Not checked in the game yet | `true` | `set body_loot` |
-| [`game.weapon_drops = true\|false`](ref:setting/weapon_drops) | Nobody leaves a weapon behind when they die or are knocked out (see below). Not checked in the game yet | `true` | `set weapon_drops` |
-| [`game.world_loot = true\|false`](ref:setting/world_loot) | The items the game lays out around its world are not there to take, and its stores' shelves, cash registers and safes are empty; food, drink, phones and notes stay (see below). Not checked in the game yet | `true` | `set world_loot` |
-| [`game.gun_shop_loot = true\|false`](ref:setting/gun_shop_loot) | The guns and other goods on the gun shops' shelves and walls are not there to take. Not checked in the game yet | follows `game.world_loot` | `set gun_shop_loot` |
-| [`game.jewelry_store_loot = true\|false`](ref:setting/jewelry_store_loot) | The jewelry stores' cases are empty. Not checked in the game yet | follows `game.world_loot` | `set jewelry_store_loot` |
-| [`game.shop_loot = true\|false`](ref:setting/shop_loot) | What a player could take in every other shop (pawn, clothing, electronics, hardware, gas stations and so on) is not there. Not checked in the game yet | follows `game.world_loot` | `set shop_loot` |
-| [`game.register_loot = true\|false`](ref:setting/register_loot) | Cash registers are empty, in every shop. Not checked in the game yet | follows `game.world_loot` | `set register_loot` |
-| [`game.safe_loot = true\|false`](ref:setting/safe_loot) | Safes, lockboxes and locked cash drawers are empty. Not checked in the game yet | follows `game.world_loot` | `set safe_loot` |
-| [`game.personal_vehicles = true\|false`](ref:setting/personal_vehicles) | The game's own personal-vehicle system is held, as the cash machines are with `places.atms` off. Not checked in the game yet | `true` | `set personal_vehicles` |
-| [`death.wasted_screen = true\|false`](ref:setting/wasted_screen) | Off, with `death.enabled` on: no Wasted text and no red screen while a player is dead. The rest of the HUD is not drawn either until they live again. Not checked in the game yet | `true` | `set wasted_screen` |
-| [`game.combat_roll = true\|false`](ref:setting/combat_roll) | A dodge roll the game itself does not have. On: Jump while aiming rolls the player the way they move (see below). Off by default | `false` | `set combat_roll` |
-| [`game.reduced_vehicle_damage = true\|false`](ref:setting/reduced_vehicle_damage) | The game's normal vehicle damage. On: the vehicle a player drives takes less damage and deforms less (see below). Off by default | `false` | `set reduced_vehicle_damage` |
-| [`hud.game = true\|false`](ref:setting/game_hud) | The game's own HUD leaves the screen whole, for a server whose resources draw their own | `true` | `set game_hud` |
-| [`hud.minimap = true\|false`](ref:setting/minimap) | The game's minimap leaves the screen whole | `true` | `set minimap` |
-| [`death.enabled = true\|false`](ref:setting/death_system) | On: a dead player sees the game's own death screen and comes back by themselves. Off: neither; a resource does everything | `true` | `set death_system` |
-| [`death.respawn_ms = <milliseconds>`](ref:setting/death_respawn_ms) | How long a player lies dead before they come back by themselves, 0 to 600000 | 8000 | `set death_respawn_ms` |
-| [`death.respawn_points = "<x y z heading, ...>"`](ref:setting/death_respawn_points) | Where they come back: the nearest of these. Without any, near where they died | none | `set death_respawn_points` |
-| [`death.filter = true\|false`](ref:setting/death_filter) | Off, with `death.enabled` on: the death screen without its grey look | `true` | `set death_filter` |
-| [`hud.minimap_auto_hide = true\|false`](ref:setting/minimap_auto_hide) | On: whether the minimap hides when a player stands still is their own choice in the game's settings. Off: your server keeps it on for everyone | `true` | `set minimap_auto_hide` |
-| [`game.story_door_locks = true\|false`](ref:setting/story_door_locks) | On: the doors the game's story keeps locked stay locked. Off: every game opens them, except the doors a resource locks with the `Door` class | `false` | `set story_door_locks` |
+| Looking for | Go to |
+| --- | --- |
+| The phone, its apps, the weapon and emote wheels | [Phone and menus](#phone-and-menus) |
+| The HUD, the minimap, the health bar, the money | [HUD and map](#hud-and-map) |
+| Stamina, focus, talking faces | [Player](#player) |
+| The death screen, respawning | [Death and respawn](#death-and-respawn) |
+| Wanted levels, arrests, robberies | [Police and crime](#police-and-crime) |
+| Personal vehicles, rentals, vehicle damage | [Vehicles](#vehicles) |
+| The combat roll, dropped weapons | [Weapons and combat](#weapons-and-combat) |
+| What players can pick up, search and take | [Loot and shops](#loot-and-shops) |
+| Collectibles, photo ops, stunt jumps, locked doors | [World and activities](#world-and-activities) |
+| The game's own button prompts | [Prompts](#prompts) |
+| Weapons, clothes and parts the story locks | [Unlocks](#unlocks) |
 
-The game no longer draws other players' names over their heads: a resource that wants names
-draws its own.
+Each table gives a key in one sentence; what needs more words is under
+[More about the game systems](#more-about-the-game-systems). A star (*) marks what has not been checked in the game yet.
+
+### Phone and menus
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`phone.enabled = true\|false`](ref:setting/phone) | `false`: the phone cannot be taken out | `true` | `set phone` |
+| [`phone.camera = true\|false`](ref:setting/phone_camera) | `false`: the phone's camera key does nothing | `true` | `set phone_camera` |
+| [`phone.contacts = true\|false`](ref:setting/phone_contacts) | `false`: the Contacts app is hidden. `true`: it opens the contacts a resource gives the player, or says that there are none | `true` | `set phone_contacts` |
+| `phone.apps.messages = true\|false`, and `phone.apps.vehicles`, `phone.apps.taxi`, `phone.apps.camera`, `phone.apps.payments`, `phone.apps.fitness`, `phone.apps.gallery`, `phone.apps.photos`, [`phone.apps.news`](ref:setting/phone_app_news), `phone.apps.weather`, `phone.apps.realestate`, `phone.apps.video`, `phone.apps.settings` | `false`: that stock app's tile is hidden | `true` | `set phone_app_<name>` |
+| [`game.weapon_wheel = true\|false`](ref:setting/weapon_wheel) | `false`: the weapon wheel does not open; the weapon in hand stays | `true` | `set weapon_wheel` |
+| [`game.emote_wheel = true\|false`](ref:setting/emote_wheel) | `false`: the emote wheel does not open | `true` | `set emote_wheel` |
+
+A phone already in hand stays until the player puts it away. A resource can show, take or hide an app
+for one player with `player.Phone:SetApp`. The game's own Contacts app can end the game in free roam,
+so it is never shown as the game has it.
+
+```toml
+[phone]
+camera = false
+
+[phone.apps]
+# No story news and no real estate on the phone.
+news = false
+realestate = false
+```
+
+### HUD and map
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`hud.game = true\|false`](ref:setting/game_hud) | `false`: the game's whole HUD is off the screen | `true` | `set game_hud` |
+| [`hud.minimap = true\|false`](ref:setting/minimap) | `false`: the minimap is off the screen | `true` | `set minimap` |
+| [`hud.minimap_auto_hide = true\|false`](ref:setting/minimap_auto_hide) | `true`: the player's own game setting says whether the minimap hides while they stand still. `false`: it stays | `true` | `set minimap_auto_hide` |
+| [`hud.health = true\|false`](ref:setting/health_hud) | `false`: the health bar is off the HUD | `true` | `set health_hud` |
+| [`hud.money = true\|false`](ref:setting/money_hud) | `false`: the cash and the bank are off the HUD. Always off with `money.enabled = false` | `true` | `set money_hud` |
+
+The map's fog is [`world.map_revealed`](#map-and-places). The game no longer draws other players' names
+over their heads: a resource that wants names draws its own.
+
+### Player
+
+**Stamina is the game's own.** There is no switch for it here. A resource can give one player or a
+bucket stamina that never runs out (`SetGameSystem('stamina', false)`); its bar then leaves their
+HUD.
+
+**Focus is always off.** Focus, the ability that slows the world around a player, never works
+on a server: in a shared world no player may slow time for the others. There is no switch for
+it, and a resource cannot give it to a player. Its bar never shows.
+
+Whether mouths move while players talk is [`voice.talking_faces`](ref:setting/talking_faces).
+
+### Death and respawn
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`death.enabled = true\|false`](ref:setting/death_system) | `true`: a dead player sees the game's death screen and comes back by themselves. `false`: a resource does all of it | `true` | `set death_system` |
+| [`death.respawn_ms = <milliseconds>`](ref:setting/death_respawn_ms) | How long a player lies dead before they come back, 0 to 600000 | `8000` | `set death_respawn_ms` |
+| [`death.respawn_points = [[x, y, z, heading], ...]`](ref:setting/death_respawn_points) | Where they come back: the nearest of these. Without any, near where they died | none | `set death_respawn_points` |
+| [`death.filter = true\|false`](ref:setting/death_filter) | `false`: the death screen without its grey look | `true` | `set death_filter` |
+| [`death.wasted_screen = true\|false`](ref:setting/wasted_screen) | `false`: no Wasted text and no red screen * | `true` | `set wasted_screen` |
+
+### Police and crime
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`game.police = true\|false`](ref:setting/police) | `false`: no player is ever wanted. `true`: each player's game runs its own police | `false` | `set police` |
+| [`game.police_incidents = true\|false`](ref:setting/police_incidents) | `false`: the game starts no police incidents or investigations of its own | `true` | `set police_incidents` |
+| [`game.arrest_release = true\|false`](ref:setting/arrest_release) | `true`: an arrested player is let go after 5 seconds. `false`: a resource lets them go | `true` | `set arrest_release` |
+| [`game.robberies = true\|false`](ref:setting/robberies) | The game's own robberies: cash machines, stores, armored cars. Not yet active | `false` | `set robberies` |
+
+### Vehicles
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`game.personal_vehicles = true\|false`](ref:setting/personal_vehicles) | `false`: the game's own personal vehicles are held back * | `true` | `set personal_vehicles` |
+| [`game.rentals = true\|false`](ref:setting/rentals) | `false`: the game's scooter rentals are held back, and their icons are off the map | `true` | `set rentals` |
+| [`game.reduced_vehicle_damage = true\|false`](ref:setting/reduced_vehicle_damage) | `true`: the vehicle a player drives takes less damage and deforms less * | `false` | `set reduced_vehicle_damage` |
+
+Vehicles your resources give players work whatever `game.personal_vehicles` says. Fuel and repairs
+are under [Vehicles and entities](#vehicles-and-entities).
+
+### Weapons and combat
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`game.combat_roll = true\|false`](ref:setting/combat_roll) | `true`: Jump while aiming rolls the player, a dodge the game itself does not have | `false` | `set combat_roll` |
+| [`game.weapon_drops = true\|false`](ref:setting/weapon_drops) | `false`: nobody leaves a weapon behind when they die or are knocked out * | `true` | `set weapon_drops` |
+
+How hits are checked is under [Fights](#fights).
+
+### Loot and shops
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`game.world_loot = true\|false`](ref:setting/world_loot) | `false`: the items the game lays out in its world are gone, and its shelves, registers and safes are empty * | `true` | `set world_loot` |
+| [`game.gun_shop_loot = true\|false`](ref:setting/gun_shop_loot) | `false`: nothing to take in gun shops * | follows `game.world_loot` | `set gun_shop_loot` |
+| [`game.jewelry_store_loot = true\|false`](ref:setting/jewelry_store_loot) | `false`: nothing to take in jewelry stores * | follows `game.world_loot` | `set jewelry_store_loot` |
+| [`game.shop_loot = true\|false`](ref:setting/shop_loot) | `false`: nothing to take in every other shop * | follows `game.world_loot` | `set shop_loot` |
+| [`game.register_loot = true\|false`](ref:setting/register_loot) | `false`: cash registers are empty * | follows `game.world_loot` | `set register_loot` |
+| [`game.safe_loot = true\|false`](ref:setting/safe_loot) | `false`: safes, lockboxes and locked cash drawers are empty * | follows `game.world_loot` | `set safe_loot` |
+| [`game.body_loot = true\|false`](ref:setting/body_loot) | `false`: nobody can search a person who is dead or knocked out * | `true` | `set body_loot` |
+| [`game.trunk_loot = true\|false`](ref:setting/trunk_loot) | `false`: the goods the game stocks in cars' trunks are gone | `true` | `set trunk_loot` |
+
+Which shops work at all is under [Map and places](#map-and-places).
+
+### World and activities
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`game.collectibles = true\|false`](ref:setting/collectibles) | `false`: the collectibles' icons are off the map | `true` | `set collectibles` |
+| [`game.photo_ops = true\|false`](ref:setting/photo_ops) | `false`: the photo ops' icons are off the map | `true` | `set photo_ops` |
+| [`game.stunt_jumps = true\|false`](ref:setting/stunt_jumps) | `false`: stunt jumps do not trigger, and their icons are off the map | `true` | `set stunt_jumps` |
+
+The game's activities and its street events are under [Map and places](#map-and-places).
+
+**Doors.** The doors the game's story keeps locked are always open, within a few seconds of a join; a door a resource locks with the `Door` class
+stays as your server says. About one locked door in ten is held shut by the game in another way
+and may stay shut. Each game logs what it
+did (`systems: doors: N of the story's
+doors locked, N asked to open now; N kept locked for the server, of N doors`).
+
+### Prompts
+
+The game's own prompts for its player actions are switches too, each on by default; off switches
+the prompt and its action off in every player's game. A prompt you never turn off is never
+touched. **Not checked in the game yet:** which value of the game's switch means off is not known
+for certain: if a prompt still shows while off, a later build fixes the switch.
+
+| Key | The game's prompt for | Default | Console |
+| --- | --- | --- | --- |
+| [`prompts.vehicle_call = true\|false`](ref:setting/vehicle_call_prompt) | Calling, finding and towing a personal vehicle | `true` | `set vehicle_call_prompt` |
+| [`prompts.trunk = true\|false`](ref:setting/trunk_prompt) | A trunk's loadout, its long guns and its storage | `true` | `set trunk_prompt` |
+| `prompts.rob`, `prompts.loot`, `prompts.pickup`, `prompts.seat_rest`, `prompts.order_food`, `prompts.tip`, `prompts.lift`, `prompts.hold_hands`, `prompts.restrain`, `prompts.talk`, `prompts.hail`, `prompts.pick_lock`, `prompts.clone_key`, `prompts.revive`, `prompts.surrender`, `prompts.hand_over_weapon`, `prompts.photo_studio`, `prompts.security_system` | Robbing, looting, picking up, resting on a seat, ordering food, tipping, lifting, holding hands, restraining, talking, hailing, picking a lock, cloning a key, reviving, surrendering, handing a weapon over, the photo studio, a security system | `true` | `set <name>_prompt` |
 
 ```toml
 [game]
-weapon_wheel = false
-stunt_jumps = false
+# No personal vehicles of the game's own: the system, the call and the trunk.
+personal_vehicles = false
 
-[phone]
-# No phone and no weapon wheel; the stunt jumps' icons gone.
-enabled = false
+[prompts]
+vehicle_call = false
+trunk = false
 ```
+
+### Unlocks
 
 What the game locks behind the story's progress is open to every player; each kind has its own
 switch. Off: the game's own locks count again. [Unlocks](unlocks.md) says what that looks like
 and what stays locked.
 
-| Key | What it opens | Default | Console |
+| Key | What it opens to everyone | Default | Console |
 | --- | --- | --- | --- |
 | [`unlocks.weapons = true\|false`](ref:setting/unlock_weapons) | Every weapon, weapon kit and weapon variant | `true` | `set unlock_weapons` |
 | [`unlocks.weapon_attachments = true\|false`](ref:setting/unlock_weapon_attachments) | Optics, muzzles, stocks, barrels, magazines, grips and the other parts fitted to a weapon | `true` | `set unlock_weapon_attachments` |
@@ -697,53 +925,15 @@ weapon_skins = false
 vehicle_liveries = false
 ```
 
-The game's own prompts for its player actions are switches too, each on by default; off switches
-the prompt and its action off in every player's game. A prompt you never turn off is never
-touched. **Not checked in the game yet:** which value of the game's switch means off is not known
-for certain: if a prompt still shows while off, a later build fixes the switch.
+### More about the game systems
 
-| Key | The game's prompt for | Default | Console |
-| --- | --- | --- | --- |
-| [`prompts.vehicle_call = true\|false`](ref:setting/vehicle_call_prompt) | Calling, finding and towing a personal vehicle | `true` | `set vehicle_call_prompt` |
-| [`prompts.trunk = true\|false`](ref:setting/trunk_prompt) | A trunk's loadout, its long guns and its storage | `true` | `set trunk_prompt` |
-| `prompts.rob`, `prompts.loot`, `prompts.pickup`, `prompts.seat_rest`, `prompts.order_food`, `prompts.tip`, `prompts.lift`, `prompts.hold_hands`, `prompts.restrain`, `prompts.talk`, `prompts.hail`, `prompts.pick_lock`, `prompts.clone_key`, `prompts.revive`, `prompts.surrender`, `prompts.hand_over_weapon`, `prompts.photo_studio`, `prompts.security_system` | Robbing, looting, picking up, resting on a seat, ordering food, tipping, lifting, holding hands, restraining, talking, hailing, picking a lock, cloning a key, reviving, surrendering, handing a weapon over, the photo studio, a security system | on | live |
-
-```toml
-[game]
-# No personal vehicles of the game's own: the system, the call and the trunk.
-personal_vehicles = false
-
-[prompts]
-vehicle_call = false
-trunk = false
-```
-
-The phone's stock apps have switches of their own; off hides an app (a resource can still show,
-take or hide one for one player with `player.Phone:SetApp`):
-
-| Key | What off does | Default | Console |
-| --- | --- | --- | --- |
-| [`phone.contacts = true\|false`](ref:setting/phone_contacts) | The stock Contacts app's tile is hidden. On, its tile opens nothing, or the contacts a resource gives the player: the stock Contacts app can end the game in free roam, so it is never shown as the game has it | `true` | `set phone_contacts` |
-| `phone.apps.messages = true\|false`, and `phone.apps.vehicles`, `phone.apps.taxi`, `phone.apps.camera`, `phone.apps.payments`, `phone.apps.fitness`, `phone.apps.gallery`, `phone.apps.photos`, [`phone.apps.news`](ref:setting/phone_app_news), `phone.apps.weather`, `phone.apps.realestate`, `phone.apps.video`, `phone.apps.settings` | That stock app's tile is hidden | on | live |
-
-```toml
-[phone.apps]
-# No story news and no real estate on the phone.
-news = false
-realestate = false
-```
-
-A change on the console reaches every game within a few seconds. Each game writes what it did to
+**Changes and the log.** A change on the console reaches every game within a few seconds. Each game writes what it did to
 its log (`framework.log`) in `systems:` lines, such as
 `systems: keys disabled: phone, character_wheel; keys left to the game: phone_camera, weapon_wheel, emote_wheel`,
 `systems: stamina unlimited, its bar hidden; focus off on a server, its bar hidden` or
 `systems: hud: cash hidden (money_hud off)`.
 
-**Focus is always off.** Focus, the ability that slows the world around a player, never works
-on a server: in a shared world no player may slow time for the others. There is no switch for
-it, and a resource cannot give it to a player. Its bar never shows.
-
-**The HUD.** `hud.money`, `hud.health` and `game.stamina` off take their part off the game's own HUD in each
+**The HUD.** `hud.money` and `hud.health` off take their part off the game's own HUD in each
 player's game, within a second of the change and again whenever the game makes its HUD
 anew. Turned on again, the game shows them as it always does. The cash and bank on the pause
 map's pages stay. A game that cannot find a part of its HUD where it expects it leaves it alone
@@ -756,7 +946,7 @@ about the game hiding the minimap when the player stands still. That is each pla
 in the game's settings; off, your server keeps the minimap on for everyone but those who turned
 it off there.
 
-**Deaths and doors.** With `death.enabled = true` (the default) a dead player sees the game's own death
+**Death.** With `death.enabled = true` (the default) a dead player sees the game's own death
 screen and comes back by themselves after `death.respawn_ms`, with full health; weapons and money
 stay. They come back at the nearest of your `death.respawn_points`, or without any where they last
 walked on foot, 25 to 300 metres from where they died. A player who walked nowhere near, or who dies
@@ -765,12 +955,7 @@ again within 10 seconds of coming back, comes back at the last spawn a resource 
 the grey look is still being confirmed, so a player may see part of it for a moment. A resource
 that spawns the player first always wins, and a game mode with deaths of its own turns the system
 off for its players by itself. `death.enabled = false` leaves everything to your resources: **without
-one that spawns players, the dead stay dead.** `game.story_door_locks` off (the default) opens the doors the game's story keeps locked,
-within a few seconds of a join; a door a resource locks with the `Door` class stays as your
-server says. About one locked door in ten is held shut by the game in another way and may stay
-shut. Turning it on again gives the opened doors their locks back. Each game logs what it
-did (`systems: screens: hud taken off (game_hud off)`, `systems: doors: N of the story's
-doors locked, N asked to open now; N kept locked for the server, of N doors`).
+one that spawns players, the dead stay dead.**
 
 **Police.** With `game.police = false` (the default) no player is ever wanted: your resources decide what a
 crime costs, if anything. `game.police = true` gives each player's game the game's own wanted level and
@@ -782,6 +967,10 @@ it for a server where that is good enough; for police that every player sees, bu
 resource. `game.police_incidents` is a separate switch: it is about the game's own police life on the
 streets, not about a player's wanted level. Each game is told on its own, so with the streets
 shared, what one game's police do is not shared with the others either way.
+
+**Robberies.** `game.robberies` is read and sent to every game, and a resource can set it for
+one player, but it changes nothing in the game yet: the game's robberies cannot run on a server
+yet. Your `server.toml` can carry it already; it will not need to change when it becomes active.
 
 **The combat roll.** `game.combat_roll = true` gives every player a dodge roll the game itself does not
 have: pressing Jump while aiming rolls them about three metres along the way they move (or face,
@@ -818,10 +1007,6 @@ choose how often a kill shot or a vehicle crash takes over the camera, in slow m
 neither ever plays, whatever the player chose, and the two rows are not in the game's Settings
 screen: they would take a player out of a world that goes on without them. There is no switch for
 this. In the story both are the player's own choice again. Not checked in the game yet.
-
-**Not yet active.** `game.robberies` is read and sent to every game, and a resource can set it for
-one player, but it changes nothing in the game yet: the game's robberies cannot run on a server
-yet. Your `server.toml` can carry it already; it will not need to change when it becomes active.
 
 **Bodies and their weapons.** `game.body_loot = false` stops the searching of people who are dead or
 knocked out: the game treats each of them as already searched, so it offers no search, and no
@@ -1216,22 +1401,21 @@ folder when moving the server.
 
 | Key | What it does | Default | Console |
 | --- | --- | --- | --- |
-| [`updates.automatic = true\|false`](ref:setting/sv_autoupdate) | Install newer builds by itself; off, only name them in the log | `false` | start only |
-| [`updates.channel = "name"`](ref:setting/sv_updatechannel) | The channel whose builds count: `release` or `dev` (Dev needs a license key whose owner has the developer role) | `"release"` | start only |
-| [`updates.restart_when_empty = true\|false`](ref:setting/sv_autoupdate_restart) | Restart into an installed build as soon as no player is on | `false` | start only |
+| [`updates.channel = "name"`](ref:setting/sv_updatechannel) | The channel whose builds are installed: `release` or `dev` (Dev needs a license key whose owner has the developer role) | `"release"` | start only |
+| [`updates.restart_when_empty = true\|false`](ref:setting/sv_autoupdate_restart) | Restart into a newer build as soon as nobody plays or joins; off, it waits for the next start | `true` | start only |
 
 ```toml
 [updates]
-automatic = true
+channel = "release"
 restart_when_empty = true
 ```
 
-The server looks for a newer build of its channel at start and every six hours. With
-`updates.automatic = false` it only says so in its log. With it on, it downloads the build, checks it
-and keeps it ready; the next start puts it in place, and with `updates.restart_when_empty = true` the
-server restarts into it by itself once nobody is playing. Your `.toml` files,
-`resources` and `db` are never touched. In Docker, the image is updated
-instead. See [Updating](updating.md#automatic-updates).
+The server installs newer builds of its channel by itself; no setting turns that off. It looks for one at
+start and every six hours, downloads it, checks its signature and its files, has the new program read your
+`.toml` files, and restarts into it once nobody is playing or joining. A build that does not start is
+taken back by itself. Your `.toml` files, `resources` and `db` are never touched. In Docker, the image is
+updated instead. See [Updating](updating.md#automatic-updates). The key `automatic` of build 14 and older
+counts for nothing any more; a file that still has it is read as ever.
 
 New server builds come out on Dev first and reach Release when the ROME VI team publishes them
 there. `updates.channel = "dev"` follows the Dev builds, which are for developers: the server asks
@@ -1333,8 +1517,7 @@ start = [
 ]
 
 [updates]
-automatic = true
-restart_when_empty = true
+channel = "release"
 ```
 
 ```toml

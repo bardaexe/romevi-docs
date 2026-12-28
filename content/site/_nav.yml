@@ -19,6 +19,7 @@
         - owners/server-toml.md
         - owners/unlocks.md
         - owners/resources.md
+        - owners/mods.md
         - owners/permissions.md
         - owners/characters.md
         - owners/world-events.md
@@ -65,6 +66,7 @@
       pages:
         - developers/players.md
         - developers/joining.md
+        - developers/join-camera.md
         - developers/emotes-and-item-animations.md
         - developers/characters.md
         - developers/money.md
@@ -76,12 +78,14 @@
         - developers/fights.md
         - developers/weapons-and-ammunition.md
         - developers/vehicles.md
+        - developers/personal-vehicles.md
         - developers/peds-and-objects.md
         - developers/map-objects.md
         - developers/interactions-and-menus.md
         - developers/areas.md
         - developers/game-systems.md
         - developers/pause-menu.md
+        - developers/character-switcher.md
         - developers/phone.md
         - developers/explosions-and-fire.md
         - developers/particle-effects.md
@@ -93,7 +97,13 @@
         - developers/visibility.md
     - title: Moving over
       pages:
+        - developers/porting-overview.md
         - developers/porting.md
+        - developers/porting-vimp.md
+        - developers/porting-zexm.md
+        - developers/porting-fastermp.md
+        - developers/porting-americasm.md
+        - developers/porting-leonidamp.md
         - developers/migrating.md
     - title: Going further
       pages:

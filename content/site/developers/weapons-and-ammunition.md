@@ -33,7 +33,8 @@ end)
 | [`player:GetAllAmmo()`](ref:method/Player:GetAllAmmo) | Every kind they have, by its hash. |
 
 - Rounds belong to the **kind of ammunition**, not to the weapon. Two weapons that take the same
-  kind share them.
+  kind share them. The [ammunition](/catalog/ammo) of the game catalog lists every kind, with its
+  hash, the weapons that take it and what it fires.
 - The most of one kind is 9999.
 - Rounds stay through a death, a spawn and a change of routing bucket. A player with a portal
   account has them again when they come back to this server; each server keeps its own. If your game
@@ -43,6 +44,29 @@ end)
 
 Use these methods, not the game's natives, to change ammunition. What a native sets is put back to
 what the server holds.
+
+## The weapon in hand
+
+[`player:GetHeldWeapon()`](ref:method/Player:GetHeldWeapon) is the weapon in the player's hand, as
+their game last said it: its 32-bit hash, or nil before the first word since their spawn, when the
+game said none, while they spectate, and once they left. The game's own value for bare hands
+comes back as it is. [`Player.OnHeldWeaponChanged`](ref:hook/Player.OnHeldWeaponChanged) hears
+each change, with the weapon before:
+
+```lua
+Player.OnHeldWeaponChanged(function(player, weapon, previous)
+    Nui.Send(player, { action = 'held', weapon = weapon, previous = previous })
+end)
+```
+
+- It is the player's game's word, as a shot's weapon is. The weapon the server gave is
+  [`player:GetWeapon()`](ref:method/Player:GetWeapon).
+- The first word after a spawn is where it starts, and is not told. A player whose connection
+  dropped and who took their seat back keeps it.
+- A game that changes weapons faster than 4 times a second is not told change by change: the
+  newest is told once there is room again.
+- To put a weapon in their hand, call the game's native in their game yourself:
+  `player.Native.Weapon.SET_CURRENT_PED_WEAPON(...)`.
 
 ## A shop, a crate, a pickup of your own
 

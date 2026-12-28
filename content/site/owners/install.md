@@ -16,9 +16,10 @@ are the same there.
 
 ## 1. Download the server
 
-1. Sign in to the portal at `https://portal.romevi.net`.
-2. Open **Downloads** (under Play in the portal's sidebar).
-3. Under **Dedicated server**, download the build for your system: Windows or Linux. Server
+1. Open **Downloads** on the portal: `https://portal.romevi.net/downloads`. You need no account to download;
+   to play you need one.
+2. Look for **Dedicated server** there.
+3. Download the build for your system: Windows or Linux. Server
    builds are numbered: Build 1, Build 2, and so on.
 4. Unpack it into a folder of its own, for example `C:\romevi-server` or
    `/home/romevi/server`.
@@ -28,7 +29,7 @@ The folder then holds:
 | File or folder | What it is |
 | --- | --- |
 | `romevi-server.exe` (Windows) or `romevi-server` (Linux) | The server program |
-| `server.example.toml`, `permissions.example.toml`, `secrets.example.toml` | Starter configuration |
+| `server.example.toml`, `permissions.example.toml`, `secrets.example.toml`, `mods.example.toml` | Starter configuration |
 | `natives/` | The list of the game's natives |
 | `resources/[examples]/` | Example resources, not started unless you ask for them |
 | `server-mcp`, inside `tools` | A tool that lets an AI assistant drive a development server: see [Driving a dev server from an AI assistant](../developers/ai-dev-server.md) |
