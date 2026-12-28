@@ -10,7 +10,7 @@ import { COPIED_MS, CopyButton } from '@/ui/copy';
 import { Empty } from '@/ui/empty';
 import { Skeleton } from '@/ui/skeleton';
 import { classNames } from '@/lib/class-names';
-import { useDocMeta } from './meta';
+import { noteRendered, useMissingMeta } from './meta';
 
 /** The column guides and entries are read in. */
 export const DOC_COLUMN = 'mx-auto w-full max-w-[780px]';
@@ -71,6 +71,7 @@ export function Prose({ html, className, inline = false }: { html: string; class
 }
 
 export function Crumbs({ items }: { items: { to?: string; label: string }[] }) {
+  noteRendered({ crumbs: items });
   return (
     <nav aria-label="Breadcrumbs" className="flex flex-wrap items-center gap-1 pt-8 text-secondary text-fg-3 lg:pt-10">
       {items.map((item, i) => (
@@ -100,7 +101,7 @@ export function PageTitle({ title, lead, mono = false, children }: { title: Reac
 }
 
 export function DocsNotFound({ what = 'page' }: { what?: string }) {
-  useDocMeta('Not found', '', '/');
+  useMissingMeta();
   return (
     <Empty icon={Compass} title="Nothing here" action={<Link to="/" className={buttonClass()}>The docs’ home</Link>}>
       There is no such {what} in the docs. Search with Ctrl K.

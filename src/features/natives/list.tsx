@@ -16,10 +16,15 @@ import { useNatives, type NativeRow } from '@/data/natives';
 import { useDocMeta } from '@/layout/meta';
 import { nativeName } from '@shared/names';
 import { ConfidenceBadge, NativeDataCredit } from './badges';
+import { Domains } from './domain-page';
 import { Legend } from './legend';
 
 /** How far past the visible rows the list draws, in pixels, so scrolling shows no blank rows. */
 const RENDER_AHEAD_PX = 400;
+
+/** The rows a first screen holds, and the least height of one, in pixels. */
+const FIRST_ROWS = 24;
+const ROW_PX = 40;
 
 function matches(row: NativeRow, query: string, hash: string | null, loose: string[]) {
   if (hash) return row.hash.toLowerCase().startsWith(hash);
@@ -134,34 +139,38 @@ export function NativesPage() {
           {rows.length === 0 ? (
             <p className="py-10 text-center text-body text-fg-3">No native matches.</p>
           ) : (
-            <Virtuoso
-              useWindowScroll
-              data={rows}
-              increaseViewportBy={RENDER_AHEAD_PX}
-              computeItemKey={(_, row) => row.name}
-              itemContent={(_, row) => (
-                <Link
-                  to={`/natives/${row.name}`}
-                  className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line px-1 py-2.5 transition-colors hover:bg-fill-1 sm:grid-cols-[minmax(0,1fr)_120px_170px_96px]"
-                >
-                  <span className="min-w-0">
-                    <code className={classNames('block truncate font-mono text-[13px] group-hover:text-accent-fg', row.refused ? 'text-fg-4 line-through' : 'text-fg')}>{row.name}</code>
-                    <span className="block truncate font-mono text-[11px] text-fg-4 sm:hidden">
-                      {row.domain} · {row.hash}
+            // The list draws itself once it has measured the window: its first screen's room is kept until then.
+            <div style={{ minHeight: Math.min(rows.length, FIRST_ROWS) * ROW_PX }}>
+              <Virtuoso
+                useWindowScroll
+                data={rows}
+                increaseViewportBy={RENDER_AHEAD_PX}
+                computeItemKey={(_, row) => row.name}
+                itemContent={(_, row) => (
+                  <Link
+                    to={`/natives/${row.name}`}
+                    className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line px-1 py-2.5 transition-colors hover:bg-fill-1 sm:grid-cols-[minmax(0,1fr)_120px_170px_96px]"
+                  >
+                    <span className="min-w-0">
+                      <code className={classNames('block truncate font-mono text-[13px] group-hover:text-accent-fg', row.refused ? 'text-fg-4 line-through' : 'text-fg')}>{row.name}</code>
+                      <span className="block truncate font-mono text-[11px] text-fg-4 sm:hidden">
+                        {row.domain} · {row.hash}
+                      </span>
                     </span>
-                  </span>
-                  <span className="hidden truncate text-secondary text-fg-3 sm:block">{row.domain}</span>
-                  <code className="hidden font-mono text-[12px] text-fg-4 sm:block">{row.hash}</code>
-                  <span className="flex items-center justify-end gap-1.5">
-                    {row.documented && <Check className="size-3.5 text-ok" aria-label="Fully documented" />}
-                    <ConfidenceBadge confidence={row.confidence} />
-                  </span>
-                </Link>
-              )}
-            />
+                    <span className="hidden truncate text-secondary text-fg-3 sm:block">{row.domain}</span>
+                    <code className="hidden font-mono text-[12px] text-fg-4 sm:block">{row.hash}</code>
+                    <span className="flex items-center justify-end gap-1.5">
+                      {row.documented && <Check className="size-3.5 text-ok" aria-label="Fully documented" />}
+                      <ConfidenceBadge confidence={row.confidence} />
+                    </span>
+                  </Link>
+                )}
+              />
+            </div>
           )}
         </>
       )}
+      {natives.data && <Domains domains={natives.data.domains} />}
       <Legend />
       <NativeDataCredit />
     </div>

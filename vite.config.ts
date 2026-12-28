@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { docsData } from './docs-build/plugin.ts';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss(), docsData()],
   define: {
     // Vercel sets VERCEL=1 while building: the page then loads Vercel's analytics.
@@ -25,6 +25,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    // The second build (src/app/prerender.tsx) only makes the script that writes the pages.
+    copyPublicDir: !isSsrBuild,
     // Hashed file names: /assets/* is cached for good.
     assetsDir: 'assets',
     // Libraries change less often than the site: separate chunks stay cached across releases.
@@ -45,4 +47,4 @@ export default defineConfig({
     // Generates the site from the synced content once for every test file (docs-build/testing).
     globalSetup: ['./docs-build/testing/global-setup.ts'],
   },
-});
+}));

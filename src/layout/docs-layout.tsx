@@ -5,11 +5,12 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { ChevronRight, Menu as MenuIcon, Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { classNames } from '@/lib/class-names';
 import { guideByPath } from '@/data/guides';
 import { clearDocMeta } from './meta';
+import { SiteFooter } from './footer';
 import { SearchDialog } from '@/features/search';
 import { type AudienceId, DocsMark, DocsNav, PORTAL, SearchButton } from './sidebar';
 
@@ -28,12 +29,19 @@ export function DocsLayout() {
   const [audience, setAudience] = useState<AudienceId>(() => audienceFor(location.pathname) ?? 'developers');
   const [searching, setSearching] = useState(false);
   const [menu, setMenu] = useState(false);
+  const shown = useRef(false);
+  // The page the visit began on is there from the start (src/app/main.tsx): only later ones fade in.
+  const firstPath = useRef(location.pathname);
+  const moved = useRef(false);
+  if (location.pathname !== firstPath.current) moved.current = true;
 
   useEffect(() => {
     const pathAudience = audienceFor(location.pathname);
     if (pathAudience) setAudience(pathAudience);
     setMenu(false);
-    if (!location.hash) window.scrollTo(0, 0);
+    // Not for the page the visit began on: the browser has put it where the reader was.
+    if (!location.hash && shown.current) window.scrollTo(0, 0);
+    shown.current = true;
   }, [location.pathname, location.hash]);
 
   useEffect(() => clearDocMeta, []);
@@ -123,10 +131,11 @@ export function DocsLayout() {
       </header>
 
       <main className="w-full px-5 pb-20 sm:px-10">
-        <div key={location.pathname} className="page-enter">
+        <div key={location.pathname} className={moved.current ? 'page-enter' : undefined}>
           <Outlet />
         </div>
       </main>
+      <SiteFooter />
       <SearchDialog open={searching} onOpenChange={setSearching} />
     </div>
   );

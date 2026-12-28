@@ -110,9 +110,8 @@ export function BySlot({ id, title, lead, kind, slots }: { id: string; title: st
             <summary className="cursor-pointer text-fg-2">
               {slot} <span className="text-caption text-fg-4">({names.length.toLocaleString('en')})</span>
             </summary>
-            <div className="mt-2">
-              <NameList kind={kind} names={names} />
-            </div>
+            {/* Not in the page's HTML file while it is folded: some vehicles have thousands. */}
+            <div className="mt-2">{(!import.meta.env.SSR || names.length <= OPEN_SLOT_MOST) && <NameList kind={kind} names={names} />}</div>
           </details>
         ))}
       </div>

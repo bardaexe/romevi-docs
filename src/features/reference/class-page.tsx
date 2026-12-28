@@ -26,7 +26,7 @@ export function ClassPageRoute() {
   const { name = '' } = useParams();
   const info = classByName(name);
   const { data, error, isPending } = useDocFile<ClassPage>(info?.file ?? null);
-  useDocMeta(info?.name ?? name, info ? `${info.name}, ${CLASS_KIND[info.kind]?.one.toLowerCase() ?? 'class'} of ROME VI’s scripting API: ${strip(info.summary)}` : '', `/reference/class/${info?.name ?? name}`);
+  useDocMeta(info ? `${info.name} (${CLASS_KIND[info.kind]?.one.toLowerCase() ?? 'class'})` : name, info ? `${info.name}, ${CLASS_KIND[info.kind]?.one.toLowerCase() ?? 'class'} of ROME VI’s scripting API: ${strip(info.summary)}` : '', `/reference/class/${info?.name ?? name}`);
   useHashScroll(!!data);
   if (!info) return <DocsNotFound what="class" />;
   if (isPending) return <PageSkeleton />;
