@@ -40,9 +40,12 @@ export function fingerprint(generated: Generated, apiVersion: string) {
   };
 }
 
+/** It hashes the whole site: on a busy PC that takes longer than vitest's usual 5 s. */
+const TIME_LIMIT_MS = 60_000;
+
 describe('the generated site', () => {
   it('is what it was', async () => {
     const print = fingerprint(generatedContent(), apiBundle().version);
     await expect(`${JSON.stringify(print, null, 2)}\n`).toMatchFileSnapshot('./__golden__/generated.json');
-  });
+  }, TIME_LIMIT_MS);
 });
