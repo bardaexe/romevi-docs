@@ -1,10 +1,10 @@
 {
   "repository": "romevi-server",
-  "commit": "3c9030c3f1496d1b15d30fc73f240cbd5405608d",
-  "commit_date": "2026-12-29T01:57:07+02:00",
-  "branch": "manifest-toml",
+  "commit": "74a78a7333afc844b44e1f82ec26c3aa8f78f25a",
+  "commit_date": "2026-12-29T05:41:40+02:00",
+  "branch": "release-prep",
   "docs_modified": false,
-  "synced_at": "2026-12-29T00:05:20+00:00",
+  "synced_at": "2026-12-29T04:02:06+00:00",
   "guides": 99,
   "reference": {
     "aces": 41,
@@ -13,13 +13,13 @@
     "convars": 194,
     "globals": 2,
     "manifest": 16,
-    "members": 1107,
+    "members": 1110,
     "natives": 6829,
     "page": 5,
     "principals": 7,
     "reasons": 38,
     "settings": 223,
-    "shapes": 123
+    "shapes": 124
   },
   "catalog": {
     "source": "catalog.json",
