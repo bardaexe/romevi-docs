@@ -1,6 +1,6 @@
 {
-  "apiVersion": "d15d350767cfd1ad",
-  "manifest": "09209a264f6024921141f314bb0b7b939ae54a2b7fae5b2f8f66a1f459e22c35",
+  "apiVersion": "ce96468f25959619",
+  "manifest": "9bdb13030ba8652d6985bded4026b40756d13754a8f559bb83d8370368e3fb57",
   "urls": {
     "count": 11149,
     "sha256": "5e5c9c79cfe20ad6e26e6991de61045d5b9e440b7201965323f93edd8ae2cbfd"
@@ -185,10 +185,10 @@
     "guide/players/credits.json": "e70c4d9e672642518aca23da44460e7e9537cda08e0d3c0ecc5b1e3d1a84353d",
     "guide/players/developer-mode.json": "5d7c81c504932bb992c1dfc25e7d3f831c3889182bc13059ec7a18144230f02c",
     "guide/players/in-the-game.json": "0c109d4bee1d68f87d2240d6b44c9517e9fb542025a6065716e63e43df917b69",
-    "guide/players/joining.json": "8c7ed2ba5414a7a6624fcd6828f68a43d5df1680b8d903e93a29374b27eba320",
+    "guide/players/joining.json": "54606d86d26fd414342f3dce0ae522c1afaa4ced8a34603687c25d30179714b7",
     "guide/players/launcher.json": "71b6283509f5fa0d98958497a693feb8b18a099636ad89e71cefff4f4cd39801",
     "guide/players/licenses.json": "9ac47d5a2d38863d3a055061d5fd22cb0605260b8db792e756e99a02f52f404a",
-    "guide/players/other-launchers.json": "6e8777f7d19f95fa6d1cf278b785e2a37a3c1dbf9cc2ca4704dc07d82b9ce492",
+    "guide/players/other-launchers.json": "4fa451a42d888884e0bd17df593e2ce557a8d1365047e904bf4c39c11baef396",
     "guide/players/privacy.json": "1bef2b7e09bef0a981c624b2b7f7c720e69171a3587d7b2a7ac4c0a88cbb1aa8",
     "guide/players/settings.json": "7abcdd2016cec931f2c7270637be77084a2f3b6b9c9ae5ecc2112772401e1000",
     "guide/players/troubleshooting.json": "9d3fded1e3be125f6df6ce4a5222c485341091131206617bf88d358480018869",
@@ -252,7 +252,7 @@
     "natives/Water.json": "72bf41b73a65e5e829a4549ce23337ab638d64427ce5193e6f825ad6b8b1dca4",
     "natives/Weapon.json": "883f342c4798afc8d9cf0beb9dcf34975bef49a0e2ef22efcd081d7834dc81a1",
     "reference.json": "ac5d89b8cf7f2efd3b0df6098d4132d0dda3b4bbe9a0fc69f85cde59a9b36149",
-    "search.json": "33e772aabaadf4d1ec01749bf8a007ef8a0c819c7b4ca93c5974c3ef1e91f4ba",
+    "search.json": "1934beaea56497849f7751007872f11634594fa8f2c00f02e0ae51179726ed5d",
     "values-index.json": "33816a7dc12733d7430f338c7acc30ae15076bc1911bde7026e74a3b8d8b02ab",
     "values/ambient-population.json": "475d578e28df5ebc7068830e314e7a17f1fc4b841cd70b85f7defc22973e0f82",
     "values/anim-ai-flags.json": "8fac2a20522973a474b264be720c3311d0a14a0ec6b6afd2b31296f1c4e2bfa2",
