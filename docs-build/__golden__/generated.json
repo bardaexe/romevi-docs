@@ -1,6 +1,6 @@
 {
-  "apiVersion": "ce96468f25959619",
-  "manifest": "9bdb13030ba8652d6985bded4026b40756d13754a8f559bb83d8370368e3fb57",
+  "apiVersion": "9054da7f23c00c33",
+  "manifest": "fd6e90c59d4e83f759dd1581a1e48b751e0a3c286cab8e08df14019c4fd6deaf",
   "urls": {
     "count": 11149,
     "sha256": "5e5c9c79cfe20ad6e26e6991de61045d5b9e440b7201965323f93edd8ae2cbfd"
@@ -189,7 +189,7 @@
     "guide/players/launcher.json": "71b6283509f5fa0d98958497a693feb8b18a099636ad89e71cefff4f4cd39801",
     "guide/players/licenses.json": "9ac47d5a2d38863d3a055061d5fd22cb0605260b8db792e756e99a02f52f404a",
     "guide/players/other-launchers.json": "4fa451a42d888884e0bd17df593e2ce557a8d1365047e904bf4c39c11baef396",
-    "guide/players/privacy.json": "1bef2b7e09bef0a981c624b2b7f7c720e69171a3587d7b2a7ac4c0a88cbb1aa8",
+    "guide/players/privacy.json": "8888cc963c5ccb1c77302f93252d9318b53264aec2cb94d433fc0cb97d345814",
     "guide/players/settings.json": "7abcdd2016cec931f2c7270637be77084a2f3b6b9c9ae5ecc2112772401e1000",
     "guide/players/troubleshooting.json": "9d3fded1e3be125f6df6ce4a5222c485341091131206617bf88d358480018869",
     "natives-index.json": "f850f2aaa2d24930f77204e31efdb39903c32639b50f7f4472496cd76b3a0357",
@@ -252,7 +252,7 @@
     "natives/Water.json": "72bf41b73a65e5e829a4549ce23337ab638d64427ce5193e6f825ad6b8b1dca4",
     "natives/Weapon.json": "883f342c4798afc8d9cf0beb9dcf34975bef49a0e2ef22efcd081d7834dc81a1",
     "reference.json": "ac5d89b8cf7f2efd3b0df6098d4132d0dda3b4bbe9a0fc69f85cde59a9b36149",
-    "search.json": "1934beaea56497849f7751007872f11634594fa8f2c00f02e0ae51179726ed5d",
+    "search.json": "b86ebdf337e03dfe13443c9584ae4f0b407bca79920d506729a2eb65888faaa2",
     "values-index.json": "33816a7dc12733d7430f338c7acc30ae15076bc1911bde7026e74a3b8d8b02ab",
     "values/ambient-population.json": "475d578e28df5ebc7068830e314e7a17f1fc4b841cd70b85f7defc22973e0f82",
     "values/anim-ai-flags.json": "8fac2a20522973a474b264be720c3311d0a14a0ec6b6afd2b31296f1c4e2bfa2",
