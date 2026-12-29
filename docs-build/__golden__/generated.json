@@ -1,6 +1,6 @@
 {
   "apiVersion": "02c04780df235e8f",
-  "manifest": "0a6fcd4df41c8b812ce9c00d607f528ce79f60d613e44da981865273678c5f92",
+  "manifest": "20659def23853d8f361e4283347c0ad0b2647a5b1600e98d35ee796c42b8fe7c",
   "urls": {
     "count": 11156,
     "sha256": "34f3be49b472d5f7e1f7db909e84efde6352cee578efb7cb95c324972ed68d81"
@@ -251,7 +251,7 @@
     "natives/Volume.json": "53a846ae699561cdc2be85e05c9d1b594bb603017fe334fb80b60524441e7388",
     "natives/Water.json": "72bf41b73a65e5e829a4549ce23337ab638d64427ce5193e6f825ad6b8b1dca4",
     "natives/Weapon.json": "883f342c4798afc8d9cf0beb9dcf34975bef49a0e2ef22efcd081d7834dc81a1",
-    "reference.json": "8ae99018479b4f74874030b8961859ea80d580b3f39702e80fe5d828af584d52",
+    "reference.json": "35498c5626d99f45aaa4f887ca30de1b35d89af6f92bd84cb216bdfa111b4e53",
     "search.json": "ae79f5becb6f7438c5e49227db0a8fbb288c7726c87eedcbe5fdc6686c0bf0d0",
     "values-index.json": "33816a7dc12733d7430f338c7acc30ae15076bc1911bde7026e74a3b8d8b02ab",
     "values/ambient-population.json": "475d578e28df5ebc7068830e314e7a17f1fc4b841cd70b85f7defc22973e0f82",

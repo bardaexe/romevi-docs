@@ -29,10 +29,11 @@ class CopySchemas(unittest.TestCase):
         path.write_bytes(json.dumps({"$id": address}).encode() + b"\r\n")
 
     def test_each_goes_where_its_address_says(self):
-        self.write("server", "https://docs.romevi.net/schema/server.json")
-        self.write("relay", "https://docs.romevi.net/schema/relay.json")
+        names = ["manifest", "mods", "relay", "server"]
+        for name in names:
+            self.write(name, f"https://docs.romevi.net/schema/{name}.json")
         sync_docs.copy_schemas(self.server)
-        self.assertEqual(sorted(path.name for path in sync_docs.SCHEMAS.iterdir()), ["relay.json", "server.json"])
+        self.assertEqual(sorted(path.name for path in sync_docs.SCHEMAS.iterdir()), [f"{name}.json" for name in names])
         self.assertNotIn(b"\r", (sync_docs.SCHEMAS / "server.json").read_bytes())
 
     def test_a_schema_of_another_address_stops_the_sync(self):
