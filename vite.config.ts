@@ -8,6 +8,12 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { docsData } from './docs-build/plugin.ts';
 
+/**
+ * Modules up to this size that several pages use go in one file: a file each was some twenty more
+ * requests on a first visit, and each request is billed. Larger ones stay with the pages that use them.
+ */
+const SMALL_MODULE_BYTES = 8_000;
+
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss(), docsData()],
   define: {
@@ -37,6 +43,7 @@ export default defineConfig(({ isSsrBuild }) => ({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: 'router', test: /node_modules[\\/]react-router[\\/]/ },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'shared', minShareCount: 2, maxModuleSize: SMALL_MODULE_BYTES, priority: -1 },
           ],
         },
       },
