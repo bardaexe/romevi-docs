@@ -38,7 +38,11 @@
     },
     {
       "source": "/catalog/(.*)\\.(webp|png|jpg|svg)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }]
+    },
+    {
+      "source": "/:picture(logo.png|og.png|favicon-32.png|favicon-192.png)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }]
     },
     {
       "source": "/schema/(.*)",

@@ -7,7 +7,6 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pagination, paginationWindow } from '@/ui/pagination';
-import { preloadPages } from '@shared/catalog-kinds';
 import { pageSearch, readListState, withFilter, withPage, writeListState } from './state';
 import { catalogSearchPath, fetchCatalogEntry, isFiltered, namePicture } from '@/data/catalog';
 import { joaat } from '@shared/hashes';
@@ -100,19 +99,6 @@ describe('the pagination window', () => {
     expect(paginationWindow(4, 46)).toEqual([1, 2, 3, 4, 5, 'gap', 46]);
     expect(paginationWindow(1200, 2409)).toEqual([1, 'gap', 1199, 1200, 1201, 'gap', 2409]);
     expect(paginationWindow(9999, 2409)).toEqual([1, 'gap', 2408, 2409]);
-  });
-});
-
-describe('preloading', () => {
-  it('asks for the next three, the first and the last, inside the range, once each', () => {
-    expect(preloadPages(1, 46)).toEqual([2, 3, 4, 46]);
-    expect(preloadPages(2, 46)).toEqual([3, 4, 5, 1, 46]);
-    expect(preloadPages(20, 46)).toEqual([21, 22, 23, 1, 46]);
-    expect(preloadPages(44, 46)).toEqual([45, 46, 1]);
-    expect(preloadPages(46, 46)).toEqual([1]);
-    expect(preloadPages(2, 3)).toEqual([3, 1]);
-    expect(preloadPages(1, 1)).toEqual([]);
-    expect(preloadPages(1, 0)).toEqual([]);
   });
 });
 
@@ -327,11 +313,11 @@ describe('a catalog list', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows a page from its file, then loads the next three, the first and the last', async () => {
+  it('shows a page from its file, then loads the next one', async () => {
     renderList('/catalog/peds?page=2');
     expect(await screen.findByText('ped_0060')).toBeTruthy();
     expect(screen.getByText('Page 2 of 46 · 2,714 peds')).toBeTruthy();
-    await waitFor(() => expect(pagesAsked()).toEqual([1, 2, 3, 4, 5, 46]));
+    await waitFor(() => expect(pagesAsked()).toEqual([2, 3]));
     expect(requests.some((url) => url.startsWith('/api/'))).toBe(false);
     expect(screen.getAllByRole('navigation', { name: /^Pagination/ }).length).toBe(2);
   });
@@ -355,7 +341,7 @@ describe('a catalog list', () => {
     expect(await screen.findByText('ped_2700')).toBeTruthy();
   });
 
-  it('searches with the API from one letter, back on page 1, and loads its pages ahead', async () => {
+  it('searches with the API from one letter, back on page 1, and loads the next page ahead', async () => {
     renderList('/catalog/peds?page=5');
     await screen.findByText('ped_0240');
     requests = [];
@@ -363,7 +349,7 @@ describe('a catalog list', () => {
     expect(where()).toBe('?q=a');
     await waitFor(() => expect(requests).toContain('/api/v1/catalog/peds?q=a&page=1&size=60'));
     expect(await screen.findByText('Page 1 of 3 · 150 of 2,714 peds')).toBeTruthy();
-    await waitFor(() => expect(requests.filter((url) => url.startsWith('/api/')).sort()).toEqual(['/api/v1/catalog/peds?q=a&page=1&size=60', '/api/v1/catalog/peds?q=a&page=2&size=60', '/api/v1/catalog/peds?q=a&page=3&size=60']));
+    await waitFor(() => expect(requests.filter((url) => url.startsWith('/api/')).sort()).toEqual(['/api/v1/catalog/peds?q=a&page=1&size=60', '/api/v1/catalog/peds?q=a&page=2&size=60']));
     // A filter is a search too, and drops the page.
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     await waitFor(() => expect(where()).toBe('?q=a&page=2'));

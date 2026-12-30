@@ -5,7 +5,7 @@
  * The game catalog: every kind (vehicles, weapons, weapon specs, peds, clothing, objects, the
  * blip and marker kinds, and any kind the data adds) as one paged list. Browsing loads the
  * kind's static page files; a query or a filter asks the API, which searches the whole kind.
- * The pages next to the one shown are loaded ahead. Until a catalog is synced the pages say it
+ * The page after the one shown is loaded ahead. Until a catalog is synced the pages say it
  * is coming.
  */
 export { CatalogEntryPage } from './entry-page';

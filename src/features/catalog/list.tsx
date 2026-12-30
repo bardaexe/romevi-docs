@@ -14,7 +14,6 @@ import { isClientError } from '@/lib/api';
 import { classNames } from '@/lib/class-names';
 import { useDebounced } from '@/lib/use-debounced';
 import { Crumbs, LoadFailed, PageSkeleton, PageTitle } from '@/layout/page-parts';
-import { preloadPages } from '@shared/catalog-kinds';
 import { pageSearch, QUERY_MAX_LENGTH, readListState, withFilter, withPage } from './state';
 import { isFiltered, type CatalogFilters } from '@/data/catalog';
 import type { CatalogKindInfo, CatalogRow } from '@shared/types';
@@ -89,12 +88,11 @@ export function CatalogList({ info }: { info: CatalogKindInfo }) {
     if (last > 0 && page > last) setParams((currentParams) => withPage(currentParams, last), { replace: true });
   }, [page, settled, data, info.pages, narrowed, setParams]);
 
-  // Once the page has arrived: the next three, the first and the last, loaded ahead.
+  // Once the page has arrived: the next one, loaded ahead. Only that one: each is a request the site pays for.
   useEffect(() => {
-    if (!settled || !data) return;
-    for (const pageNumber of preloadPages(shown, data.pages)) {
-      void queryClient.prefetchQuery({ queryKey: catalogQueryKey(info.kind, narrowed, pageNumber), queryFn: ({ signal }) => loadCatalogPage(info, narrowed, pageNumber, signal), staleTime: Infinity, gcTime: 10 * 60_000 });
-    }
+    if (!settled || !data || shown >= data.pages) return;
+    const next = shown + 1;
+    void queryClient.prefetchQuery({ queryKey: catalogQueryKey(info.kind, narrowed, next), queryFn: ({ signal }) => loadCatalogPage(info, narrowed, next, signal), staleTime: Infinity, gcTime: PAGE_CACHE_MS });
   }, [settled, shown, data, info, narrowed, queryClient]);
 
   // A new query or filter: what is still loading for the previous one is dropped.

@@ -283,25 +283,9 @@ export const CATALOG_ONE_FILE = 500;
 /** Hex digits after `0x` that name a shard of keys: 256 shards. */
 export const SHARD_DIGITS = 2;
 
-/** Pages loaded ahead after the current one. */
-const PAGES_LOADED_AHEAD = 3;
-
 /** A hash's shard: the first SHARD_DIGITS hex digits after its `0x`, lower case. */
 export function hashShard(hash: string) {
   return hash.slice('0x'.length, '0x'.length + SHARD_DIGITS).toLowerCase();
-}
-
-/**
- * The pages to load ahead once page `current` of `pages` is shown: the next three, the first
- * and the last, inside the range, without the current one or repeats.
- */
-export function preloadPages(current: number, pages: number): number[] {
-  const pageNumbers: number[] = [];
-  const ahead = Array.from({ length: PAGES_LOADED_AHEAD }, (_, i) => current + 1 + i);
-  for (const pageNumber of [...ahead, 1, pages]) {
-    if (pageNumber >= 1 && pageNumber <= pages && pageNumber !== current && !pageNumbers.includes(pageNumber)) pageNumbers.push(pageNumber);
-  }
-  return pageNumbers;
 }
 
 /** The address part of an entry's shard: `all`, or the first two hex digits of its slug's JOAAT. */
