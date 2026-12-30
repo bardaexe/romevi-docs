@@ -2,7 +2,7 @@
 title: Updating, builds and channels
 description: How server builds are numbered, which game builds can join which servers, and how to update.
 audience: owners
-order: 8
+order: 9
 section: Running a server
 ---
 
@@ -38,7 +38,9 @@ reset is needed between builds unless a build's notes say otherwise.
 The package also carries new example resources. Copy those over if you want them; nothing
 makes you.
 
-In Docker, pull the new image instead: see [Updating the image](docker.md#updating-the-image).
+In Docker, pull the new image instead: see [Updating the image](docker.md#updating-the-image). On a hosting
+panel, see [Pterodactyl](pterodactyl.md#updating) or [AMP](amp.md#updating): the panel installs the server once, and the
+server updates itself.
 
 ## Automatic updates
 
@@ -153,14 +155,22 @@ program is missing afterwards (Windows): move it back from `updates/previous` an
 
 ### Running as a service
 
-The server restarts in place. On Linux the new program takes over the same process, so systemd (see
+The server restarts in place. On Linux without a panel the new program takes over the same process, so systemd (see
 [Run it as a service on Linux](install.md#run-it-as-a-service-on-linux)) sees no stop. On Windows the
-server is two processes of `romevi-server.exe`: the first one runs all the time, starts the server and
+server is two processes of `romevi-server.exe`, and on Linux too with the [panel](panel.md) on or restarts
+planned: the first one runs all the time, starts the server and
 puts new builds in place, so the console window, script or service that started it sees no stop either.
 Closing the first one closes the server.
 
 If the whole program crashes in its first start on Linux, nothing is left that could go back: a service with
 `Restart=on-failure` starts it again, and the third start brings the build before back.
+
+[`restart_server`](ref:command/restart_server), typed on the console or run by a resource you
+allow it, restarts the server the same way, and what started it sees no stop: with two processes the
+first one starts the server again, as after a restart from the [panel](panel.md); with one, the program
+runs again by itself. A newer build that waits to be installed is installed by that start. If the program
+cannot be started again, the server ends with exit code 1, so a service manager that restarts on failure
+brings it back.
 
 The `updates` folder must be writable by the user the server runs as. A server built by hand
 (not downloaded from the portal) has no build number: it names the newest build and installs
@@ -186,6 +196,20 @@ know stops the start instead of being a variable, `exec` on the console applies 
 your resources' own settings are under `[variables]`. [server.toml, table by table](server-toml.md)
 explains the files.
 
+## Nobody has aim help unless you turn it on
+
+The game's help with aiming (the lock onto a target, the slower stick near one, shots bent onto it) is off
+on every server now, and its rows are not in the game's Settings screen there. To have it back as before,
+with each player's own choices, write:
+
+```toml
+[game]
+aim_assist = true
+```
+
+You can also give everyone the same help: see [Aim help](server-toml.md#more-about-the-game-systems). Players'
+own settings are untouched, and count off your server as before.
+
 ## Walls now hide players and stop explosions
 
 Where you or your resources put up boxes that block sight ([`occluder`](ref:command/occluder)),
@@ -201,8 +225,7 @@ This build speaks **protocol 42**. Players need ROME VI of protocol 42 to join; 
 configuration is TOML now: **write your `server.toml` before you update**
 ([The settings](server-toml.md)); a `.cfg` file is not read any more.
 
-A resource's manifest is a `manifest.toml` now. Resources with a `manifest.lua` still start on this release, and the
-console warns of each one with the finished text to copy; **the next release does not start them**
+A resource's manifest is a `manifest.toml` now. **Resources with only a `manifest.lua` do not start any more**
 ([what to do](troubleshooting.md#it-still-has-a-manifestlua)).
 
 Every door of a vehicle now opens, shuts and comes off the same for everyone. Resources can now
@@ -380,8 +403,8 @@ What follows from that:
 - **Permissions.** An ACE for one of the old commands names the new one now:
   `command.hostname` is `command.sv_hostname`, `command.maxclients` is `command.sv_maxclients`,
   and changing the voice radius needs `command.set`. Rename them in `permissions.toml` if you
-  gave someone, or a resource, these commands. Admins in `group.admin` may run every command
-  and need nothing.
+  gave someone, or a resource, these commands. Admins in `group.admin` need
+  their own permission for these in the game: see [The console from elsewhere](rcon.md#with-a-permission).
 - **`set hostname` and `set maxclients`** only make variables for resources now, and change
   nothing about the server. Use `sv_hostname` and `sv_maxclients`.
 - **Settings read at start only** (the license key, the world's weather and a few others) are refused on the console, with a note to change them in `server.toml` and

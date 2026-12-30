@@ -2,7 +2,7 @@
 title: Troubleshooting
 description: The server's real error messages, what they mean and what to do.
 audience: owners
-order: 9
+order: 10
 section: Running a server
 ---
 
@@ -129,6 +129,20 @@ same folder, or `romevi-server auth-key` or `profiles` while the server runs, fa
 it (the database library's message says the database is already open). Stop the other
 process. Each server needs its own folder.
 
+### The database cannot be used
+
+`mysql at db.example.com:3306, database romevi, user romevi: ...` ends with what the database said.
+`romevi-server check` tries the settings again without starting the server. A wrong password is in
+`secrets.toml` under `[database]`; a certificate that is not trusted needs `ca_file`; an address that does
+not answer is often a firewall, or a database that listens on its own PC only. See
+[Databases and backups](databases-and-backups.md#use-mysql-mariadb-or-postgresql).
+
+### The log says a backup was not restored
+
+The server started with the data it had, and the line says why: often the database did not answer, or
+the backup is from another kind of database. Put that right, then run `backup restore <name>` and restart
+again. See [Restore one](databases-and-backups.md#restore-one).
+
 ## The server runs, but nobody can join
 
 **It is not in the server list.** Check, in order:
@@ -217,11 +231,15 @@ the relay closer to your server, or between your server and most players. If `re
 many refusals while real players are in, raise relay.toml's limits (see
 [Hosting behind a relay](relay.md#relaytoml)).
 
-**Players wait about a minute on the loading screen at every join.** A player's game keeps its
-loading screen up until the server has spawned them, their character is made and the ground
-around them is loaded; past a minute it comes down all the same. When it takes the full minute
-every time, either no resource spawns the player (`player:Spawn`), or something cannot finish in
-their game. Their `framework.log` (in the build's folder, under `framework\home\`) then has a
+**Players wait on the loading screen at every join.** A player's game keeps its loading screen up
+until the server has spawned them, their character is made and the ground around them is loaded; past
+a minute it comes down all the same. When only the spawn is missing, 20 seconds after everything else
+was ready, it stops waiting for it: then most likely no resource spawns the player (`player:Spawn`).
+The server's log says so at start when no script of any started resource spawns players (`no started
+resource spawns players`), and once when a player has been on for 30 seconds and nothing spawned
+them (`joined 30 seconds ago and no resource has spawned them`). Start `spawnmanager`
+([The resource that spawns players](resources.md#the-resource-that-spawns-players)). When it takes the full minute, something cannot finish in their game.
+Their `framework.log` (in the build's folder, under `framework\home\`) then has a
 warning that starts with `join: the loading screen comes down` and names what was still awaited:
 the story, the look, the spawn (none was ordered or it could not be placed) or the ground. A
 resource that shows its own screen before the spawn holds the spawn (`player:SetSpawnHold`): the
@@ -235,7 +253,8 @@ uses two threads for each player who plays and up to five while their game downl
 recorded (one for each of their game's conversations and their launcher's lease) and a few of its own; a connection costs none until it opens one. Raise
 the process limit of the container or the user the server runs as to at least five for each
 slot and some room (see [Many players](docker.md#many-players) for Docker, and the Pterodactyl
-page's [If it does not start](pterodactyl.md#if-it-does-not-start)).
+page's [If it does not start](pterodactyl.md#if-it-does-not-start)); an AMP
+[container](amp.md#in-a-container) may have such a limit too.
 
 **Players are refused when they join.** What the player sees tells you why:
 
@@ -279,7 +298,7 @@ Two folders with one name anywhere in `resources` are refused, naming both. Rena
 ### The folder has no manifest
 
 ```text
-resource  error: spawn did not start: resources/spawn has no manifest.toml; every resource needs one, listing its scripts (scripts = ["server.lua"])
+resource  error: shops did not start: resources/shops has no manifest.toml; every resource needs one, listing its scripts (scripts = ["server.lua"])
 ```
 
 Every resource is a folder with a `manifest.toml`. A folder without one is not a resource for this server. If you made the resource, add a
@@ -289,7 +308,7 @@ this server: ask its author for a version that is.
 ### The file ends in .pluto
 
 ```text
-resource  error: spawn did not start: resources/spawn has a manifest.pluto, which is not read: write it as manifest.toml (scripts = ["server.lua"])
+resource  error: shops did not start: resources/shops has a manifest.pluto, which is not read: write it as manifest.toml (scripts = ["server.lua"])
 ```
 
 The manifest is `manifest.toml`, and scripts and maps are `.lua` files. Rename each script or map the console
@@ -309,12 +328,12 @@ names no keyword, the script has a mistake: tell its author.
 ### It still has a manifest.lua
 
 ```text
-warning: spawn: it still has a manifest.lua, which only this release reads: the next one does not start the resource. Create a manifest.toml beside it with the text below (your comments are not in it), then delete manifest.lua.
+resource  error: shops did not start: resources/shops has a manifest.lua, which is not read: write it as manifest.toml (scripts = ["server.lua"]); see https://docs.romevi.net/developers/migrating#the-manifest-is-toml
 ```
 
-The resource runs. A manifest is `manifest.toml` now, and the console shows the finished text of yours below the
-warning. Copy it into a new file `manifest.toml` in the resource's folder and delete `manifest.lua`, or take a newer
-version of the resource from its author.
+The resource was written for an older version. Take a newer version of it from its author. If it is your own, write
+a `manifest.toml` in its folder with the same keys ([The manifest is TOML](../developers/migrating.md#the-manifest-is-toml)
+shows both forms side by side), and delete `manifest.lua`.
 
 ### An unknown key in the manifest
 
@@ -420,7 +439,7 @@ refused: it is not allowed command.kick; add "command.kick" to allow under [perm
 ```
 
 Write that in `permissions.toml`. See
-[Permissions](permissions.md#6-let-a-resource-stop-and-start-other-resources).
+[Permissions](permissions.md#7-let-a-resource-stop-and-start-other-resources).
 
 ## A console command is not found
 

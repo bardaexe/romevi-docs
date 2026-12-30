@@ -15,7 +15,7 @@ environment variables and no command-line options.
 | --- | --- |
 | `server.toml` | Everything but secrets. Nothing in it is private: show it to whoever helps you |
 | `permissions.toml` | Who may do what, on its own so it is easy to find. The starter `server.toml` includes it. See [Permissions](permissions.md) |
-| `secrets.toml` | The license key, the secret of your relays and your resources' passwords. Never share it |
+| `secrets.toml` | The license key, the secret of your relays, the RCON password, your database's password and your resources' passwords. Never share it |
 
 `romevi-server init` writes all three, with every setting in them. Most settings can also be changed
 on the console while the server runs, under the console's own names. A few are read only at start:
@@ -95,8 +95,10 @@ population_crowd = 0.5
 - An included file may include others, at most 8 deep, and each file is read once.
 - `secrets.toml` is read by itself, last, and is never listed. It holds only
   [`license_key`](ref:setting/license_key) under `[server]`,
-  [`relay_secret`](ref:setting/sv_relay_secret) under `[network]`, and `[variables]`; in any other
-  file, the two keys are refused. On Linux, let only the server's user read it:
+  [`relay_secret`](ref:setting/sv_relay_secret) under `[network]`,
+  [`password`](ref:setting/rcon_password) under `[rcon]`,
+  [`password`](ref:setting/database_password) under `[database]`, and `[variables]`; any other
+  file refuses the first four. On Linux, let only the server's user read it:
   `chmod 600 secrets.toml`.
 
 ### While the server runs
@@ -243,6 +245,17 @@ Your server learns a player's address only when that player joins it.
 
 `reach` on the console shows how the server is reached now, for example
 `home network on UDP 46070 · UPnP off · outside 203.0.113.7:46060 (punchable)`.
+
+## How often players are sent
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`network.sync_rate = 40`](ref:setting/sync_rate) | How many times a second each game sends its player's state and is sent what is near them, 20 to 60 | `40` | `set sync_rate` |
+
+A higher rate shows the others sooner and takes more of everyone's connection, yours most of all.
+Where nothing moves near a player, or a crowd is around them, they are sent 20 views a second
+whatever the rate is. From 128 players on, every game is asked for 20 until fewer than 112 are on.
+A game older than this setting always sends 20. If your upload is small, set `20`.
 
 ## The server list
 
@@ -391,6 +404,23 @@ must listen on every address (`0.0.0.0`), not `127.0.0.1`. A development server
 (`server.development = true`) takes a relay on this PC only, since it lets in players without an
 account. `relays` on the console lists each relay: linked or not and why, where players
 connect, the round trip, the players through it and what it refused.
+
+## The console from elsewhere (RCON)
+
+Tools, and players in the game's chat, can use the server's console with a password. Off until you set
+one. The whole guide: [The console from elsewhere](rcon.md).
+
+| Key | What it does | Console |
+| --- | --- | --- |
+| [`rcon.password = "..."`](ref:setting/rcon_password) | The password, in `secrets.toml`: at least 12 characters. Whoever has it may do everything the console may. Not set: nobody can sign in | restart |
+| [`rcon.listen = "ip:port"`](ref:setting/rcon_listen) | The address and TCP port for tools. `"127.0.0.1:46061"` when not set: this PC only. `""`: no port | restart |
+| [`rcon.players = true\|false`](ref:setting/rcon_players) | Whether players may sign in with it too, with `/rcon` in the chat. `true` when not set | `rcon_players` |
+
+```toml
+[rcon]
+listen = "127.0.0.1:46061"
+players = true
+```
 
 ## Players
 
@@ -664,6 +694,26 @@ game's gas stations; the pumps stay where they are, as props. That is so until y
 fill up there and pay your `money.fuel_price` with the money your server keeps ([Fuel](#fuel)). The game
 does not offer its pumps on a server yet, so turning it on changes nothing so far.
 
+**Repair at gas stations.** A gas station's menu also sells the game's own Repair. With
+`game.vehicle_repair_service = true` (the default) and `places.gas_stations` on, a player buys it there as in
+single player: the game's own price, from the game's own cash and bank, which your server keeps and saves
+like every other change of a player's money. Your server decides whether the repair counts: the car stands
+still at a gas station with the player in it or beside it, and a car is repaired there at most once in 10
+seconds. A repair that counts is your server's own, so every player sees the car whole. Off, the row is not
+offered and no repair there counts; the rest of the menu and the pumps stay. A change on the console reaches
+every game within a few seconds. Not yet active: it works once the game offers its gas stations on a
+server, as the fill-up does.
+
+A few things to know:
+
+- The price is the game's, not yours. The server books what the game takes as a spend of the player's
+  money; a game can only lower its own player's money that way, never raise it.
+- A resource that refuses that spend (`Player.OnMoneyChanging`) gets the money put back, but the car stays
+  repaired. To have no repairs, turn `game.vehicle_repair_service` off, for everyone or for one player from
+  a resource.
+- With `money.enabled = false`, and for a player without a portal account, your server keeps no balance for
+  them: what the repair costs is the game's own business.
+
 **The map works today.** With `world.map_revealed = true` each game uncovers the whole map once the player
 is in the world: it walks the map in the first seconds and lifts the fog wherever it is still
 there, on the radar and the pause map alike. It does so once per session, and again when you turn
@@ -830,6 +880,7 @@ Whether mouths move while players talk is [`voice.talking_faces`](ref:setting/ta
 | [`game.personal_vehicles = true\|false`](ref:setting/personal_vehicles) | `false`: the game's own personal vehicles are held back * | `true` | `set personal_vehicles` |
 | [`game.rentals = true\|false`](ref:setting/rentals) | `false`: the game's scooter rentals are held back, and their icons are off the map | `true` | `set rentals` |
 | [`game.reduced_vehicle_damage = true\|false`](ref:setting/reduced_vehicle_damage) | `true`: the vehicle a player drives takes less damage and deforms less * | `false` | `set reduced_vehicle_damage` |
+| [`game.vehicle_repair_service = true\|false`](ref:setting/vehicle_repair_service) | The game's own Repair at its gas stations, paid with the game's own money. Off: the row is not offered and no repair there counts. Needs `places.gas_stations`. Not yet active | `true` | `set vehicle_repair_service` |
 
 Vehicles your resources give players work whatever `game.personal_vehicles` says. Fuel and repairs
 are under [Vehicles and entities](#vehicles-and-entities).
@@ -839,6 +890,9 @@ are under [Vehicles and entities](#vehicles-and-entities).
 | Key | What it does | Default | Console |
 | --- | --- | --- | --- |
 | [`game.combat_roll = true\|false`](ref:setting/combat_roll) | `true`: Jump while aiming rolls the player, a dodge the game itself does not have | `false` | `set combat_roll` |
+| [`game.aim_assist = true\|false`](ref:setting/aim_assist) | `false`: the game helps nobody aim, and the rows for it are not in its Settings screen. `true`: help as the next two keys say | `false` | `set aim_assist` |
+| [`game.aim_assist_preset = "player"`](ref:setting/aim_assist_preset) | Which of the game's presets everyone gets: `"assisted_full"`, `"assisted_free_aim"` or `"free_aim"`. `"player"`: each player's own choices | `"player"` | `set aim_assist_preset` |
+| [`game.aim_assist_strength = 100`](ref:setting/aim_assist_strength) | How much of the stick's help near a target is left, 0 to 100 percent | `100` | `set aim_assist_strength` |
 | [`game.weapon_drops = true\|false`](ref:setting/weapon_drops) | `false`: nobody leaves a weapon behind when they die or are knocked out * | `true` | `set weapon_drops` |
 
 How hits are checked is under [Fights](#fights).
@@ -988,6 +1042,36 @@ could not start.
 # A server for shooting: everyone may roll.
 combat_roll = true
 ```
+
+**Aim help.** The game helps players aim: it locks onto a target, slows the stick near one and bends
+shots that pass close onto it. On your server nobody has any of that unless you turn it on with
+`game.aim_assist = true`. The game's own Free Aim would not be enough for that: it still slows the
+stick and bends shots. With it on, `game.aim_assist_preset` says which help there is:
+
+- `"player"` (the default): each player's own choices, as in single player.
+- `"assisted_full"`: aiming locks onto a target, follows it for a while, and the stick switches targets.
+- `"assisted_free_aim"`: aiming goes to a target near the reticle and lets go after a moment.
+- `"free_aim"`: no lock. The stick still slows near a target, and shots that pass close are bent.
+
+`game.aim_assist_strength` is how much of the stick's help is left, in percent: the same for everyone
+with one of the game's presets, and a part of what each player chose with `"player"`. It does not
+change how long a lock holds or how shots are bent. Part of the slower stick is all or nothing: in our
+measurement 50 slowed the aim across a person as much as 100 did, and only 0 took that away. All three keys can be changed while people play.
+
+```toml
+[game]
+# Everyone goes to a target when they start to aim, at half strength.
+aim_assist = true
+aim_assist_preset = "assisted_free_aim"
+aim_assist_strength = 50
+```
+
+While you decide it (off, or one of the game's three presets), its rows are not in the game's Settings
+screen. Nothing of the players' settings is changed: off your server their own count again.
+
+Each player's game carries this out, and the server cannot see whether it did: a game that was changed
+can ignore it, and a player whose ROME VI is from before this setting keeps their own help. What does
+not depend on their game stays: the server [checks every hit](#fights) itself, whatever helped the aim.
 
 **Vehicle damage.** The game has a gameplay setting of its own that reduces the damage to the
 player's vehicle. On your server you decide it, for everyone: with `game.reduced_vehicle_damage = false`
@@ -1423,6 +1507,28 @@ for them with its license key, and the portal lists them only when the account t
 key has the developer role. Any other server set to `dev` says so once in its log and follows
 `release`, so it still gets fixes. See [The Dev channel](updating.md#the-dev-channel).
 
+## The portal's panel and planned restarts
+
+| Key | What it does | Default | Console |
+| --- | --- | --- | --- |
+| [`portal_control.enabled = true\|false`](ref:setting/portal_control) | Control the server from [its panel on the portal](panel.md) | `true` | start only |
+| [`portal_control.rights = ["...", "..."]`](ref:setting/portal_control_rights) | What the portal may be used for here, whoever asks: `view`, `players`, `resources`, `console`, `settings`, `power`, `backups`, `setup` | all of them | start only |
+| [`portal_control.accounts = ["name", "..."]`](ref:setting/portal_control_accounts) | The only portal accounts besides yours whose orders count, by username; empty: everyone you added on the portal | `[]` | start only |
+| [`portal_control.statistics = true\|false`](ref:setting/portal_control_statistics) | Send the portal the server's hourly sums for its panel | `true` | start only |
+| [`restarts.at = ["HH:MM", "..."]`](ref:setting/restart_at) | Times of day at which the server restarts, by its machine's clock | `[]` | start only |
+| [`restarts.warn_minutes = n`](ref:setting/restart_warn_minutes) | How many minutes before it players are first told, 0 to 60; 0: only in the last seconds | `15` | start only |
+
+```toml
+[portal_control]
+rights = ["view", "players", "resources", "power"]
+
+[restarts]
+at = ["05:00"]
+```
+
+The panel can never change `[portal_control]`: only this file on the server's machine does. See
+[The server panel](panel.md).
+
 ## Logging
 
 | Key | What it does | Default | Console |
@@ -1436,7 +1542,7 @@ verbosity = "debug"
 
 On the console, `verbosity debug resource` raises one topic only, and `verbosity default
 resource` puts it back. The topics are `server`, `portal`, `update`, `player`, `admin`,
-`resource`, `script`, `hook`, `event`, `command`, `setting` and `money`. See
+`resource`, `mods`, `script`, `hook`, `event`, `command`, `setting`, `reach`, `money` and `rcon`. See
 [The console](console.md).
 
 ## Resources and permissions
@@ -1449,6 +1555,33 @@ resource` puts it back. The topics are `server`, `portal`, `update`, `player`, `
 
 `resources.start` is the only start list: with an empty one the server starts with no
 resources. See [Resources](resources.md) and [Permissions](permissions.md).
+
+## Database
+
+Where your resources' tables are ([`Database`](ref:class/Database) in scripts). Everything but `type` and
+`timeout_ms` is for MySQL, MariaDB and PostgreSQL alone.
+[Databases and backups](databases-and-backups.md) goes through it step by step.
+
+| Key | What it does | Console |
+| --- | --- | --- |
+| [`database.type = "sqlite"`](ref:setting/database_type) | `sqlite` (nothing to set up), `mysql`, `mariadb` or `postgres` | restart |
+| [`database.host = "127.0.0.1"`](ref:setting/database_host) | The database's address, without the port | restart |
+| [`database.port = 3306`](ref:setting/database_port) | Its port. Not set: 3306 for MySQL and MariaDB, 5432 for PostgreSQL | restart |
+| [`database.name = "romevi"`](ref:setting/database_name) | The database's name | restart |
+| [`database.user = "romevi"`](ref:setting/database_user) | The user the server signs in as | restart |
+| [`database.password = "..."`](ref:setting/database_password) | That user's password, in `secrets.toml` | restart |
+| [`database.connections = 4`](ref:setting/database_connections) | How many statements it works on at once for this server, 1 to 32 | restart |
+| [`database.timeout_ms = 2000`](ref:setting/database_timeout_ms) | How long a statement may take, 100 to 60000 milliseconds | restart |
+| [`database.tls = "auto"`](ref:setting/database_tls) | `auto` encrypts the connection unless the database is on this PC or in a private network; `on`; `off` | restart |
+| [`database.ca_file = "file.pem"`](ref:setting/database_ca_file) | The certificate of the authority that signed the database's certificate, when it is your own | restart |
+
+## Backups
+
+| Key | What it does | Console |
+| --- | --- | --- |
+| [`backups.every_hours = 24`](ref:setting/backup_every_hours) | How often a [backup](databases-and-backups.md#backups) is made, up to every 720 hours; 0 makes none | `set backup_every_hours` |
+| [`backups.keep = 7`](ref:setting/backup_keep) | How many of them are kept | `set backup_keep` |
+| [`backups.folder = "backups"`](ref:setting/backup_folder) | Where they are, seen from the server's folder | restart |
 
 ## Variables for your resources
 

@@ -91,8 +91,9 @@ end)
    gets the loading screen taken down for its own screen instead, as soon as a page of it has the focus or a camera
    of it shows (15 seconds later at the latest).
 
-A player who comes from single player or from another server without a restart sees the camera pull out
-into the sky, the game's loading screen, and the camera come down at the spawn. Until your server places
+A player who comes from another server without a restart sees the camera pull out into the sky, the game's
+loading screen, and the camera come down at the spawn. One who comes from single player sees a cover that
+hides their story at once, then the same loading screen and the same way down. Until your server places
 them they are nowhere for it: `player:GetPosition()` gives no place of the world they came from.
 Your resources can take over the loading screen and the camera:
 [The loading screen and the sky camera](join-camera.md).
@@ -147,8 +148,8 @@ end)
 - **The first spawn after joining is confirmed when the player sees the world**: their game holds
   them at the spawn until the ground around them is loaded, then takes its loading screen down
   and confirms. So `Player.OnSpawned` and whatever your resource does then (a notice, a weapon)
-  happen in view. A first spawn after a held spawn, or after the game
-  reconnected, arrives under a short black fade the same way.
+  happen in view. A first spawn after a held spawn comes
+  in view the same way: the camera goes up over the sky and down at the spawn.
 - **A later spawn (a respawn) 150 metres or more from where the player is** arrives like that too:
   the screen is black until the ground there is loaded, 5 seconds at most. Until then the other
   players don't see them and cannot hit them. A nearer one is placed and confirmed at once.
@@ -161,9 +162,19 @@ end)
 - [`player:IsSpawned()`](ref:method/Player:IsSpawned) is true from the game's confirmation until
   the player is taken out. It is false after `player:Despawn()`, while a new spawn is on its way,
   and after their game reconnects. A dead player is still spawned.
+- [`player:GetSpawnState()`](ref:method/Player:GetSpawnState) says how far their spawn is, whichever
+  resource takes care of it: `'none'` (nobody ordered one), `'held'` (a resource holds it), `'ordered'`
+  (on its way) or `'spawned'`. A resource that spawns players only when no other one does asks it, as
+  the resource `spawnmanager` of every new server
+  ([its rule](../owners/resources.md#the-resource-that-spawns-players)).
 - [`player:Despawn()`](ref:method/Player:Despawn) takes them out of the world. They stay
   connected, hidden.
-- A player whose game reconnects needs a new spawn.
+- A player whose game reconnects needs a new spawn. When it is ordered within 30 seconds of their
+  return, the server puts them **where they were** instead of at the place you give, if they were
+  alive in the world. Every later spawn goes where you say.
+- **The first spawn after a reconnect never leaves them in mid-air**: with nothing within 4 metres
+  below, their game sets them down on the floor, roof, ground or water under the place before they are
+  shown. They are on foot: seat them again with `player:PutInVehicle` if you want that.
 - A spawn waits while a resource holds the player
   ([`player:SetSpawnHold`](ref:method/Player:SetSpawnHold)), for a screen before they enter the
   world, and while the player's kept look is made (up to 20 seconds). See
@@ -845,7 +856,8 @@ entity argument, as a ped's target, as an argument of an in-game function. There
 
 How a player's body falls, walks or crouches is their own game's: a resource calls the game's
 natives in that player's game through [`player.Native`](ref:property/Player.Native). The server
-stores none of it, so there are no methods for it.
+stores none of it, so there are no methods for it. A shared ped's fall and fight style are the
+server's: see [Peds, objects, doors and pickups](peds-and-objects.md#fights-styles-and-falls).
 
 | To | Native |
 | --- | --- |
@@ -888,7 +900,7 @@ end)
 
 ## What every game sees of the others
 
-Each game sends its player's state 20 times a second: place, movement, model, vehicle and seat,
+Each game sends its player's state 40 times a second ([`network.sync_rate`](ref:setting/sync_rate)): place, movement, model, vehicle and seat,
 weapon, health and aim. It is sent the players within 250 m, as compact binary updates of what
 changed.
 
@@ -935,7 +947,7 @@ See [Characters and clothing](characters.md).
 | `'left'` | They left on purpose: **Leave the server**, another server, quitting the game or closing its window, or closing the launcher, which online play needs. Heard at once. |
 | `'disconnected'` | Their connection was lost and they did not come back in time. |
 | `'kicked'` | A resource (`player:Kick`) or the server (the console's [`kick`](ref:command/kick), a ban) removed them. |
-| `'reconnected'` | Their game came back. `Player.OnJoining` follows for the **same** object, and they need a new spawn. |
+| `'reconnected'` | Their game came back. `Player.OnJoining` follows for the **same** object, and they need a new spawn, which [puts them where they were](#spawning). |
 | `'crashed'` | Their game crashed or was ended from outside, or closed itself after a fault. Heard at once when their game or launcher could still say so. |
 
 To act on every player who is gone for good, look for anything but `'reconnected'`, as the example

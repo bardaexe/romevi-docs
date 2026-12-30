@@ -37,7 +37,7 @@ outlive the container.
 | `/romevi/` | The server's folder, where it runs |
 | `/romevi/server.toml` | Yours, mounted from your machine (read-only is fine) |
 | `/romevi/permissions.toml`, `/romevi/secrets.toml` | Yours, mounted the same way |
-| `/romevi/resources/` | A volume: your resources. A new volume starts with the example resources |
+| `/romevi/resources/` | A volume: your resources. A new volume starts with the example resources and `spawnmanager`, which puts players into the world |
 | `/romevi/db/` | A volume: the profile store with the server key, the world, what resources save |
 
 The server listens on **UDP port 46060** in the container: one port for everything (players'
@@ -53,6 +53,9 @@ games, launchers, voice and the portal's check). It runs as a user without right
    mkdir romevi && cd romevi
    docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/out" ghcr.io/bardaexe/romevi-server init --directory /out
    ```
+
+   It also writes the folder `resources`. You need it only when you use a folder of your own instead of
+   the volume below.
 
 2. In `server.toml`, listen on every address inside the container, and in `secrets.toml` put your
    license key from the portal (see [Get a license key](install.md#3-get-a-license-key)):
@@ -159,6 +162,13 @@ from `server.toml` or the console:
 docker cp ./my-resource romevi-server:/romevi/resources/my-resource
 ```
 
+To change where players spawn, copy `spawnmanager` out, edit it and copy it back:
+
+```sh
+docker cp romevi-server:/romevi/resources/spawnmanager ./spawnmanager
+docker cp ./spawnmanager/. romevi-server:/romevi/resources/spawnmanager
+```
+
 You can also use folders of your own instead of the volumes. They must be writable by user
 id 65532:
 
@@ -172,7 +182,8 @@ id 65532:
 mkdir -p resources db && sudo chown -R 65532:65532 resources db
 ```
 
-Back up the `db` volume while the server is stopped: it holds the server key, the players'
+The server's own [backups](databases-and-backups.md) go to `/romevi/backups`, which is gone with the container
+unless you mount it: add a volume for it, or set `folder = "db/backups"` under `[backups]`. The `db` volume holds the server key, the players'
 profiles, the world and their money. Keep it when you recreate the container, and the server
 key stays the same.
 

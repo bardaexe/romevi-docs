@@ -333,6 +333,36 @@ Timer.Every(1000, function()
 end)
 ```
 
+## Repair at the game's gas stations
+
+> The game does not offer its gas stations on a server yet, so nobody can buy a repair at one so far.
+> The server's side is ready for when it does.
+
+A gas station's menu sells the game's own Repair, and a player buys it there as in single player: at
+the game's own price, from the game's own cash and bank. Those are the money your server keeps: the
+game's payment reaches the server as any other money the game takes, and is booked and saved as a
+`'spend'` ([Money](money.md)). The owner's [`vehicle_repair_service`](ref:setting/vehicle_repair_service)
+(on by default) and [`gas_stations`](ref:setting/gas_stations) must both be on.
+
+The player's game says that the station repaired the car; the server decides whether it counts. It
+does when the car stands still at one of the game's gas stations with that player in it or beside it,
+and was not repaired there in the last 10 seconds. The player's game need not be the one that
+simulates the car. A repair that counts is the server's own, the same as
+[`vehicle:Repair`](ref:method/Vehicle:Repair): every game shows the car whole, its engine and body
+health are full, and [`Vehicle.OnConditionChanged`](ref:hook/Vehicle.OnConditionChanged) hears of the
+parts that came back. One that does not count is undone in the buyer's game a few seconds later.
+
+- Refusing the payment in [`Player.OnMoneyChanging`](ref:hook/Player.OnMoneyChanging) gives the money
+  back, but the car stays repaired: the two come from the game at different moments.
+- To have no repairs at the stations, for a server with mechanics of its own, turn the service off: for
+  everyone with the setting, or for one player or one routing bucket. Off, the game does not offer the
+  row.
+
+```lua
+-- No station repairs in the main world: the mechanics' resource repairs cars there.
+Bucket.Get(0):SetGameSystem('vehicle_repair_service', false)
+```
+
 ## Seats
 
 Seats are the game's numbers: `-1` is the driver's, `0` to `15` the passengers'. A seat is asked
@@ -800,6 +830,14 @@ end
 
 ## Parts
 
+**Every player sees a vehicle the same**: its colours, finish, livery, wheels, tints and body parts,
+whether a resource chose them, a player bought them in one of the game's own shops, or the car came
+from the streets with them. The game that simulates the vehicle reads what is on it, the server keeps
+it, and a player who comes later gets it too. That needs the player's mod or launcher to be as new as this
+server; with an older one a player sees what resources gave, and each car's own look otherwise.
+
+Paint and liveries have calls of their own, [below](#paint-and-liveries).
+
 [`vehicle:SetParts(parts)`](ref:method/Vehicle:SetParts) gives a vehicle parts every game shows: a
 `preset` (one of the game's own versions of its model, such as a police or a taxi version, which
 brings its own kit) and `parts` (the game's own vehicle parts, by name or hash: paint, liveries,
@@ -809,14 +847,20 @@ and [`vehicle:ClearParts()`](ref:method/Vehicle:ClearParts) takes them away.
 The [vehicle parts](/catalog/vehicle_parts) list of the game catalog has every part a vehicle of
 the game carries, by slot; a vehicle's page in the catalog lists its own parts and its upgrades.
 
-- Each game fits them on its copy of the car once it stands still with nobody in it, so a
-  car being driven changes when it stops. The preset goes on first, then the parts.
+- Paint, tints, lights and liveries go on at once, also on a car that is driven. Body parts wait
+  until it stands, and a preset until it also is empty.
 - Only parts the game knows for that model are fitted: a part of another model, or one the game
   does not have, is left out.
-- **A new call replaces the list.** A part the game fitted for the old list that the new one
-  leaves out is taken off, in the same wait, before the new parts go on. Parts the car came with
-  stay. `ClearParts` takes off every part the games fitted; the preset stays on a car until it
-  is made again (no native undoes one).
+- **A new call replaces the list.** A part of the old list that the new one leaves out is taken off.
+  Parts the car came with stay. `ClearParts` takes off every part resources gave; the preset stays on
+  a car until it is made again (no native undoes one).
+- [`vehicle:AddParts(parts)`](ref:method/Vehicle:AddParts) and
+  [`vehicle:RemoveParts(parts)`](ref:method/Vehicle:RemoveParts) change single parts, also ones the
+  car came with, and leave the rest.
+- [`vehicle:GetAllParts()`](ref:method/Vehicle:GetAllParts) is everything on the car, by hash. It is
+  nil for the first seconds, until a game has read it.
+- [`Vehicle.OnPartsChanged`](ref:hook/Vehicle.OnPartsChanged) tells when a player changed a car in
+  one of the game's shops.
 - A part's name may carry the shop prefix the game's shop items have, `vehiclemod_` or
   `vehiclepreset_`: it is dropped, as the part's key is the hash of its name without it. So
   `'vehiclemod_cmn_statmod_engine4'` and `'cmn_statmod_engine4'` are the same part.
@@ -834,6 +878,52 @@ Command.Register('dress', function(player, args)
     print(vehicle:SetParts({ preset = tonumber(args[1]) or args[1], parts = parts }))
 end)
 ```
+
+### Paint and liveries
+
+The game has no colour numbers and no free colours. Each colour, finish and tint is one of its own,
+with a name: about 250 colours, from `alpine_white` to `race_yellow`, and 40 finishes, among them
+`gloss`, `metallic`, `pearl`, `matte_solid`, `satin_metallic` and `metal_chrome`.
+[`Vehicle.GetPaints(field)`](ref:function/Vehicle.GetPaints) lists the names for one field, with the
+colour as `RRGGBB` for most, so a menu can show them.
+
+[`vehicle:SetPaint(paint)`](ref:method/Vehicle:SetPaint) paints what the table names and leaves the
+rest; [`vehicle:GetPaint()`](ref:method/Vehicle:GetPaint) reads it back, also after a player had the
+car painted in the game.
+
+| Field | What it colours |
+| --- | --- |
+| `primary`, `secondary`, `tertiary` | The body's three colours |
+| `primaryFinish`, `secondaryFinish`, `tertiaryFinish` | Their finishes |
+| `wheels`, `wheelFinish` | The wheels |
+| `interior`, `stitching`, `roof` | Inside, its seams, and a convertible's roof |
+| `windowTint` | The windows |
+| `headlights`, `neonSides`, `neonFront`, `neonBack` | The lights; the headlights' names are for cars |
+
+```lua
+-- /respray <colour> <finish>: the car a player sits in, by the game's names.
+Command.Register('respray', function(player, args)
+    local vehicle = player and player:GetVehicle()
+    if not vehicle then return end
+    local known = {}
+    for _, field in ipairs({ 'primary', 'primaryFinish' }) do
+        for _, paint in ipairs(Vehicle.GetPaints(field)) do known[field .. paint.name] = true end
+    end
+    local colour, finish = args[1] or '', args[2] or 'gloss'
+    if not known['primary' .. colour] or not known['primaryFinish' .. finish] then
+        return player:Notify('The game has no such paint.')
+    end
+    vehicle:SetPaint({ primary = colour, primaryFinish = finish })
+end)
+```
+
+A name the game does not have raises an error, so check what a player typed, as above. `false` takes
+a paint off (`{ neonFront = false }`).
+
+[`vehicle:SetLivery(livery, layer)`](ref:method/Vehicle:SetLivery) gives a car one of the game's
+liveries, by name or hash, and `nil` takes it off. Each is made for one model: its page in the
+[catalog](/catalog/vehicle_parts) lists them. A car has two layers; the names of the second have
+`_lyr2_` in them. [`vehicle:GetLivery(layer)`](ref:method/Vehicle:GetLivery) reads one back.
 
 ### Upgrades and a full kit
 

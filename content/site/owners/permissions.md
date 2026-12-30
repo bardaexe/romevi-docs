@@ -70,7 +70,10 @@ Commands use `command.<name>`. Everything else is yours to make up for your reso
    allowed it. A command its resource did not restrict runs for anyone, unless an ACE
    denies it.
 4. **Admins** start with every command: `group.admin` is allowed `command` on every server. To take
-   one from them, `deny` it.
+   one from them, `deny` it. In the game, `command` does **not** open the server's own commands that
+   change the server or show its addresses, such as `quit`, `set`, `exec`, `add_ace` and `restart`: each needs
+   its own permission (`command.restart`) or the [RCON password](rcon.md). A resource that asks whether a
+   player is allowed one gets the same answer.
 5. **The console** may always run everything.
 
 ## Where to write them
@@ -113,7 +116,7 @@ members = [
     # Two moderators.
     "identifier.account:9c41-0b...",
     "identifier.account:5d10-aa...",
-    # Admins get everything mods have, and already have every command.
+    # Admins get everything mods have, and may kick already.
     "group.admin",
 ]
 allow = [
@@ -184,7 +187,21 @@ principals allowed `command.<name>`, which admins are by default:
 allow = ["command.tp"]
 ```
 
-### 5. Let a resource manage permissions
+### 5. The server's own commands from the chat
+
+`/status` and `/restart hud` work from the game's chat for players who are allowed `command.status` and
+`command.restart`, once your chat resource may pass lines on to the server's own commands:
+
+```toml
+[permissions.resource.chat]
+allow = ["console.chat"]
+```
+
+Allow [`console.chat`](ref:ace/console.chat) to the one resource that is your chat: what it passes on runs with
+the rights of the player it names. `kick`, `ban`, `unban` and `money` work without it. See
+[The console from elsewhere](rcon.md#in-the-game).
+
+### 6. Let a resource manage permissions
 
 Some resources add and remove ACEs themselves, for example an admin menu that makes someone
 a VIP. A resource runs commands with [`Command.Run`](ref:function/Command.Run) as
@@ -207,7 +224,7 @@ and the command line, and ends with what to add:
 refused: it is not allowed command.add_ace; add "command.add_ace" to allow under [permissions.resource.admin-menu] in permissions.toml
 ```
 
-### 6. Let a resource stop and start other resources
+### 7. Let a resource stop and start other resources
 
 A resource that runs the server's own commands (`stop`, `kick`, `set`...) needs
 `command.<name>` allowed:
@@ -218,6 +235,28 @@ allow = [
     "command.kick",
     "command.restart",
 ]
+```
+
+`command.restart` restarts a resource (`restart shops`), not the server.
+
+### 8. Let a resource restart the server
+
+[`restart_server`](ref:command/restart_server) stops every resource, closes the server and
+starts it again at once. Players get no notice and no countdown; their games reconnect by
+themselves once it is up. A resource may run it only when you allow it:
+
+```toml
+[permissions.resource.admin-menu]
+allow = ["command.restart_server"]
+```
+
+No resource has it by default, and all of `command` (`allow = ["command"]`) is not enough: name
+`command.restart_server` itself. A resource is refused in the first minute
+after the server starts, so a faulty script cannot keep it restarting. Without the permission the
+console logs:
+
+```text
+admin-menu ran Command.Run("restart_server"), refused: it is not allowed command.restart_server; add "command.restart_server" to allow under [permissions.resource.admin-menu] in permissions.toml
 ```
 
 ## How players run commands

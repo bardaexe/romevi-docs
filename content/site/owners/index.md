@@ -67,8 +67,10 @@ Every server owns its own world and its own database, in the `db` folder beside
 | --- | --- |
 | `db/profiles.redb` | Player profiles, sign-in keys, bans |
 | `db/world.sqlite` | The shared world's clock and weather |
-| `db/framework.sqlite` | What your resources save (characters, money, key-value data) |
+| `db/framework.sqlite` | What your resources save (characters, money, key-value data); their tables can be in MySQL, MariaDB or PostgreSQL instead |
 | `db/files/` | Your resources' own files (maps, saved layouts), a folder each |
+
+The server makes a backup of all of it every day: [Databases and backups](databases-and-backups.md).
 
 ### When the disk is slow
 
@@ -78,6 +80,8 @@ the disk busy, the console says so once, names the file and how long the save ha
 when it is saved again.
 
 - A server that stops (`quit`, Ctrl+C, an update) saves everything first, however long that takes.
+  So does one whose window you close, or whose Windows signs out or shuts down, but Windows ends it
+  after about 5 seconds.
 - A server that is killed or crashes loses only what was not written yet: usually the last
   fraction of a second, with a disk that stands still everything since it stopped answering. The
   files stay whole.
@@ -120,6 +124,7 @@ builds and starts is not proof that every feature works in play.
 
 ## Next steps
 
-1. [Install and run a server](install.md), or [run it in Docker](docker.md).
+1. [Install and run a server](install.md), [run it in Docker](docker.md), or on a hosting
+   panel: [Pterodactyl](pterodactyl.md) or [AMP](amp.md).
 2. [Learn server.toml](server-toml.md).
 3. [Add resources](resources.md) and [set permissions](permissions.md).

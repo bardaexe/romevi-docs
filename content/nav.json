@@ -14,6 +14,7 @@
           "owners/install.md",
           "owners/docker.md",
           "owners/pterodactyl.md",
+          "owners/amp.md",
           "owners/relay.md"
         ]
       },
@@ -34,8 +35,12 @@
       {
         "title": "Running a server",
         "pages": [
+          "owners/panel.md",
+          "owners/templates.md",
           "owners/console.md",
+          "owners/rcon.md",
           "owners/moderation.md",
+          "owners/databases-and-backups.md",
           "owners/updating.md",
           "owners/troubleshooting.md",
           "owners/testing-with-bots.md"
@@ -136,6 +141,7 @@
         "pages": [
           "developers/example-game-mode.md",
           "developers/debugging.md",
+          "developers/profiler.md",
           "developers/ai-dev-server.md",
           "developers/security.md",
           "developers/anti-cheat.md",

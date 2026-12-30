@@ -11,7 +11,8 @@ section: Getting started
 If you run a game hosting panel such as Pterodactyl, the ROME VI server has an **egg**: a
 ready-made server type that installs the server, starts it with the port the panel gives it,
 and writes your server's name, player slots and license key into its files. This page takes
-you from importing the egg to a server in the launcher's server list.
+you from importing the egg to a server in the launcher's server list. For CubeCoders' AMP, see
+[Host it on AMP](amp.md).
 
 You need a working panel with at least one node (Wings), and a license key from the portal (see
 [Get a license key](install.md#3-get-a-license-key)). The node's machine must be 64-bit Linux
@@ -108,8 +109,9 @@ manager, or on the console: [server.toml, table by table](server-toml.md) goes t
 The panel only replaces a line that is there and begins with its key, so do not delete, indent or
 comment out these four lines.
 
-The first install writes `server.toml`, `permissions.toml` and `secrets.toml` from the package's
-examples, and never overwrites a file that exists.
+The first install writes `server.toml`, `permissions.toml`, `secrets.toml` and `mods.toml` from the
+package's examples and the resource `resources/spawnmanager`, which puts players into the world. It never
+overwrites what exists.
 
 ## Resources and data
 
@@ -117,7 +119,10 @@ The server's folder holds `resources/` and `db/`. Upload a resource into `resour
 panel's file manager or SFTP, then add its name to `start` under `[resources]`
 in `server.toml`, or start it on the console. [Resources](resources.md) explains how they work. The `db` folder holds the server
 key, the players' profiles, the world and their money; the panel's backups include it, and
-keeping it keeps the server key the same.
+keeping it keeps the server key the same. The server makes [backups of its own](databases-and-backups.md) too,
+in `backups/`. A database your panel gives you works as well: put its address, name and user under
+`[database]` in `server.toml`, and its password in `secrets.toml`. Leave spaces before `name` there, as in
+`  name = "romevi"`: the panel writes your server's name over every line that starts with `name =`.
 
 ## Updating
 
@@ -182,7 +187,7 @@ Save this as `egg-romevi-server.json`, then use **Import Egg**:
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\n# Copyright (c) 2026 ROME VI and the ROME VI contributors.\n# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0\n\n# The egg's install script (kept here as a plain file to read and test; the egg holds the same text).\n# Runs in the panel's installer container with the server's folder at /mnt/server.\nset -eo pipefail\n\nPORTAL=\"${ROMEVI_PORTAL:-https://portal.romevi.net}/api/v1\"\nSERVER_FOLDER=\"${ROMEVI_SERVER_FOLDER:-/mnt/server}\"\nPLATFORM=\"linux\"\nCHANNEL=\"release\"\n\nmkdir -p \"$SERVER_FOLDER\"\ncd \"$SERVER_FOLDER\"\n\n# Which build: the newest of the release channel, or the number asked for.\nWANTED=\"${VERSION:-latest}\"\nif [ \"$WANTED\" = \"latest\" ] || [ -z \"$WANTED\" ]; then\n    LIST=$(curl -fsSL \"$PORTAL/downloads?channel=$CHANNEL\")\n    RELEASE=$(echo \"$LIST\" | jq -c --arg platform \"$PLATFORM\" \\\n        '[.[] | select(.product == \"server\" and .platform == $platform and (.version | test(\"^[0-9]+$\")))] | max_by(.version | tonumber) // empty')\nelse\n    LIST=$(curl -fsSL \"$PORTAL/downloads/history?product=server&channel=$CHANNEL&platform=$PLATFORM\")\n    RELEASE=$(echo \"$LIST\" | jq -c --arg version \"$WANTED\" '[.[] | select(.version == $version)][0] // empty')\nfi\nif [ -z \"$RELEASE\" ]; then\n    echo \"No ROME VI server build '$WANTED' for Linux on the release channel.\"\n    exit 1\nfi\nBUILD=$(echo \"$RELEASE\" | jq -r '.version')\nFILE_ID=$(echo \"$RELEASE\" | jq -r '.id')\nEXPECTED=$(echo \"$RELEASE\" | jq -r '.sha256')\necho \"Installing ROME VI server build $BUILD\"\n\n# The package: the portal gives a short-lived link to it.\nLINK=$(curl -fsSL \"$PORTAL/downloads/$FILE_ID\" | jq -r '.url')\ncase \"$LINK\" in\n    https://*) ;;\n    /*) LINK=\"${PORTAL%/api/v1}$LINK\" ;;\n    *) echo \"The portal gave no usable download link.\"; exit 1 ;;\nesac\ncurl -fsSL -o romevi-server-package.zip \"$LINK\"\nACTUAL=$(sha256sum romevi-server-package.zip | cut -d' ' -f1)\nif [ \"$ACTUAL\" != \"$EXPECTED\" ]; then\n    echo \"The download does not match its checksum; nothing was installed.\"\n    rm -f romevi-server-package.zip\n    exit 1\nfi\n\n# The package holds the program, its licenses, the starter files and the example resources.\n# It holds none of the owner's .toml files and no db, so unpacking over an older install keeps those.\nunzip -o -q romevi-server-package.zip\nrm -f romevi-server-package.zip\nchmod +x romevi-server\nmkdir -p resources db\n\n# Starter files, on the first install only: never over a file that is there.\nfor NAME in server permissions secrets; do\n    if [ ! -f \"$NAME.toml\" ]; then\n        cp \"$NAME.example.toml\" \"$NAME.toml\"\n        echo \"Wrote $NAME.toml from the example.\"\n    fi\ndone\nchmod 600 secrets.toml\n\necho \"Done. ROME VI server build $BUILD is installed.\"\n",
+            "script": "#!/bin/bash\n# Copyright (c) 2026 ROME VI and the ROME VI contributors.\n# SPDX-License-Identifier: LicenseRef-ROMEVI-1.0\n\n# The egg's install script (kept here as a plain file to read and test; the egg holds the same text).\n# Runs in the panel's installer container with the server's folder at /mnt/server.\nset -eo pipefail\n\nPORTAL=\"${ROMEVI_PORTAL:-https://portal.romevi.net}/api/v1\"\nSERVER_FOLDER=\"${ROMEVI_SERVER_FOLDER:-/mnt/server}\"\nPLATFORM=\"linux\"\nCHANNEL=\"release\"\n\nmkdir -p \"$SERVER_FOLDER\"\ncd \"$SERVER_FOLDER\"\n\n# Which build: the newest of the release channel, or the number asked for.\nWANTED=\"${VERSION:-latest}\"\nif [ \"$WANTED\" = \"latest\" ] || [ -z \"$WANTED\" ]; then\n    LIST=$(curl -fsSL \"$PORTAL/downloads?channel=$CHANNEL\")\n    RELEASE=$(echo \"$LIST\" | jq -c --arg platform \"$PLATFORM\" \\\n        '[.[] | select(.product == \"server\" and .platform == $platform and (.version | test(\"^[0-9]+$\")))] | max_by(.version | tonumber) // empty')\nelse\n    LIST=$(curl -fsSL \"$PORTAL/downloads/history?product=server&channel=$CHANNEL&platform=$PLATFORM\")\n    RELEASE=$(echo \"$LIST\" | jq -c --arg version \"$WANTED\" '[.[] | select(.version == $version)][0] // empty')\nfi\nif [ -z \"$RELEASE\" ]; then\n    echo \"No ROME VI server build '$WANTED' for Linux on the release channel.\"\n    exit 1\nfi\nBUILD=$(echo \"$RELEASE\" | jq -r '.version')\nFILE_ID=$(echo \"$RELEASE\" | jq -r '.id')\nEXPECTED=$(echo \"$RELEASE\" | jq -r '.sha256')\necho \"Installing ROME VI server build $BUILD\"\n\n# The package: the portal gives a short-lived link to it.\nLINK=$(curl -fsSL \"$PORTAL/downloads/$FILE_ID\" | jq -r '.url')\ncase \"$LINK\" in\n    https://*) ;;\n    /*) LINK=\"${PORTAL%/api/v1}$LINK\" ;;\n    *) echo \"The portal gave no usable download link.\"; exit 1 ;;\nesac\ncurl -fsSL -o romevi-server-package.zip \"$LINK\"\nACTUAL=$(sha256sum romevi-server-package.zip | cut -d' ' -f1)\nif [ \"$ACTUAL\" != \"$EXPECTED\" ]; then\n    echo \"The download does not match its checksum; nothing was installed.\"\n    rm -f romevi-server-package.zip\n    exit 1\nfi\n\n# The package holds the program, its licenses, the starter files and the example resources.\n# It holds none of the owner's .toml files and no db, so unpacking over an older install keeps those.\nunzip -o -q romevi-server-package.zip\nrm -f romevi-server-package.zip\nchmod +x romevi-server\nmkdir -p resources db\n\n# Starter files and the resource that spawns players, on the first install only: `init` never\n# writes over what is there.\nif [ ! -f server.toml ] || [ ! -f permissions.toml ] || [ ! -f secrets.toml ]; then\n    ./romevi-server init --directory .\nfi\nchmod 600 secrets.toml\n\necho \"Done. ROME VI server build $BUILD is installed.\"\n",
             "container": "ghcr.io/parkervcp/installers:debian",
             "entrypoint": "bash"
         }

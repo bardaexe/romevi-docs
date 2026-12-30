@@ -44,6 +44,8 @@ What this page says about transfers at a cash machine counts once the game serve
   stacks of money at a time, so a large difference can take a few rounds. The game never has
   its bank written by hand: that would make it refuse its own bank transactions until the game
   is loaded again.
+- **The game books cash a moment later too** when the player's wallet was empty: it is waited for in
+  the same way, and never reported as money the game handed out.
 - **The game books its bank a moment later.** A write the game has not shown yet is waited for
   for up to 3 seconds, and nothing is reported while it lands. A change to the game's bank in
   that wait is not reported (a change to its cash is, once the wait is over); the server's
@@ -218,7 +220,7 @@ end)
 | --- | --- |
 | `account` | `'cash'` or `'bank'`. |
 | `old`, `new` | The balance before and after. |
-| `cause` | Why: `'script'` (a resource), `'console'` (the console's `money`), and from the player's game `'transfer'` (an ATM or the bank app), `'gain'` (money the game handed out: loot, a sale) or `'spend'` (money the game took: a fee, a bet, a purchase in a shop). `'purchase'` is a price the server set itself: a fill-up at a gas station ([Fuel](vehicles.md#fuel)). Refused, the tank is not filled either. |
+| `cause` | Why: `'script'` (a resource), `'console'` (the console's `money`), and from the player's game `'transfer'` (an ATM or the bank app), `'gain'` (money the game handed out: loot, a sale) or `'spend'` (money the game took: a fee, a bet, a purchase in a shop, the game's own Repair at a gas station ([Repair at the game's gas stations](vehicles.md#repair-at-the-games-gas-stations)); refusing that one gives the money back, but the car stays repaired). `'purchase'` is a price the server set itself: a fill-up at a gas station ([Fuel](vehicles.md#fuel)). Refused, the tank is not filled either. |
 
 The hook runs shortly after the change, never in the middle of the call that made it: a
 handler that changes money again does not run inside your own `AddCash`.

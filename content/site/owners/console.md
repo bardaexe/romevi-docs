@@ -18,9 +18,15 @@ the time, the topic, and what happened. You type commands at the prompt.
 romevi › status
 ```
 
+The same commands work from the game's chat and from tools, once you allow it: see
+[The console from elsewhere](rcon.md).
+
 A line is the time, the topic, then the message. Errors start with `error:`, warnings with
 `warning:`. A resource's own [`print`](ref:global/print) shows under the `script` topic as
 `<resource> · <text>`.
+
+The log is kept in files too, one for each day, in the `logs` folder beside `server.toml`: the last 30 days, at
+most 128 MiB. You can read and search it, and run commands, in the [server panel](panel.md).
 
 ## Players coming and going
 
@@ -54,7 +60,8 @@ How a player left is what their own game or launcher says: useful to know, never
 - **↑** and **Ctrl+R** go back through earlier commands. They are kept in
   `db/console_history.txt`.
 - A known command shows green as you type it, an unknown one red.
-- **Ctrl+C** twice, **Ctrl+D** or `quit` stops the server cleanly.
+- **Ctrl+C** twice, **Ctrl+Break**, **Ctrl+D**, `quit` or closing the window stops the server
+  cleanly. A closed window has about 5 seconds, `quit` as long as the saves need.
 
 ## Commands
 
@@ -72,6 +79,8 @@ How a player left is what their own game or launcher says: useful to know, never
 | `list_aces`, `list_principals`, `test_ace <principal> <object>` | What the permissions are, and whether one is allowed |
 | `sv_hostname [name]`, `sv_maxclients [slots]` | Show or change the server's name and its player slots |
 | `set [name] [value]`, `unset <name>` | List, show or set a setting or a variable; put one back to its default |
+| [`backup`](ref:command/backup), `backup now\|list\|check\|remove\|restore\|cancel` | Make, list, check, remove or restore backups ([Databases and backups](databases-and-backups.md#on-the-console)) |
+| [`database`](ref:command/database) | Where the resources' tables are, the connections, what waits, the last error |
 | `verbosity [level] [topic]` | How much the log shows |
 | [`exec <file.toml>`](ref:command/exec) | Read a file of the server's folder and apply what counts at once |
 | [`visibility`](ref:command/visibility), `visibility why <viewer> <target>` | What hides what: the boxes, the pairs shown and hidden, the sight checks, the cover counts; or why one player is shown another ([Visibility and cover](visibility.md)) |
@@ -81,6 +90,7 @@ How a player left is what their own game or launcher says: useful to know, never
 | `reach` | How players reach the server now: the home network's port, UPnP, the address outside and whether players can punch through the router, or the relay in front ([Reach](server-toml.md#reach)) |
 | `relays` | The relays in front of the server (`relays` in `server.toml`): each one linked or not and why, where players connect, the round trip, the players through it and what it refused, and what the server dropped ([Hosting behind a relay](relay.md)) |
 | `clear`, `quit` | Clear the screen; stop the server |
+| [`restart_server`](ref:command/restart_server) | Stop the server cleanly and start it again at once; players get no notice and reconnect by themselves |
 
 The console has a name of its own for each setting of `server.toml`: `set visibility_rays 800` is
 `rays` under `[visibility]`. [server.toml, table by table](server-toml.md) and each setting's reference
@@ -107,6 +117,7 @@ Each takes a resource's name or a `[category]`. See [Resources](resources.md).
 | [`restart <resource>`](ref:command/restart) | Stop a resource (or a `[category]`) and start it again from its files |
 | [`refresh`](ref:command/refresh) | Restart every resource from its files |
 | [`resources`](ref:command/resources) (`res`) | Every resource, running or not, why one failed, and each running one's script time |
+| [`profiler`](ref:command/profiler), `profiler start [resource] [seconds]`, `profiler stop` | What each running resource costs; record which of its functions run, into a file |
 
 ### Which resource costs what
 
@@ -115,6 +126,10 @@ over the last two seconds or more, as `scripts 1.2 ms/s`: its events, timers, th
 commands together. The server runs every resource's scripts on one thread, so these figures add
 up to how busy that thread is. A resource at hundreds of ms/s slows every other one down. A
 resource shows no figure in its first two seconds.
+
+`profiler` shows more of each: its share of every turn of that thread, memory, events, bytes to and
+from players' games, database calls, timers and waiting threads. `profiler start` finds out which
+function of a resource is the slow one. See [The profiler](../developers/profiler.md).
 
 Resources add their own commands with [`Command.Register`](ref:function/Command.Register).
 They show in `help` with the arguments and `--options` their resource describes, and
@@ -140,7 +155,7 @@ romevi › status
 
 | Kind | What it carries |
 | --- | --- |
-| `players` | Sent: each view's header and the other players in it (where they are, how they move, their vehicle and weapon). Received: each game's own state, 20 times a second |
+| `players` | Sent: each view's header and the other players in it (where they are, how they move, their vehicle and weapon). Received: each game's own state, 40 times a second unless [`network.sync_rate`](ref:setting/sync_rate) says otherwise |
 | `entities` | The shared vehicles, peds and objects in the views |
 | `body_poses` | Players' body poses: received, each game's own; sent, the others' passed on ([Other players' bodies](server-toml.md#other-players-bodies)) |
 | `pushes` | The server's orders to games, resources' events and the pages' messages |
@@ -162,8 +177,9 @@ is thinned.
 Three lines of `status` say it, all for the last second:
 
 - **`a second per player`** at the end of `syncs`: how many of each player's updates the server
-  answered. A game sends 20 a second. While this stays near 20 the server keeps up; when it falls
-  with many players on, everyone's movement gets coarser.
+  answered. It is between 20, where nothing moves near the players or many play, and
+  [`network.sync_rate`](ref:setting/sync_rate) (40). While it stays at 20 or more the server keeps
+  up; when it falls below with many players on, everyone's movement gets coarser.
 - **`threads`**: how busy the server's main threads are, each in percent of one processor core.
 - **`lanes`**: the threads that serve the players: how many are at work of those the server may
   use, and how busy each is. The server puts one more to work long before the others are busy, so
@@ -196,8 +212,8 @@ romevi › verbosity debug resource     # only the resource topic at debug
 romevi › verbosity default resource   # put that topic back
 ```
 
-The topics are `server`, `portal`, `update`, `player`, `admin`, `resource`, `script`, `hook`,
-`event`, `command`, `setting` and `money`. `verbosity` under `[server]` in `server.toml` sets the level at start.
+The topics are `server`, `portal`, `update`, `player`, `admin`, `resource`, `mods`, `script`, `hook`,
+`event`, `command`, `setting`, `reach`, `money` and `rcon`. `verbosity` under `[server]` in `server.toml` sets the level at start.
 
 ## Money
 
@@ -238,7 +254,8 @@ The license key, the world weather, the relays and a few others are read at star
 refuses them, for example with
 `world_weather is read when the server starts; change weather under [world] in server.toml and restart`.
 A variable whose name contains `key`, `secret`, `token`, `password` or `connection_string`, and every
-variable of `secrets.toml`, is never shown.
+variable of `secrets.toml`, is never shown. The log hides the value too when you or a resource set one, and
+such a line is not kept in `db/console_history.txt`.
 
 `exec server.toml` applies a file you changed without a restart: its settings, its permissions, its
 variables and its boxes, and it starts the resources of its list that do not run. What is read at
@@ -252,7 +269,9 @@ The program has a few commands of its own, run from a terminal in the server's f
 | Command | What it does |
 | --- | --- |
 | `romevi-server init [--directory <folder>]` | Writes `server.toml`, `permissions.toml` and `secrets.toml` if they are missing |
-| `romevi-server check [--config <file.toml>]` | Reads the files as a start does, [`mods.toml`](mods.md) too, and says what is wrong with them, or that they are good. Starts nothing; also works while the server runs |
+| `romevi-server check [--config <file.toml>]` | Reads the files as a start does, [`mods.toml`](mods.md) too, and says what is wrong with them, or that they are good. With MySQL, MariaDB or PostgreSQL it also connects to the database. Starts nothing; also works while the server runs |
+| `romevi-server backup now\|list\|check\|remove\|restore` | [Backups](databases-and-backups.md#on-the-console) while the server is stopped |
+| `romevi-server database move` | Copies the resources' tables from SQLite to the database `server.toml` names: [Move your tables](databases-and-backups.md#move-your-tables) |
 | `romevi-server server-key` | Prints the server key: what the portal lists and players' games check (see [Install](install.md#the-server-key)) |
 | `romevi-server auth-key` | Prints the server's sign-in public key |
 | `romevi-server profiles` | Lists the player profiles in the account database, while the server is stopped (on a running server, `players` shows each player's account id) |

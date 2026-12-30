@@ -11,7 +11,8 @@ section: Getting started
 This page takes you from nothing to a server in the launcher's server list. It covers
 Windows and Linux. The steps are the same on both; only the commands differ.
 
-To run the server in Docker instead, see [Run it in Docker](docker.md): steps 3, 4 and 6 below
+To run the server on a hosting panel, see [Pterodactyl](pterodactyl.md) or [AMP](amp.md).
+To run it in Docker instead, see [Run it in Docker](docker.md): steps 3, 4 and 6 below
 are the same there.
 
 ## 1. Download the server
@@ -50,8 +51,9 @@ chmod +x romevi-server
 
 ## 2. Write the starter files
 
-Run `init` once in the server's folder. It writes `server.toml`, `permissions.toml` and
-`secrets.toml` from the examples. It never overwrites files that are already there.
+Run `init` once in the server's folder. It writes `server.toml`, `permissions.toml`,
+`secrets.toml` and `mods.toml` from the examples, and the resource `resources/spawnmanager`, which puts
+players into the world. It never overwrites what is already there.
 
 ```powershell
 # Windows (PowerShell, in the server's folder)
@@ -81,6 +83,10 @@ listen = "127.0.0.1:46060"
 [server]
 license_key = ""
 ```
+
+The new `server.toml` starts one resource, `spawnmanager`: players who join stand in the world, and you change
+where and as whom at the top of `resources/spawnmanager/server.lua`
+([The resource that spawns players](resources.md#the-resource-that-spawns-players)).
 
 The rest (voice, population, shared streets, resource limits, logging) works as it
 is. [server.toml, table by table](server-toml.md) goes through every key.
@@ -259,8 +265,16 @@ with `sv_maxclients`; the portal does not lower them.
 
 ## 7. Stop the server
 
-Type `quit` on the console, press **Ctrl+C** twice or **Ctrl+D**, or close the window. The
-server stops its resources and releases its lease, so the portal shows it offline at once.
+Type `quit` on the console, press **Ctrl+C** twice, **Ctrl+Break** or **Ctrl+D**, or close the
+window (its **X**, Alt+F4, or the tab in Windows Terminal). Signing out of Windows and shutting the
+PC down stop the server the same way, and on Linux so does closing its terminal or SSH session. The
+server stops its resources, saves everything and releases its lease, so the portal shows it offline
+at once. The log says why it stopped.
+
+Windows gives a closing window, a sign-out or a shutdown about 5 seconds, then ends the server
+whatever it is doing. That is plenty for a normal stop. If your resources take long to stop, or your
+database is slow, use `quit`, which waits for the saves.
+
 Players' games are told the server is stopping, and try to get back on for 60 seconds: if the
 server is back by then (a quick restart), they join it again by themselves.
 
@@ -326,7 +340,7 @@ printf 'net.core.rmem_max=2097152\nnet.core.wmem_max=2097152\n' | sudo tee /etc/
 ```
 
 Then restart the server: the line reads `receive 2048 KiB, send 2048 KiB` and the warning is
-gone. In Docker or on Pterodactyl, set the limits on the machine that runs the containers. A
+gone. In Docker, on Pterodactyl or in an AMP container, set the limits on the machine that runs the containers. A
 host that does not let you change them (some shared hosting) still runs the server; it is only
 more likely to drop packets when it is full.
 
@@ -339,8 +353,9 @@ characters and money are not.
 
 ## Back up
 
-Back up the `db` folder while the server is stopped. Its SQLite files can also be copied with
-an SQLite-aware backup tool while it runs. Your `resources` folder and your
+The server makes a backup of its `db` folder and your resources' tables every day, in `backups`:
+[Databases and backups](databases-and-backups.md) says how to change that, and how to restore one. Copy
+that folder to another PC now and then. Your `resources` folder and your
 `.toml` files are yours too: keep copies, that of `secrets.toml` somewhere private.
 
 ## Next

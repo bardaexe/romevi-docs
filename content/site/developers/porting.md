@@ -206,7 +206,7 @@ has every argument and result.
 | `IsPlayerAceAllowed(id, object)` | [`player:IsAllowed(object)`](ref:method/Player:IsAllowed) | `player:IsAdmin()` for `group.admin`. |
 | `IsAceAllowed(object)` | [`Resource.IsAllowed(object)`](ref:function/Resource.IsAllowed) | |
 | `IsPrincipalAceAllowed(principal, object)` | [`Permission.IsAllowed(principal, object)`](ref:function/Permission.IsAllowed) | |
-| spawnmanager's `spawnPlayer` | [`player:Spawn(position, heading?)`](ref:method/Player:Spawn) | Heading in degrees. [`Player.OnSpawned`](ref:hook/Player.OnSpawned) follows when their game has done it. |
+| FiveM's spawnmanager: `spawnPlayer` | [`player:Spawn(position, heading?)`](ref:method/Player:Spawn) | Heading in degrees. [`Player.OnSpawned`](ref:hook/Player.OnSpawned) follows when their game has done it. |
 | `GetEntityCoords(GetPlayerPed(id))` | [`player:GetPosition()`](ref:method/Player:GetPosition) | |
 | `GetEntityHeading(GetPlayerPed(id))`, `GetEntityVelocity(...)`, `GetEntitySpeed(...)` | [`player:GetHeading()`](ref:method/Player:GetHeading), [`player:GetVelocity()`](ref:method/Player:GetVelocity), [`player:GetSpeed()`](ref:method/Player:GetSpeed) | Degrees; metres per second, their vehicle's while they ride one. |
 | `SetEntityCoords(GetPlayerPed(id), x, y, z)` | [`player:SetPosition(position)`](ref:method/Player:SetPosition) | |
@@ -281,7 +281,7 @@ has every argument and result.
 | `GetVehicleBodyHealth`, `SetVehicleBodyHealth` | [`vehicle:GetBodyHealth()`](ref:method/Vehicle:GetBodyHealth), [`vehicle:SetBodyHealth(health)`](ref:method/Vehicle:SetBodyHealth) | |
 | `SetVehicleFixed`, `SetVehicleDirtLevel` | [`vehicle:Repair()`](ref:method/Vehicle:Repair), [`vehicle:SetDirt(level)`](ref:method/Vehicle:SetDirt) | |
 | `SetVehicleNumberPlateText`, `GetVehicleNumberPlateText` | [`vehicle:SetPlate(text)`](ref:method/Vehicle:SetPlate), [`vehicle:GetPlate()`](ref:method/Vehicle:GetPlate) | |
-| `SetVehicleMod`, `SetVehicleColours`, `lib.setVehicleProperties` | [`vehicle:SetParts(parts)`](ref:method/Vehicle:SetParts), [`vehicle:GetParts()`](ref:method/Vehicle:GetParts) | GTA VI's own parts, by name, not by number ([Vehicles](vehicles.md)). |
+| `SetVehicleMod`, `SetVehicleColours`, `lib.setVehicleProperties` | [`vehicle:SetParts(parts)`](ref:method/Vehicle:SetParts), [`vehicle:GetParts()`](ref:method/Vehicle:GetParts) | GTA VI's own parts, by name, not by number; colours with [`vehicle:SetPaint(paint)`](ref:method/Vehicle:SetPaint), also by name ([Paint and liveries](vehicles.md#paint-and-liveries)). |
 | `GetPedInVehicleSeat(vehicle, seat)` | [`vehicle:GetOccupant(seat)`](ref:method/Vehicle:GetOccupant) | A `Player`, a `Ped` or nil. |
 
 ### Peds
@@ -388,7 +388,7 @@ See [Routing buckets](routing-buckets.md).
 | `SetResourceKvp`, `SetResourceKvpInt`, `SetResourceKvpFloat` | [`Storage.Set(key, value)`](ref:function/Storage.Set) | Any JSON value: a string, a number, a boolean or a table. |
 | `GetResourceKvpString`, `GetResourceKvpInt`, `GetResourceKvpFloat` | [`Storage.Get(key)`](ref:function/Storage.Get) | |
 | `DeleteResourceKvp(key)` | `Storage.Set(key, nil)` | |
-| oxmysql `MySQL.query` | [`Database.Query(sql, params?)`](ref:function/Database.Query) | Returns the rows at once: no `.await`, no callback. |
+| oxmysql `MySQL.query` | [`Database.Query(sql, params?)`](ref:function/Database.Query) | Returns the rows: no `.await`, no callback. |
 | oxmysql `MySQL.scalar` | [`Database.Scalar(sql, params?)`](ref:function/Database.Scalar) | |
 | oxmysql `MySQL.insert` | [`Database.Insert(sql, params?)`](ref:function/Database.Insert) | The new row's id. |
 | oxmysql `MySQL.update` | [`Database.Execute(sql, params?)`](ref:function/Database.Execute) | How many rows changed. |
@@ -396,9 +396,13 @@ See [Routing buckets](routing-buckets.md).
 | `PerformHttpRequest(url, cb, method, body, headers)` | [`Http.Request(options)`](ref:function/Http.Request), [`Http.Get`](ref:function/Http.Get), [`Http.Post`](ref:function/Http.Post) | A promise of one response table: `:Await()` in a thread, or `:Then(fn)`. |
 | `json.encode`, `json.decode` | [`Json.Encode(value)`](ref:function/Json.Encode), [`Json.Decode(text)`](ref:function/Json.Decode) | |
 
-The database is SQLite, built in: remove the oxmysql dependency and its `@oxmysql/...` line.
-Parameters are `?` with a list of values; named parameters raise. MySQL-only SQL
-(`AUTO_INCREMENT`, `ON DUPLICATE KEY`, `NOW()`) needs rewriting.
+The database is built in: remove the oxmysql dependency and its `@oxmysql/...` line. It is SQLite unless
+the owner chose [MySQL, MariaDB or PostgreSQL](../owners/databases-and-backups.md). Parameters are `?` with
+a list of values; named parameters raise. SQL that only MySQL knows (`AUTO_INCREMENT`,
+`ON DUPLICATE KEY`, `NOW()`) runs on a server that uses MySQL or MariaDB; for every server, write it
+with `Database.CreateTable` and `Database.Save`
+([SQL that runs on every database](storage.md#sql-that-runs-on-every-database)). Backticks round names
+work in MySQL alone.
 
 ```lua
 Database.Execute('CREATE TABLE IF NOT EXISTS visits (account TEXT)')
@@ -458,7 +462,7 @@ The server's events become hooks on their class. The handler gets the player, ne
 | `playerConnecting`, with deferrals | [`Player.OnConnecting(fn(arrival))`](ref:hook/Player.OnConnecting) | [`arrival:Hold(message)`](ref:method/Arrival:Hold), [`arrival:Allow()`](ref:method/Arrival:Allow), [`arrival:Refuse(message)`](ref:method/Arrival:Refuse). For whitelists and queues ([Letting players in](joining.md)). |
 | `playerJoining` | [`Player.OnJoining(fn(player))`](ref:hook/Player.OnJoining) | Not for players already here when the resource starts: loop [`Player.All()`](ref:function/Player.All) at the top of the script for those. |
 | `playerDropped` | [`Player.OnLeft(fn(player, reason))`](ref:hook/Player.OnLeft) | `reason` is `'left'`, `'disconnected'`, `'reconnected'`, `'kicked'` or `'crashed'`. |
-| spawnmanager's `playerSpawned` | [`Player.OnSpawned(fn(player))`](ref:hook/Player.OnSpawned) | |
+| FiveM's spawnmanager: `playerSpawned` | [`Player.OnSpawned(fn(player))`](ref:hook/Player.OnSpawned) | |
 | `onResourceStart` | [`Resource.OnStarted(fn(name))`](ref:hook/Resource.OnStarted) | |
 | `onResourceStop` | [`Resource.OnStopping(fn(name))`](ref:hook/Resource.OnStopping) | The one handler that cannot wait. |
 | `entityCreated`, `entityRemoved` | [`Entity.OnCreated`](ref:hook/Entity.OnCreated), [`Entity.OnRemoved`](ref:hook/Entity.OnRemoved) | |
@@ -621,8 +625,9 @@ in-game function: the server keeps nothing of it, so there is no method.
 | `ExecuteCommand('add_principal ...')`, a framework's add-permission or add-ACE call | [`Command.Run`](ref:function/Command.Run) with `add_ace`, `remove_ace`, `add_principal`, `remove_principal` | The owner allows the resource each command once in `permissions.toml` (`allow = ["command.add_principal"]` under `[permissions.resource.<name>]`). It runs after the tick, lasts until a restart, and writes nothing to `permissions.toml`: what must last is kept by the resource and added again when it starts. See [Permissions](permissions.md#changing-permissions-while-the-server-runs). |
 | `SaveResourceFile` to change the resource's own config | `Storage`, `Database`, `Files` | No API writes a resource's own folder, so an update of the resource loses nothing. Created zones, a config edited in game: kept as data and merged over the Lua config when the resource starts. |
 | The `chat` resource, `chat:addMessage`, chat themes | The example resource `chat`, its exports `Send(target, author, text)` and `Clear(target)` | ROME VI has no chat of its own. A command's answer reaches [`Command.OnReply`](ref:hook/Command.OnReply). See [Commands](commands.md#replies). |
+| FiveM's `spawnmanager` resource | [The resource `spawnmanager` every new server has](../owners/resources.md#the-resource-that-spawns-players) | Another resource than FiveM's, only with the same name: it spawns who joins and has no exports. Never copy FiveM's over it; take `spawnmanager` out of a port's `dependencies` and call [`player:Spawn`](ref:method/Player:Spawn) |
 | `loadscreen`, a queue's loading page | [`player.LoadingScreen`](ref:class/PlayerLoadingScreen), [`arrival:Hold(message, progress?)`](ref:method/Arrival:Hold) | The game's own loading screen, with your words; not a page of yours. A character screen: a page over the sky camera ([The loading screen and the sky camera](join-camera.md)). |
-| `SetPedToRagdoll`, `SetPedCanRagdoll`, `IsPedRagdoll` | Natives: `PED.SET_PED_CAN_RAGDOLL`, `PED.IS_PED_RAGDOLL`, `TASK.TASK_KNOCKED_OUT` | A ragdoll on demand is not known yet. See [Players](players.md#ragdoll-walk-and-other-body-states). |
+| `SetPedToRagdoll`, `SetPedCanRagdoll`, `IsPedRagdoll` | Natives: `PED.SET_PED_CAN_RAGDOLL`, `PED.IS_PED_RAGDOLL`, `TASK.TASK_KNOCKED_OUT` | A ragdoll on demand is not known yet. See [Players](players.md#ragdoll-walk-and-other-body-states). For a shared ped: [`ped:KnockDown`](ref:method/Ped:KnockDown). |
 | `SetPedMovementClipset`, walk styles | Natives: `PED._SET_PED_WALK_STYLE`, `PED._CLEAR_PED_WALK_STYLE` | Which numbers the game takes is not known yet. GTA V's clip set names do not exist. Set it again in `Player.OnSpawned`. |
 | `GetVehicleFuelLevel`, `SetVehicleFuelLevel`, a fuel resource's state bag | [`vehicle:SetData('fuel', level)`](ref:method/Entity:SetData), [`vehicle:GetData('fuel')`](ref:method/Entity:GetData) | For a resource with a fuel system of its own. The game's own tank is the server's: [`vehicle:GetFuel()`](ref:method/Vehicle:GetFuel), [`vehicle:SetFuel(level)`](ref:method/Vehicle:SetFuel), 0 to 1 ([Vehicles](vehicles.md#fuel)). |
 | `PlaySoundFrontend`, `PlaySoundFromCoord` | A page plays the sound | The game's own named sounds are not usable yet. A sound at a place is a volume by distance. See [Pages](pages.md#playing-a-sound-from-the-server). |
@@ -696,7 +701,7 @@ Replace each name with GTA VI's. Where GTA VI's is not known, leave the feature 
    `Nui.OnCallback` on the server.
 8. Put what must run every frame in an in-game function, with its values as arguments.
 9. Replace per-player client state with a table by player, cleared in `Player.OnLeft`.
-10. Rewrite backtick hashes and MySQL calls; check the SQL against SQLite.
+10. Rewrite backtick hashes and MySQL calls; check the SQL against the database your server uses.
 11. Replace GTA V names, hashes and flags with GTA VI's.
 12. Start the resource and read the console: it names the file and line of anything wrong. Test
     with a player in the game: only the game proves a native call.

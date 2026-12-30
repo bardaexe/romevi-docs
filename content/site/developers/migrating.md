@@ -19,6 +19,8 @@ The protocol is the same, so older games go on playing on a newer server.
 | --- | --- | --- |
 | [`Nui.SetFocus(player, false, true)`](ref:function/Nui.SetFocus), and [`Nui.SetFocus(false, true)`](ref:function/Nui.SetFocus@ingame) in an in-game function | Gives the page the mouse alone, and the player goes on walking and driving. It used to give the page nothing | To give everything back, call `Nui.SetFocus(player, false)` ([Focus](pages.md#focus)) |
 | [`player:TakePhoto(width, camera)`](ref:method/Player:TakePhoto) | New: a screenshot from a place instead of the player's own view | Use it where the view of the player says too little ([A screenshot from a place](captures.md#a-screenshot-from-a-place)) |
+| [`player:GetSpawnState`](ref:method/Player:GetSpawnState) | New: whether a resource ordered, holds or finished a player's spawn | Use it in a resource that spawns players only when no other one does |
+| The resource `spawnmanager` | A new server starts with it: it spawns who joins, unless another resource does within a second or holds the spawn | A resource that takes longer holds the spawn with [`player:SetSpawnHold`](ref:method/Player:SetSpawnHold) ([The resource that spawns players](../owners/resources.md#the-resource-that-spawns-players)) |
 | [`player:GetHeldWeapon`](ref:method/Player:GetHeldWeapon), [`Player.OnHeldWeaponChanged`](ref:hook/Player.OnHeldWeaponChanged) | New: the weapon a player holds, and when it changes | Use them instead of asking the game |
 | [`bucket:SetWeatherPlan`](ref:method/Bucket:SetWeatherPlan), [`bucket:GetWeatherForecast`](ref:method/Bucket:GetWeatherForecast) | New: a bucket's weather planned ahead, and what comes next | Use them instead of a timer of your own |
 | [`Timer.ServerNow`](ref:function/Timer.ServerNow) | New: one clock the server and every player's game share | Use it for countdowns every player sees alike |
@@ -26,10 +28,16 @@ The protocol is the same, so older games go on playing on a newer server.
 | [`PersonalVehicle`](ref:class/PersonalVehicle) | New: vehicles players own, kept by the server over restarts; given, called, delivered and put away by resources | Use it instead of a table of your own ([Personal vehicles](personal-vehicles.md)) |
 | [`player.LoadingScreen`](ref:class/PlayerLoadingScreen), [`player.SkyCamera`](ref:class/PlayerSkyCamera) | New: the loading screen, and a camera above the map, in a resource's hands. For a player whose ROME VI is older the camera's calls end with `unsupported` | Use them for a character screen or a scene before the spawn ([The join's camera](join-camera.md)) |
 | [`player.CharacterSwitcher`](ref:class/PlayerCharacterSwitcher) | New: characters of your own on the key the story uses to switch, each with a portrait | Use it instead of a page of your own ([The character switcher](character-switcher.md)) |
+| [`ped:SetFightStyle`](ref:method/Ped:SetFightStyle), [`ped:GetFightStyle`](ref:method/Ped:GetFightStyle) | New: how a shared ped fights hand to hand, kept by the server and given in every game | Use it instead of setting the style in the simulating game ([Fights: styles and falls](peds-and-objects.md#fights-styles-and-falls)) |
+| [`vehicle:SetPaint`](ref:method/Vehicle:SetPaint), [`vehicle:GetPaint`](ref:method/Vehicle:GetPaint), [`vehicle:SetLivery`](ref:method/Vehicle:SetLivery), [`vehicle:AddParts`](ref:method/Vehicle:AddParts), [`vehicle:RemoveParts`](ref:method/Vehicle:RemoveParts), [`vehicle:GetAllParts`](ref:method/Vehicle:GetAllParts), [`Vehicle.OnPartsChanged`](ref:hook/Vehicle.OnPartsChanged) | New: a vehicle's paint, livery and parts are the same for every player, also what a player bought in the game's shops; paint goes by the game's own names | Use them for resprays and garages ([Paint and liveries](vehicles.md#paint-and-liveries)) |
+| [`ped:KnockDown`](ref:method/Ped:KnockDown) | New: a shared ped falls, gets up by itself and goes on with its task. Where the player whose game simulates it has an older ROME VI it answers `false, 'unsupported'` | Handle the answer |
 | [`phone:GetStockApp`](ref:method/PlayerPhone:GetStockApp), [`phone:AddApp`](ref:method/PlayerPhone:AddApp), [`phone:SetOwner`](ref:method/PlayerPhone:SetOwner) | New: entries in the phone's own apps, apps with a page or a list of yours, and whose phone it is | Nothing: what you have goes on working ([The phone](phone.md)) |
+| [`Database`](ref:class/Database) | A call lets its thread wait for the answer, and other threads run meanwhile; it used to hold everything up. A statement has 2 seconds, not 100 ms. `BEGIN`, `COMMIT` and `SET` are refused | Do not read a value, change it in Lua and write it back: use one `UPDATE`, or a transaction ([While a call waits](storage.md#while-a-call-waits)) |
+| [`Database.CreateTable`](ref:function/Database.CreateTable), [`Database.Save`](ref:function/Database.Save), [`Database.GetType`](ref:function/Database.GetType) | New: the owner may choose MySQL, MariaDB or PostgreSQL, and these work in each | Use them instead of `CREATE TABLE` and `ON CONFLICT` ([Tables for every database](storage.md#tables-for-every-database)) |
 | [`Interaction.Create`](ref:function/Interaction.Create), [`Interaction.CreateOnModel`](ref:function/Interaction.CreateOnModel) | Take a list of options. The form with one table still works | See [Interactions with options](#interactions-with-options) |
-| A resource's manifest | `manifest.toml` in place of `manifest.lua`, which only this release still reads | Copy the text the console shows. See [The manifest is TOML](#the-manifest-is-toml) |
+| A resource's manifest | `manifest.toml` in place of `manifest.lua`, which is not read any more: the resource does not start | Write a `manifest.toml`. See [The manifest is TOML](#the-manifest-is-toml) |
 | [`World.SetExplosionDamage`](ref:function/World.SetExplosionDamage), and scripts that name an explosion's type | The damage goes by the game's own types | See [Explosion types are the game's numbers](#explosion-types-are-the-games-numbers) |
+| `aim_assist`, a [game system](game-systems.md) | New, and off by default: the game does not help players aim on a server any more | Turn it on for the players or buckets that should have it: `player:SetGameSystem('aim_assist', true)` |
 | Door and window natives | Refused until the car's model is loaded | Try again a moment later ([Natives](natives.md)) |
 | `Server.GetSetting('stamina')` | Nil: the owner has no such setting any more | Nothing: `SetGameSystem('stamina', ...)` and `IsGameSystemEnabled('stamina')` work as before |
 | `SetGameSystem('story_door_locks', ...)` | An unknown name, so an error: the story's doors are always open | Take the call out; lock the doors you want locked with [`Door`](ref:class/Door) |
@@ -37,10 +45,9 @@ The protocol is the same, so older games go on playing on a newer server.
 ### The manifest is TOML
 
 A resource's manifest is `manifest.toml`: a TOML file, read as data, with the same keys, limits and meaning as
-before. Nothing in it runs. **This release still starts a resource with a `manifest.lua`; the next one does not.**
-Until you change it, the console warns of the resource once, with the finished text of its `manifest.toml` (your
-comments are not in it): copy the text into a new file `manifest.toml` in the resource's folder, and delete
-`manifest.lua`. When both files are there, `manifest.toml` counts.
+before. Nothing in it runs. **A resource with only a `manifest.lua` does not start any more**; build 15 was the last
+server that read one. Write a `manifest.toml` in the resource's folder as below, and delete `manifest.lua`. When both
+files are there, `manifest.toml` counts.
 
 ```lua before
 -- manifest.lua
